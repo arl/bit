@@ -1078,6 +1078,60 @@ func TestNamedTypes(t *testing.T) {
 	}
 }
 
+// Methods accept any integer type, and keep its low bits.
+func TestMixedTypes(t *testing.T) {
+	check := func(name string, got, want int64) {
+		t.Helper()
+		if got != want {
+			t.Errorf("%s = %#x, want %#x", name, got, want)
+		}
+	}
+
+	check("U16.Add(int8)", int64(U16(0x100).Add(int8(-2))), 0xFE)
+	check("U5.Sub(U16)", int64(U5(3).Sub(U16(0x104))), 31)
+	check("U5.Mul(int)", int64(U5(7).Mul(-1)), 25)
+	check("U5.And(uint64)", int64(U5(0x1F).And(uint64(0xFFF5))), 0x15)
+	check("U5.Or(uint32)", int64(U5(1).Or(uint32(0xFF10))), 0x11)
+	check("U5.Xor(U8)", int64(U5(0x1F).Xor(U8(0xF1))), 0xE)
+	check("I5.Add(uint8)", int64(I5(15).Add(uint8(1))), -16)
+	check("I5.Sub(U3)", int64(I5(-16).Sub(U3(1))), 15)
+	check("AsU5(int)", int64(AsU5(-1)), 31)
+	check("AsI5(uint16)", int64(AsI5(uint16(0x1F))), -1)
+
+	var u U10
+	check("U10.Set(uint32)", int64(u.Set(uint32(0x1234))), 0x234)
+	check("U10 after Set", int64(u), 0x234)
+	u = 0
+	u.SetBits(4, 9, U8(0xFF))
+	check("U10.SetBits(U8)", int64(u), 0x3F0)
+	u.SetBit(4, uint16(0xFFFE))
+	check("U10.SetBit(uint16)", int64(u), 0x3E0)
+	u.SetByte(0, 0x155)
+	check("U10.SetByte(int)", int64(u), 0x355)
+
+	var i I12
+	i.SetBits(8, 11, uint8(0xF8))
+	check("I12.SetBits(uint8)", int64(i), -2048)
+}
+
+// Shift counts must not be reduced to the type of the shifted value.
+func TestShiftCount(t *testing.T) {
+	for _, n := range []int{8, 16, 64, 256, 257, 1 << 16, 1 << 32} {
+		if got := U5(31).Shr(n); got != 0 {
+			t.Errorf("U5(31).Shr(%d) = %d, want 0", n, got)
+		}
+		if got := U5(31).Shl(n); got != 0 {
+			t.Errorf("U5(31).Shl(%d) = %d, want 0", n, got)
+		}
+		if got := I5(-16).Shr(n); got != -1 {
+			t.Errorf("I5(-16).Shr(%d) = %d, want -1", n, got)
+		}
+	}
+	if got := U5(31).Shr(U3(2)); got != 7 {
+		t.Errorf("U5(31).Shr(U3(2)) = %d, want 7", got)
+	}
+}
+
 func BenchmarkU1_Add(b *testing.B) {
 	v := U1(1)
 	for b.Loop() {
