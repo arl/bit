@@ -24,12 +24,12 @@ type Integer interface{ Signed | Unsigned }
 
 // Unsigned is the set of unsigned storage types.
 type Unsigned interface {
-	~uint8 | ~uint16 | ~uint32 | ~uint64 | uintptr | uint
+	~uint8 | ~uint16 | ~uint32 | ~uint64 | ~uintptr | ~uint
 }
 
 // Signed is the set of signed storage types.
 type Signed interface {
-	~int8 | ~int16 | ~int32 | ~int64 | int
+	~int8 | ~int16 | ~int32 | ~int64 | ~int
 }
 
 // Range is a read/write view of a contiguous bit field inside an integer.

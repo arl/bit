@@ -310,7 +310,8 @@ func (u U2) Inc() U2 { return U2.cast(u + 1) }
 func (u U2) Dec() U2 { return U2.cast(u - 1) }
 
 // Mul returns u*o reduced to 2 bits.
-func (u U2) Mul(o U2) U2 { return U2.cast(u * o) }
+// func (u U2) Mul(o U2) U2 { return U2.cast(u * o) }
+func (u U2) Mul[Int Integer](o Int) U2 { return U2.cast(u * U2(o)) }
 
 // Div returns u divided by o.
 func (u U2) Div(o U2) U2 { return U2.cast(u / o) }

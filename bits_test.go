@@ -1067,6 +1067,17 @@ func TestByte_Generic(t *testing.T) {
 	}
 }
 
+func TestNamedTypes(t *testing.T) {
+	type cycles int
+	type addr uint
+	if got := U2(3).Mul(cycles(3)); got != 1 {
+		t.Errorf("U2(3).Mul(cycles(3)) = %d, want 1", got)
+	}
+	if got := U2(3).Mul(addr(2)); got != 2 {
+		t.Errorf("U2(3).Mul(addr(2)) = %d, want 2", got)
+	}
+}
+
 func BenchmarkU1_Add(b *testing.B) {
 	v := U1(1)
 	for b.Loop() {
