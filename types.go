@@ -151,9 +151,7 @@ type I1 int8
 func AsI1[Int Integer](v Int) I1 { return I1.cast(I1(v)) }
 
 func (I1) nbits() int { return 1 }
-func (i I1) mask() I1 { return 0x1 }
-func (i I1) sign() I1 { return 1 << (i.nbits() - 1) }
-func (i I1) cast() I1 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I1) cast() I1 { return i << 7 >> 7 }
 
 // Set assigns v reduced to 1 bits to u.
 func (i *I1) Set[Int Integer](v Int) I1 { *i = I1(v).cast(); return *i }
@@ -428,9 +426,7 @@ type I2 int8
 func AsI2[Int Integer](v Int) I2 { return I2.cast(I2(v)) }
 
 func (I2) nbits() int { return 2 }
-func (i I2) mask() I2 { return 0x3 }
-func (i I2) sign() I2 { return 1 << (i.nbits() - 1) }
-func (i I2) cast() I2 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I2) cast() I2 { return i << 6 >> 6 }
 
 // Set assigns v reduced to 2 bits to u.
 func (i *I2) Set[Int Integer](v Int) I2 { *i = I2(v).cast(); return *i }
@@ -705,9 +701,7 @@ type I3 int8
 func AsI3[Int Integer](v Int) I3 { return I3.cast(I3(v)) }
 
 func (I3) nbits() int { return 3 }
-func (i I3) mask() I3 { return 0x7 }
-func (i I3) sign() I3 { return 1 << (i.nbits() - 1) }
-func (i I3) cast() I3 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I3) cast() I3 { return i << 5 >> 5 }
 
 // Set assigns v reduced to 3 bits to u.
 func (i *I3) Set[Int Integer](v Int) I3 { *i = I3(v).cast(); return *i }
@@ -982,9 +976,7 @@ type I4 int8
 func AsI4[Int Integer](v Int) I4 { return I4.cast(I4(v)) }
 
 func (I4) nbits() int { return 4 }
-func (i I4) mask() I4 { return 0xf }
-func (i I4) sign() I4 { return 1 << (i.nbits() - 1) }
-func (i I4) cast() I4 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I4) cast() I4 { return i << 4 >> 4 }
 
 // Set assigns v reduced to 4 bits to u.
 func (i *I4) Set[Int Integer](v Int) I4 { *i = I4(v).cast(); return *i }
@@ -1259,9 +1251,7 @@ type I5 int8
 func AsI5[Int Integer](v Int) I5 { return I5.cast(I5(v)) }
 
 func (I5) nbits() int { return 5 }
-func (i I5) mask() I5 { return 0x1f }
-func (i I5) sign() I5 { return 1 << (i.nbits() - 1) }
-func (i I5) cast() I5 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I5) cast() I5 { return i << 3 >> 3 }
 
 // Set assigns v reduced to 5 bits to u.
 func (i *I5) Set[Int Integer](v Int) I5 { *i = I5(v).cast(); return *i }
@@ -1536,9 +1526,7 @@ type I6 int8
 func AsI6[Int Integer](v Int) I6 { return I6.cast(I6(v)) }
 
 func (I6) nbits() int { return 6 }
-func (i I6) mask() I6 { return 0x3f }
-func (i I6) sign() I6 { return 1 << (i.nbits() - 1) }
-func (i I6) cast() I6 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I6) cast() I6 { return i << 2 >> 2 }
 
 // Set assigns v reduced to 6 bits to u.
 func (i *I6) Set[Int Integer](v Int) I6 { *i = I6(v).cast(); return *i }
@@ -1813,9 +1801,7 @@ type I7 int8
 func AsI7[Int Integer](v Int) I7 { return I7.cast(I7(v)) }
 
 func (I7) nbits() int { return 7 }
-func (i I7) mask() I7 { return 0x7f }
-func (i I7) sign() I7 { return 1 << (i.nbits() - 1) }
-func (i I7) cast() I7 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I7) cast() I7 { return i << 1 >> 1 }
 
 // Set assigns v reduced to 7 bits to u.
 func (i *I7) Set[Int Integer](v Int) I7 { *i = I7(v).cast(); return *i }
@@ -2090,9 +2076,7 @@ type I8 int8
 func AsI8[Int Integer](v Int) I8 { return I8.cast(I8(v)) }
 
 func (I8) nbits() int { return 8 }
-func (i I8) mask() I8 { return -1 }
-func (i I8) sign() I8 { return 1 << (i.nbits() - 1) }
-func (i I8) cast() I8 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I8) cast() I8 { return i }
 
 // Set assigns v reduced to 8 bits to u.
 func (i *I8) Set[Int Integer](v Int) I8 { *i = I8(v).cast(); return *i }
@@ -2367,9 +2351,7 @@ type I9 int16
 func AsI9[Int Integer](v Int) I9 { return I9.cast(I9(v)) }
 
 func (I9) nbits() int { return 9 }
-func (i I9) mask() I9 { return 0x1ff }
-func (i I9) sign() I9 { return 1 << (i.nbits() - 1) }
-func (i I9) cast() I9 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I9) cast() I9 { return i << 7 >> 7 }
 
 // Set assigns v reduced to 9 bits to u.
 func (i *I9) Set[Int Integer](v Int) I9 { *i = I9(v).cast(); return *i }
@@ -2644,9 +2626,7 @@ type I10 int16
 func AsI10[Int Integer](v Int) I10 { return I10.cast(I10(v)) }
 
 func (I10) nbits() int  { return 10 }
-func (i I10) mask() I10 { return 0x3ff }
-func (i I10) sign() I10 { return 1 << (i.nbits() - 1) }
-func (i I10) cast() I10 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I10) cast() I10 { return i << 6 >> 6 }
 
 // Set assigns v reduced to 10 bits to u.
 func (i *I10) Set[Int Integer](v Int) I10 { *i = I10(v).cast(); return *i }
@@ -2921,9 +2901,7 @@ type I11 int16
 func AsI11[Int Integer](v Int) I11 { return I11.cast(I11(v)) }
 
 func (I11) nbits() int  { return 11 }
-func (i I11) mask() I11 { return 0x7ff }
-func (i I11) sign() I11 { return 1 << (i.nbits() - 1) }
-func (i I11) cast() I11 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I11) cast() I11 { return i << 5 >> 5 }
 
 // Set assigns v reduced to 11 bits to u.
 func (i *I11) Set[Int Integer](v Int) I11 { *i = I11(v).cast(); return *i }
@@ -3198,9 +3176,7 @@ type I12 int16
 func AsI12[Int Integer](v Int) I12 { return I12.cast(I12(v)) }
 
 func (I12) nbits() int  { return 12 }
-func (i I12) mask() I12 { return 0xfff }
-func (i I12) sign() I12 { return 1 << (i.nbits() - 1) }
-func (i I12) cast() I12 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I12) cast() I12 { return i << 4 >> 4 }
 
 // Set assigns v reduced to 12 bits to u.
 func (i *I12) Set[Int Integer](v Int) I12 { *i = I12(v).cast(); return *i }
@@ -3475,9 +3451,7 @@ type I13 int16
 func AsI13[Int Integer](v Int) I13 { return I13.cast(I13(v)) }
 
 func (I13) nbits() int  { return 13 }
-func (i I13) mask() I13 { return 0x1fff }
-func (i I13) sign() I13 { return 1 << (i.nbits() - 1) }
-func (i I13) cast() I13 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I13) cast() I13 { return i << 3 >> 3 }
 
 // Set assigns v reduced to 13 bits to u.
 func (i *I13) Set[Int Integer](v Int) I13 { *i = I13(v).cast(); return *i }
@@ -3752,9 +3726,7 @@ type I14 int16
 func AsI14[Int Integer](v Int) I14 { return I14.cast(I14(v)) }
 
 func (I14) nbits() int  { return 14 }
-func (i I14) mask() I14 { return 0x3fff }
-func (i I14) sign() I14 { return 1 << (i.nbits() - 1) }
-func (i I14) cast() I14 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I14) cast() I14 { return i << 2 >> 2 }
 
 // Set assigns v reduced to 14 bits to u.
 func (i *I14) Set[Int Integer](v Int) I14 { *i = I14(v).cast(); return *i }
@@ -4029,9 +4001,7 @@ type I15 int16
 func AsI15[Int Integer](v Int) I15 { return I15.cast(I15(v)) }
 
 func (I15) nbits() int  { return 15 }
-func (i I15) mask() I15 { return 0x7fff }
-func (i I15) sign() I15 { return 1 << (i.nbits() - 1) }
-func (i I15) cast() I15 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I15) cast() I15 { return i << 1 >> 1 }
 
 // Set assigns v reduced to 15 bits to u.
 func (i *I15) Set[Int Integer](v Int) I15 { *i = I15(v).cast(); return *i }
@@ -4306,9 +4276,7 @@ type I16 int16
 func AsI16[Int Integer](v Int) I16 { return I16.cast(I16(v)) }
 
 func (I16) nbits() int  { return 16 }
-func (i I16) mask() I16 { return -1 }
-func (i I16) sign() I16 { return 1 << (i.nbits() - 1) }
-func (i I16) cast() I16 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I16) cast() I16 { return i }
 
 // Set assigns v reduced to 16 bits to u.
 func (i *I16) Set[Int Integer](v Int) I16 { *i = I16(v).cast(); return *i }
@@ -4583,9 +4551,7 @@ type I17 int32
 func AsI17[Int Integer](v Int) I17 { return I17.cast(I17(v)) }
 
 func (I17) nbits() int  { return 17 }
-func (i I17) mask() I17 { return 0x1ffff }
-func (i I17) sign() I17 { return 1 << (i.nbits() - 1) }
-func (i I17) cast() I17 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I17) cast() I17 { return i << 15 >> 15 }
 
 // Set assigns v reduced to 17 bits to u.
 func (i *I17) Set[Int Integer](v Int) I17 { *i = I17(v).cast(); return *i }
@@ -4860,9 +4826,7 @@ type I18 int32
 func AsI18[Int Integer](v Int) I18 { return I18.cast(I18(v)) }
 
 func (I18) nbits() int  { return 18 }
-func (i I18) mask() I18 { return 0x3ffff }
-func (i I18) sign() I18 { return 1 << (i.nbits() - 1) }
-func (i I18) cast() I18 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I18) cast() I18 { return i << 14 >> 14 }
 
 // Set assigns v reduced to 18 bits to u.
 func (i *I18) Set[Int Integer](v Int) I18 { *i = I18(v).cast(); return *i }
@@ -5137,9 +5101,7 @@ type I19 int32
 func AsI19[Int Integer](v Int) I19 { return I19.cast(I19(v)) }
 
 func (I19) nbits() int  { return 19 }
-func (i I19) mask() I19 { return 0x7ffff }
-func (i I19) sign() I19 { return 1 << (i.nbits() - 1) }
-func (i I19) cast() I19 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I19) cast() I19 { return i << 13 >> 13 }
 
 // Set assigns v reduced to 19 bits to u.
 func (i *I19) Set[Int Integer](v Int) I19 { *i = I19(v).cast(); return *i }
@@ -5414,9 +5376,7 @@ type I20 int32
 func AsI20[Int Integer](v Int) I20 { return I20.cast(I20(v)) }
 
 func (I20) nbits() int  { return 20 }
-func (i I20) mask() I20 { return 0xfffff }
-func (i I20) sign() I20 { return 1 << (i.nbits() - 1) }
-func (i I20) cast() I20 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I20) cast() I20 { return i << 12 >> 12 }
 
 // Set assigns v reduced to 20 bits to u.
 func (i *I20) Set[Int Integer](v Int) I20 { *i = I20(v).cast(); return *i }
@@ -5691,9 +5651,7 @@ type I21 int32
 func AsI21[Int Integer](v Int) I21 { return I21.cast(I21(v)) }
 
 func (I21) nbits() int  { return 21 }
-func (i I21) mask() I21 { return 0x1fffff }
-func (i I21) sign() I21 { return 1 << (i.nbits() - 1) }
-func (i I21) cast() I21 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I21) cast() I21 { return i << 11 >> 11 }
 
 // Set assigns v reduced to 21 bits to u.
 func (i *I21) Set[Int Integer](v Int) I21 { *i = I21(v).cast(); return *i }
@@ -5968,9 +5926,7 @@ type I22 int32
 func AsI22[Int Integer](v Int) I22 { return I22.cast(I22(v)) }
 
 func (I22) nbits() int  { return 22 }
-func (i I22) mask() I22 { return 0x3fffff }
-func (i I22) sign() I22 { return 1 << (i.nbits() - 1) }
-func (i I22) cast() I22 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I22) cast() I22 { return i << 10 >> 10 }
 
 // Set assigns v reduced to 22 bits to u.
 func (i *I22) Set[Int Integer](v Int) I22 { *i = I22(v).cast(); return *i }
@@ -6245,9 +6201,7 @@ type I23 int32
 func AsI23[Int Integer](v Int) I23 { return I23.cast(I23(v)) }
 
 func (I23) nbits() int  { return 23 }
-func (i I23) mask() I23 { return 0x7fffff }
-func (i I23) sign() I23 { return 1 << (i.nbits() - 1) }
-func (i I23) cast() I23 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I23) cast() I23 { return i << 9 >> 9 }
 
 // Set assigns v reduced to 23 bits to u.
 func (i *I23) Set[Int Integer](v Int) I23 { *i = I23(v).cast(); return *i }
@@ -6522,9 +6476,7 @@ type I24 int32
 func AsI24[Int Integer](v Int) I24 { return I24.cast(I24(v)) }
 
 func (I24) nbits() int  { return 24 }
-func (i I24) mask() I24 { return 0xffffff }
-func (i I24) sign() I24 { return 1 << (i.nbits() - 1) }
-func (i I24) cast() I24 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I24) cast() I24 { return i << 8 >> 8 }
 
 // Set assigns v reduced to 24 bits to u.
 func (i *I24) Set[Int Integer](v Int) I24 { *i = I24(v).cast(); return *i }
@@ -6799,9 +6751,7 @@ type I25 int32
 func AsI25[Int Integer](v Int) I25 { return I25.cast(I25(v)) }
 
 func (I25) nbits() int  { return 25 }
-func (i I25) mask() I25 { return 0x1ffffff }
-func (i I25) sign() I25 { return 1 << (i.nbits() - 1) }
-func (i I25) cast() I25 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I25) cast() I25 { return i << 7 >> 7 }
 
 // Set assigns v reduced to 25 bits to u.
 func (i *I25) Set[Int Integer](v Int) I25 { *i = I25(v).cast(); return *i }
@@ -7076,9 +7026,7 @@ type I26 int32
 func AsI26[Int Integer](v Int) I26 { return I26.cast(I26(v)) }
 
 func (I26) nbits() int  { return 26 }
-func (i I26) mask() I26 { return 0x3ffffff }
-func (i I26) sign() I26 { return 1 << (i.nbits() - 1) }
-func (i I26) cast() I26 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I26) cast() I26 { return i << 6 >> 6 }
 
 // Set assigns v reduced to 26 bits to u.
 func (i *I26) Set[Int Integer](v Int) I26 { *i = I26(v).cast(); return *i }
@@ -7353,9 +7301,7 @@ type I27 int32
 func AsI27[Int Integer](v Int) I27 { return I27.cast(I27(v)) }
 
 func (I27) nbits() int  { return 27 }
-func (i I27) mask() I27 { return 0x7ffffff }
-func (i I27) sign() I27 { return 1 << (i.nbits() - 1) }
-func (i I27) cast() I27 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I27) cast() I27 { return i << 5 >> 5 }
 
 // Set assigns v reduced to 27 bits to u.
 func (i *I27) Set[Int Integer](v Int) I27 { *i = I27(v).cast(); return *i }
@@ -7630,9 +7576,7 @@ type I28 int32
 func AsI28[Int Integer](v Int) I28 { return I28.cast(I28(v)) }
 
 func (I28) nbits() int  { return 28 }
-func (i I28) mask() I28 { return 0xfffffff }
-func (i I28) sign() I28 { return 1 << (i.nbits() - 1) }
-func (i I28) cast() I28 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I28) cast() I28 { return i << 4 >> 4 }
 
 // Set assigns v reduced to 28 bits to u.
 func (i *I28) Set[Int Integer](v Int) I28 { *i = I28(v).cast(); return *i }
@@ -7907,9 +7851,7 @@ type I29 int32
 func AsI29[Int Integer](v Int) I29 { return I29.cast(I29(v)) }
 
 func (I29) nbits() int  { return 29 }
-func (i I29) mask() I29 { return 0x1fffffff }
-func (i I29) sign() I29 { return 1 << (i.nbits() - 1) }
-func (i I29) cast() I29 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I29) cast() I29 { return i << 3 >> 3 }
 
 // Set assigns v reduced to 29 bits to u.
 func (i *I29) Set[Int Integer](v Int) I29 { *i = I29(v).cast(); return *i }
@@ -8184,9 +8126,7 @@ type I30 int32
 func AsI30[Int Integer](v Int) I30 { return I30.cast(I30(v)) }
 
 func (I30) nbits() int  { return 30 }
-func (i I30) mask() I30 { return 0x3fffffff }
-func (i I30) sign() I30 { return 1 << (i.nbits() - 1) }
-func (i I30) cast() I30 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I30) cast() I30 { return i << 2 >> 2 }
 
 // Set assigns v reduced to 30 bits to u.
 func (i *I30) Set[Int Integer](v Int) I30 { *i = I30(v).cast(); return *i }
@@ -8461,9 +8401,7 @@ type I31 int32
 func AsI31[Int Integer](v Int) I31 { return I31.cast(I31(v)) }
 
 func (I31) nbits() int  { return 31 }
-func (i I31) mask() I31 { return 0x7fffffff }
-func (i I31) sign() I31 { return 1 << (i.nbits() - 1) }
-func (i I31) cast() I31 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I31) cast() I31 { return i << 1 >> 1 }
 
 // Set assigns v reduced to 31 bits to u.
 func (i *I31) Set[Int Integer](v Int) I31 { *i = I31(v).cast(); return *i }
@@ -8738,9 +8676,7 @@ type I32 int32
 func AsI32[Int Integer](v Int) I32 { return I32.cast(I32(v)) }
 
 func (I32) nbits() int  { return 32 }
-func (i I32) mask() I32 { return -1 }
-func (i I32) sign() I32 { return 1 << (i.nbits() - 1) }
-func (i I32) cast() I32 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I32) cast() I32 { return i }
 
 // Set assigns v reduced to 32 bits to u.
 func (i *I32) Set[Int Integer](v Int) I32 { *i = I32(v).cast(); return *i }
@@ -9015,9 +8951,7 @@ type I33 int64
 func AsI33[Int Integer](v Int) I33 { return I33.cast(I33(v)) }
 
 func (I33) nbits() int  { return 33 }
-func (i I33) mask() I33 { return 0x1ffffffff }
-func (i I33) sign() I33 { return 1 << (i.nbits() - 1) }
-func (i I33) cast() I33 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I33) cast() I33 { return i << 31 >> 31 }
 
 // Set assigns v reduced to 33 bits to u.
 func (i *I33) Set[Int Integer](v Int) I33 { *i = I33(v).cast(); return *i }
@@ -9292,9 +9226,7 @@ type I34 int64
 func AsI34[Int Integer](v Int) I34 { return I34.cast(I34(v)) }
 
 func (I34) nbits() int  { return 34 }
-func (i I34) mask() I34 { return 0x3ffffffff }
-func (i I34) sign() I34 { return 1 << (i.nbits() - 1) }
-func (i I34) cast() I34 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I34) cast() I34 { return i << 30 >> 30 }
 
 // Set assigns v reduced to 34 bits to u.
 func (i *I34) Set[Int Integer](v Int) I34 { *i = I34(v).cast(); return *i }
@@ -9569,9 +9501,7 @@ type I35 int64
 func AsI35[Int Integer](v Int) I35 { return I35.cast(I35(v)) }
 
 func (I35) nbits() int  { return 35 }
-func (i I35) mask() I35 { return 0x7ffffffff }
-func (i I35) sign() I35 { return 1 << (i.nbits() - 1) }
-func (i I35) cast() I35 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I35) cast() I35 { return i << 29 >> 29 }
 
 // Set assigns v reduced to 35 bits to u.
 func (i *I35) Set[Int Integer](v Int) I35 { *i = I35(v).cast(); return *i }
@@ -9846,9 +9776,7 @@ type I36 int64
 func AsI36[Int Integer](v Int) I36 { return I36.cast(I36(v)) }
 
 func (I36) nbits() int  { return 36 }
-func (i I36) mask() I36 { return 0xfffffffff }
-func (i I36) sign() I36 { return 1 << (i.nbits() - 1) }
-func (i I36) cast() I36 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I36) cast() I36 { return i << 28 >> 28 }
 
 // Set assigns v reduced to 36 bits to u.
 func (i *I36) Set[Int Integer](v Int) I36 { *i = I36(v).cast(); return *i }
@@ -10123,9 +10051,7 @@ type I37 int64
 func AsI37[Int Integer](v Int) I37 { return I37.cast(I37(v)) }
 
 func (I37) nbits() int  { return 37 }
-func (i I37) mask() I37 { return 0x1fffffffff }
-func (i I37) sign() I37 { return 1 << (i.nbits() - 1) }
-func (i I37) cast() I37 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I37) cast() I37 { return i << 27 >> 27 }
 
 // Set assigns v reduced to 37 bits to u.
 func (i *I37) Set[Int Integer](v Int) I37 { *i = I37(v).cast(); return *i }
@@ -10400,9 +10326,7 @@ type I38 int64
 func AsI38[Int Integer](v Int) I38 { return I38.cast(I38(v)) }
 
 func (I38) nbits() int  { return 38 }
-func (i I38) mask() I38 { return 0x3fffffffff }
-func (i I38) sign() I38 { return 1 << (i.nbits() - 1) }
-func (i I38) cast() I38 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I38) cast() I38 { return i << 26 >> 26 }
 
 // Set assigns v reduced to 38 bits to u.
 func (i *I38) Set[Int Integer](v Int) I38 { *i = I38(v).cast(); return *i }
@@ -10677,9 +10601,7 @@ type I39 int64
 func AsI39[Int Integer](v Int) I39 { return I39.cast(I39(v)) }
 
 func (I39) nbits() int  { return 39 }
-func (i I39) mask() I39 { return 0x7fffffffff }
-func (i I39) sign() I39 { return 1 << (i.nbits() - 1) }
-func (i I39) cast() I39 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I39) cast() I39 { return i << 25 >> 25 }
 
 // Set assigns v reduced to 39 bits to u.
 func (i *I39) Set[Int Integer](v Int) I39 { *i = I39(v).cast(); return *i }
@@ -10954,9 +10876,7 @@ type I40 int64
 func AsI40[Int Integer](v Int) I40 { return I40.cast(I40(v)) }
 
 func (I40) nbits() int  { return 40 }
-func (i I40) mask() I40 { return 0xffffffffff }
-func (i I40) sign() I40 { return 1 << (i.nbits() - 1) }
-func (i I40) cast() I40 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I40) cast() I40 { return i << 24 >> 24 }
 
 // Set assigns v reduced to 40 bits to u.
 func (i *I40) Set[Int Integer](v Int) I40 { *i = I40(v).cast(); return *i }
@@ -11231,9 +11151,7 @@ type I41 int64
 func AsI41[Int Integer](v Int) I41 { return I41.cast(I41(v)) }
 
 func (I41) nbits() int  { return 41 }
-func (i I41) mask() I41 { return 0x1ffffffffff }
-func (i I41) sign() I41 { return 1 << (i.nbits() - 1) }
-func (i I41) cast() I41 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I41) cast() I41 { return i << 23 >> 23 }
 
 // Set assigns v reduced to 41 bits to u.
 func (i *I41) Set[Int Integer](v Int) I41 { *i = I41(v).cast(); return *i }
@@ -11508,9 +11426,7 @@ type I42 int64
 func AsI42[Int Integer](v Int) I42 { return I42.cast(I42(v)) }
 
 func (I42) nbits() int  { return 42 }
-func (i I42) mask() I42 { return 0x3ffffffffff }
-func (i I42) sign() I42 { return 1 << (i.nbits() - 1) }
-func (i I42) cast() I42 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I42) cast() I42 { return i << 22 >> 22 }
 
 // Set assigns v reduced to 42 bits to u.
 func (i *I42) Set[Int Integer](v Int) I42 { *i = I42(v).cast(); return *i }
@@ -11785,9 +11701,7 @@ type I43 int64
 func AsI43[Int Integer](v Int) I43 { return I43.cast(I43(v)) }
 
 func (I43) nbits() int  { return 43 }
-func (i I43) mask() I43 { return 0x7ffffffffff }
-func (i I43) sign() I43 { return 1 << (i.nbits() - 1) }
-func (i I43) cast() I43 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I43) cast() I43 { return i << 21 >> 21 }
 
 // Set assigns v reduced to 43 bits to u.
 func (i *I43) Set[Int Integer](v Int) I43 { *i = I43(v).cast(); return *i }
@@ -12062,9 +11976,7 @@ type I44 int64
 func AsI44[Int Integer](v Int) I44 { return I44.cast(I44(v)) }
 
 func (I44) nbits() int  { return 44 }
-func (i I44) mask() I44 { return 0xfffffffffff }
-func (i I44) sign() I44 { return 1 << (i.nbits() - 1) }
-func (i I44) cast() I44 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I44) cast() I44 { return i << 20 >> 20 }
 
 // Set assigns v reduced to 44 bits to u.
 func (i *I44) Set[Int Integer](v Int) I44 { *i = I44(v).cast(); return *i }
@@ -12339,9 +12251,7 @@ type I45 int64
 func AsI45[Int Integer](v Int) I45 { return I45.cast(I45(v)) }
 
 func (I45) nbits() int  { return 45 }
-func (i I45) mask() I45 { return 0x1fffffffffff }
-func (i I45) sign() I45 { return 1 << (i.nbits() - 1) }
-func (i I45) cast() I45 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I45) cast() I45 { return i << 19 >> 19 }
 
 // Set assigns v reduced to 45 bits to u.
 func (i *I45) Set[Int Integer](v Int) I45 { *i = I45(v).cast(); return *i }
@@ -12616,9 +12526,7 @@ type I46 int64
 func AsI46[Int Integer](v Int) I46 { return I46.cast(I46(v)) }
 
 func (I46) nbits() int  { return 46 }
-func (i I46) mask() I46 { return 0x3fffffffffff }
-func (i I46) sign() I46 { return 1 << (i.nbits() - 1) }
-func (i I46) cast() I46 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I46) cast() I46 { return i << 18 >> 18 }
 
 // Set assigns v reduced to 46 bits to u.
 func (i *I46) Set[Int Integer](v Int) I46 { *i = I46(v).cast(); return *i }
@@ -12893,9 +12801,7 @@ type I47 int64
 func AsI47[Int Integer](v Int) I47 { return I47.cast(I47(v)) }
 
 func (I47) nbits() int  { return 47 }
-func (i I47) mask() I47 { return 0x7fffffffffff }
-func (i I47) sign() I47 { return 1 << (i.nbits() - 1) }
-func (i I47) cast() I47 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I47) cast() I47 { return i << 17 >> 17 }
 
 // Set assigns v reduced to 47 bits to u.
 func (i *I47) Set[Int Integer](v Int) I47 { *i = I47(v).cast(); return *i }
@@ -13170,9 +13076,7 @@ type I48 int64
 func AsI48[Int Integer](v Int) I48 { return I48.cast(I48(v)) }
 
 func (I48) nbits() int  { return 48 }
-func (i I48) mask() I48 { return 0xffffffffffff }
-func (i I48) sign() I48 { return 1 << (i.nbits() - 1) }
-func (i I48) cast() I48 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I48) cast() I48 { return i << 16 >> 16 }
 
 // Set assigns v reduced to 48 bits to u.
 func (i *I48) Set[Int Integer](v Int) I48 { *i = I48(v).cast(); return *i }
@@ -13447,9 +13351,7 @@ type I49 int64
 func AsI49[Int Integer](v Int) I49 { return I49.cast(I49(v)) }
 
 func (I49) nbits() int  { return 49 }
-func (i I49) mask() I49 { return 0x1ffffffffffff }
-func (i I49) sign() I49 { return 1 << (i.nbits() - 1) }
-func (i I49) cast() I49 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I49) cast() I49 { return i << 15 >> 15 }
 
 // Set assigns v reduced to 49 bits to u.
 func (i *I49) Set[Int Integer](v Int) I49 { *i = I49(v).cast(); return *i }
@@ -13724,9 +13626,7 @@ type I50 int64
 func AsI50[Int Integer](v Int) I50 { return I50.cast(I50(v)) }
 
 func (I50) nbits() int  { return 50 }
-func (i I50) mask() I50 { return 0x3ffffffffffff }
-func (i I50) sign() I50 { return 1 << (i.nbits() - 1) }
-func (i I50) cast() I50 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I50) cast() I50 { return i << 14 >> 14 }
 
 // Set assigns v reduced to 50 bits to u.
 func (i *I50) Set[Int Integer](v Int) I50 { *i = I50(v).cast(); return *i }
@@ -14001,9 +13901,7 @@ type I51 int64
 func AsI51[Int Integer](v Int) I51 { return I51.cast(I51(v)) }
 
 func (I51) nbits() int  { return 51 }
-func (i I51) mask() I51 { return 0x7ffffffffffff }
-func (i I51) sign() I51 { return 1 << (i.nbits() - 1) }
-func (i I51) cast() I51 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I51) cast() I51 { return i << 13 >> 13 }
 
 // Set assigns v reduced to 51 bits to u.
 func (i *I51) Set[Int Integer](v Int) I51 { *i = I51(v).cast(); return *i }
@@ -14278,9 +14176,7 @@ type I52 int64
 func AsI52[Int Integer](v Int) I52 { return I52.cast(I52(v)) }
 
 func (I52) nbits() int  { return 52 }
-func (i I52) mask() I52 { return 0xfffffffffffff }
-func (i I52) sign() I52 { return 1 << (i.nbits() - 1) }
-func (i I52) cast() I52 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I52) cast() I52 { return i << 12 >> 12 }
 
 // Set assigns v reduced to 52 bits to u.
 func (i *I52) Set[Int Integer](v Int) I52 { *i = I52(v).cast(); return *i }
@@ -14555,9 +14451,7 @@ type I53 int64
 func AsI53[Int Integer](v Int) I53 { return I53.cast(I53(v)) }
 
 func (I53) nbits() int  { return 53 }
-func (i I53) mask() I53 { return 0x1fffffffffffff }
-func (i I53) sign() I53 { return 1 << (i.nbits() - 1) }
-func (i I53) cast() I53 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I53) cast() I53 { return i << 11 >> 11 }
 
 // Set assigns v reduced to 53 bits to u.
 func (i *I53) Set[Int Integer](v Int) I53 { *i = I53(v).cast(); return *i }
@@ -14832,9 +14726,7 @@ type I54 int64
 func AsI54[Int Integer](v Int) I54 { return I54.cast(I54(v)) }
 
 func (I54) nbits() int  { return 54 }
-func (i I54) mask() I54 { return 0x3fffffffffffff }
-func (i I54) sign() I54 { return 1 << (i.nbits() - 1) }
-func (i I54) cast() I54 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I54) cast() I54 { return i << 10 >> 10 }
 
 // Set assigns v reduced to 54 bits to u.
 func (i *I54) Set[Int Integer](v Int) I54 { *i = I54(v).cast(); return *i }
@@ -15109,9 +15001,7 @@ type I55 int64
 func AsI55[Int Integer](v Int) I55 { return I55.cast(I55(v)) }
 
 func (I55) nbits() int  { return 55 }
-func (i I55) mask() I55 { return 0x7fffffffffffff }
-func (i I55) sign() I55 { return 1 << (i.nbits() - 1) }
-func (i I55) cast() I55 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I55) cast() I55 { return i << 9 >> 9 }
 
 // Set assigns v reduced to 55 bits to u.
 func (i *I55) Set[Int Integer](v Int) I55 { *i = I55(v).cast(); return *i }
@@ -15386,9 +15276,7 @@ type I56 int64
 func AsI56[Int Integer](v Int) I56 { return I56.cast(I56(v)) }
 
 func (I56) nbits() int  { return 56 }
-func (i I56) mask() I56 { return 0xffffffffffffff }
-func (i I56) sign() I56 { return 1 << (i.nbits() - 1) }
-func (i I56) cast() I56 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I56) cast() I56 { return i << 8 >> 8 }
 
 // Set assigns v reduced to 56 bits to u.
 func (i *I56) Set[Int Integer](v Int) I56 { *i = I56(v).cast(); return *i }
@@ -15663,9 +15551,7 @@ type I57 int64
 func AsI57[Int Integer](v Int) I57 { return I57.cast(I57(v)) }
 
 func (I57) nbits() int  { return 57 }
-func (i I57) mask() I57 { return 0x1ffffffffffffff }
-func (i I57) sign() I57 { return 1 << (i.nbits() - 1) }
-func (i I57) cast() I57 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I57) cast() I57 { return i << 7 >> 7 }
 
 // Set assigns v reduced to 57 bits to u.
 func (i *I57) Set[Int Integer](v Int) I57 { *i = I57(v).cast(); return *i }
@@ -15940,9 +15826,7 @@ type I58 int64
 func AsI58[Int Integer](v Int) I58 { return I58.cast(I58(v)) }
 
 func (I58) nbits() int  { return 58 }
-func (i I58) mask() I58 { return 0x3ffffffffffffff }
-func (i I58) sign() I58 { return 1 << (i.nbits() - 1) }
-func (i I58) cast() I58 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I58) cast() I58 { return i << 6 >> 6 }
 
 // Set assigns v reduced to 58 bits to u.
 func (i *I58) Set[Int Integer](v Int) I58 { *i = I58(v).cast(); return *i }
@@ -16217,9 +16101,7 @@ type I59 int64
 func AsI59[Int Integer](v Int) I59 { return I59.cast(I59(v)) }
 
 func (I59) nbits() int  { return 59 }
-func (i I59) mask() I59 { return 0x7ffffffffffffff }
-func (i I59) sign() I59 { return 1 << (i.nbits() - 1) }
-func (i I59) cast() I59 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I59) cast() I59 { return i << 5 >> 5 }
 
 // Set assigns v reduced to 59 bits to u.
 func (i *I59) Set[Int Integer](v Int) I59 { *i = I59(v).cast(); return *i }
@@ -16494,9 +16376,7 @@ type I60 int64
 func AsI60[Int Integer](v Int) I60 { return I60.cast(I60(v)) }
 
 func (I60) nbits() int  { return 60 }
-func (i I60) mask() I60 { return 0xfffffffffffffff }
-func (i I60) sign() I60 { return 1 << (i.nbits() - 1) }
-func (i I60) cast() I60 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I60) cast() I60 { return i << 4 >> 4 }
 
 // Set assigns v reduced to 60 bits to u.
 func (i *I60) Set[Int Integer](v Int) I60 { *i = I60(v).cast(); return *i }
@@ -16771,9 +16651,7 @@ type I61 int64
 func AsI61[Int Integer](v Int) I61 { return I61.cast(I61(v)) }
 
 func (I61) nbits() int  { return 61 }
-func (i I61) mask() I61 { return 0x1fffffffffffffff }
-func (i I61) sign() I61 { return 1 << (i.nbits() - 1) }
-func (i I61) cast() I61 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I61) cast() I61 { return i << 3 >> 3 }
 
 // Set assigns v reduced to 61 bits to u.
 func (i *I61) Set[Int Integer](v Int) I61 { *i = I61(v).cast(); return *i }
@@ -17048,9 +16926,7 @@ type I62 int64
 func AsI62[Int Integer](v Int) I62 { return I62.cast(I62(v)) }
 
 func (I62) nbits() int  { return 62 }
-func (i I62) mask() I62 { return 0x3fffffffffffffff }
-func (i I62) sign() I62 { return 1 << (i.nbits() - 1) }
-func (i I62) cast() I62 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I62) cast() I62 { return i << 2 >> 2 }
 
 // Set assigns v reduced to 62 bits to u.
 func (i *I62) Set[Int Integer](v Int) I62 { *i = I62(v).cast(); return *i }
@@ -17325,9 +17201,7 @@ type I63 int64
 func AsI63[Int Integer](v Int) I63 { return I63.cast(I63(v)) }
 
 func (I63) nbits() int  { return 63 }
-func (i I63) mask() I63 { return 0x7fffffffffffffff }
-func (i I63) sign() I63 { return 1 << (i.nbits() - 1) }
-func (i I63) cast() I63 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I63) cast() I63 { return i << 1 >> 1 }
 
 // Set assigns v reduced to 63 bits to u.
 func (i *I63) Set[Int Integer](v Int) I63 { *i = I63(v).cast(); return *i }
@@ -17602,9 +17476,7 @@ type I64 int64
 func AsI64[Int Integer](v Int) I64 { return I64.cast(I64(v)) }
 
 func (I64) nbits() int  { return 64 }
-func (i I64) mask() I64 { return -1 }
-func (i I64) sign() I64 { return 1 << (i.nbits() - 1) }
-func (i I64) cast() I64 { return (i&i.mask() ^ i.sign()) - i.sign() }
+func (i I64) cast() I64 { return i }
 
 // Set assigns v reduced to 64 bits to u.
 func (i *I64) Set[Int Integer](v Int) I64 { *i = I64(v).cast(); return *i }

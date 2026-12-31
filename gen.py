@@ -31,10 +31,16 @@ def hex_mask(n: int) -> str:
     return hex((1 << n) - 1)
 
 
-def signed_mask(n: int) -> str:
-    if n in (8, 16, 32, 64):
-        return "-1"
-    return hex((1 << n) - 1)
+def sign_extend(n: int) -> str:
+    """Expression reducing i to n bits, sign-extended.
+
+    Two shifts rather than a mask, a xor and a subtraction: it is faster, and
+    cheap enough for the compiler to inline the methods using it.
+    """
+    unused = int(backing_signed(n).removeprefix("int")) - n
+    if unused == 0:
+        return "i"
+    return f"i << {unused} >> {unused}"
 
 
 def write_unsigned(n: int) -> str:
@@ -167,7 +173,6 @@ def write_signed(n: int) -> str:
     back = backing_signed(n)
     nm = f"I{n}"
     uns = f"U{n}"
-    mask = signed_mask(n)
     lines = []
     a = lines.append
 
@@ -179,9 +184,7 @@ def write_signed(n: int) -> str:
     a(f"func As{nm}[Int Integer](v Int) {nm} {{ return {nm}.cast({nm}(v)) }}")
     a(f"")
     a(f"func ({nm}) nbits() int        {{ return {n} }}")
-    a(f"func (i {nm}) mask() {nm}      {{ return {mask} }}")
-    a(f"func (i {nm}) sign() {nm}      {{ return 1 << (i.nbits() - 1) }}")
-    a(f"func (i {nm}) cast() {nm}      {{ return (i&i.mask() ^ i.sign()) - i.sign() }}")
+    a(f"func (i {nm}) cast() {nm}      {{ return {sign_extend(n)} }}")
     a(f"")
     a(f"// Set assigns v reduced to {n} bits to u.")
     a(

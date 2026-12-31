@@ -1132,6 +1132,29 @@ func TestShiftCount(t *testing.T) {
 	}
 }
 
+func TestSignExtension(t *testing.T) {
+	for v := int64(-1 << 16); v < 1<<16; v++ {
+		if got, want := int64(AsI1(v)), wrapI(v, 1); got != want {
+			t.Fatalf("AsI1(%d) = %d, want %d", v, got, want)
+		}
+		if got, want := int64(AsI5(v)), wrapI(v, 5); got != want {
+			t.Fatalf("AsI5(%d) = %d, want %d", v, got, want)
+		}
+		if got, want := int64(AsI8(v)), wrapI(v, 8); got != want {
+			t.Fatalf("AsI8(%d) = %d, want %d", v, got, want)
+		}
+		if got, want := int64(AsI12(v)), wrapI(v, 12); got != want {
+			t.Fatalf("AsI12(%d) = %d, want %d", v, got, want)
+		}
+		if got, want := int64(AsI17(v<<4)), wrapI(v<<4, 17); got != want {
+			t.Fatalf("AsI17(%d) = %d, want %d", v<<4, got, want)
+		}
+		if got, want := int64(AsI33(v<<20)), wrapI(v<<20, 33); got != want {
+			t.Fatalf("AsI33(%d) = %d, want %d", v<<20, got, want)
+		}
+	}
+}
+
 func BenchmarkU1_Add(b *testing.B) {
 	v := U1(1)
 	for b.Loop() {
