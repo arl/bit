@@ -98,9 +98,6 @@ func (u *U1) SetBit[Int Integer](index int, v Int) {
 	*u = U1.cast((*u &^ bit) | ((U1(v) & 1) << U1(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U1) Bitref(index int) Range[U1] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U1) Bits(lo, hi int) U1 {
@@ -134,8 +131,24 @@ func (u *U1) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U1.cast((*u &^ mask) | ((U1(v) << U1(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U1) Bitsref(lo, hi int) Range[U1] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U1) At(lo int, hi ...int) Range[U1] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 1 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 1 + last
+		}
+	}
+	return Range[U1]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 7}
+}
 
 // Byte returns the byte at index idx.
 func (u U1) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -149,9 +162,6 @@ func (u *U1) SetByte[Int Integer](index int, v Int) {
 	mask := U1(uint64(0xff) << lo)
 	*u = U1.cast((*u &^ mask) | ((U1(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U1) Byteref(idx int) Range[U1] { return byte(u, idx) }
 
 // I1 is an 1-bit signed integer in two's complement.
 type I1 int8
@@ -248,9 +258,6 @@ func (i *I1) SetBit[Int Integer](index int, v Int) {
 	*i = I1.cast((*i &^ bit) | ((I1(v) & 1) << I1(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I1) Bitref(index int) Range[I1] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I1) Bits(lo, hi int) I1 {
@@ -284,8 +291,24 @@ func (i *I1) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I1.cast((*i &^ mask) | ((I1(v) << I1(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I1) Bitsref(lo, hi int) Range[I1] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I1) At(lo int, hi ...int) Range[I1] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 1 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 1 + last
+		}
+	}
+	return Range[I1]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 7}
+}
 
 // Byte returns the byte at index idx.
 func (i I1) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -299,9 +322,6 @@ func (i *I1) SetByte[Int Integer](idx int, v Int) {
 	mask := I1(uint64(0xff) << lo)
 	*i = I1.cast((*i &^ mask) | ((I1(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I1) Byteref(idx int) Range[I1] { return byte(i, idx) }
 
 // U2 is an 2-bit unsigned integer.
 type U2 uint8
@@ -394,9 +414,6 @@ func (u *U2) SetBit[Int Integer](index int, v Int) {
 	*u = U2.cast((*u &^ bit) | ((U2(v) & 1) << U2(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U2) Bitref(index int) Range[U2] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U2) Bits(lo, hi int) U2 {
@@ -430,8 +447,24 @@ func (u *U2) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U2.cast((*u &^ mask) | ((U2(v) << U2(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U2) Bitsref(lo, hi int) Range[U2] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U2) At(lo int, hi ...int) Range[U2] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 2 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 2 + last
+		}
+	}
+	return Range[U2]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 6}
+}
 
 // Byte returns the byte at index idx.
 func (u U2) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -445,9 +478,6 @@ func (u *U2) SetByte[Int Integer](index int, v Int) {
 	mask := U2(uint64(0xff) << lo)
 	*u = U2.cast((*u &^ mask) | ((U2(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U2) Byteref(idx int) Range[U2] { return byte(u, idx) }
 
 // I2 is an 2-bit signed integer in two's complement.
 type I2 int8
@@ -544,9 +574,6 @@ func (i *I2) SetBit[Int Integer](index int, v Int) {
 	*i = I2.cast((*i &^ bit) | ((I2(v) & 1) << I2(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I2) Bitref(index int) Range[I2] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I2) Bits(lo, hi int) I2 {
@@ -580,8 +607,24 @@ func (i *I2) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I2.cast((*i &^ mask) | ((I2(v) << I2(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I2) Bitsref(lo, hi int) Range[I2] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I2) At(lo int, hi ...int) Range[I2] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 2 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 2 + last
+		}
+	}
+	return Range[I2]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 6}
+}
 
 // Byte returns the byte at index idx.
 func (i I2) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -595,9 +638,6 @@ func (i *I2) SetByte[Int Integer](idx int, v Int) {
 	mask := I2(uint64(0xff) << lo)
 	*i = I2.cast((*i &^ mask) | ((I2(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I2) Byteref(idx int) Range[I2] { return byte(i, idx) }
 
 // U3 is an 3-bit unsigned integer.
 type U3 uint8
@@ -690,9 +730,6 @@ func (u *U3) SetBit[Int Integer](index int, v Int) {
 	*u = U3.cast((*u &^ bit) | ((U3(v) & 1) << U3(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U3) Bitref(index int) Range[U3] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U3) Bits(lo, hi int) U3 {
@@ -726,8 +763,24 @@ func (u *U3) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U3.cast((*u &^ mask) | ((U3(v) << U3(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U3) Bitsref(lo, hi int) Range[U3] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U3) At(lo int, hi ...int) Range[U3] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 3 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 3 + last
+		}
+	}
+	return Range[U3]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 5}
+}
 
 // Byte returns the byte at index idx.
 func (u U3) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -741,9 +794,6 @@ func (u *U3) SetByte[Int Integer](index int, v Int) {
 	mask := U3(uint64(0xff) << lo)
 	*u = U3.cast((*u &^ mask) | ((U3(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U3) Byteref(idx int) Range[U3] { return byte(u, idx) }
 
 // I3 is an 3-bit signed integer in two's complement.
 type I3 int8
@@ -840,9 +890,6 @@ func (i *I3) SetBit[Int Integer](index int, v Int) {
 	*i = I3.cast((*i &^ bit) | ((I3(v) & 1) << I3(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I3) Bitref(index int) Range[I3] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I3) Bits(lo, hi int) I3 {
@@ -876,8 +923,24 @@ func (i *I3) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I3.cast((*i &^ mask) | ((I3(v) << I3(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I3) Bitsref(lo, hi int) Range[I3] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I3) At(lo int, hi ...int) Range[I3] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 3 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 3 + last
+		}
+	}
+	return Range[I3]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 5}
+}
 
 // Byte returns the byte at index idx.
 func (i I3) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -891,9 +954,6 @@ func (i *I3) SetByte[Int Integer](idx int, v Int) {
 	mask := I3(uint64(0xff) << lo)
 	*i = I3.cast((*i &^ mask) | ((I3(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I3) Byteref(idx int) Range[I3] { return byte(i, idx) }
 
 // U4 is an 4-bit unsigned integer.
 type U4 uint8
@@ -986,9 +1046,6 @@ func (u *U4) SetBit[Int Integer](index int, v Int) {
 	*u = U4.cast((*u &^ bit) | ((U4(v) & 1) << U4(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U4) Bitref(index int) Range[U4] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U4) Bits(lo, hi int) U4 {
@@ -1022,8 +1079,24 @@ func (u *U4) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U4.cast((*u &^ mask) | ((U4(v) << U4(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U4) Bitsref(lo, hi int) Range[U4] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U4) At(lo int, hi ...int) Range[U4] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 4 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 4 + last
+		}
+	}
+	return Range[U4]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 4}
+}
 
 // Byte returns the byte at index idx.
 func (u U4) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -1037,9 +1110,6 @@ func (u *U4) SetByte[Int Integer](index int, v Int) {
 	mask := U4(uint64(0xff) << lo)
 	*u = U4.cast((*u &^ mask) | ((U4(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U4) Byteref(idx int) Range[U4] { return byte(u, idx) }
 
 // I4 is an 4-bit signed integer in two's complement.
 type I4 int8
@@ -1136,9 +1206,6 @@ func (i *I4) SetBit[Int Integer](index int, v Int) {
 	*i = I4.cast((*i &^ bit) | ((I4(v) & 1) << I4(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I4) Bitref(index int) Range[I4] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I4) Bits(lo, hi int) I4 {
@@ -1172,8 +1239,24 @@ func (i *I4) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I4.cast((*i &^ mask) | ((I4(v) << I4(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I4) Bitsref(lo, hi int) Range[I4] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I4) At(lo int, hi ...int) Range[I4] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 4 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 4 + last
+		}
+	}
+	return Range[I4]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 4}
+}
 
 // Byte returns the byte at index idx.
 func (i I4) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -1187,9 +1270,6 @@ func (i *I4) SetByte[Int Integer](idx int, v Int) {
 	mask := I4(uint64(0xff) << lo)
 	*i = I4.cast((*i &^ mask) | ((I4(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I4) Byteref(idx int) Range[I4] { return byte(i, idx) }
 
 // U5 is an 5-bit unsigned integer.
 type U5 uint8
@@ -1282,9 +1362,6 @@ func (u *U5) SetBit[Int Integer](index int, v Int) {
 	*u = U5.cast((*u &^ bit) | ((U5(v) & 1) << U5(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U5) Bitref(index int) Range[U5] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U5) Bits(lo, hi int) U5 {
@@ -1318,8 +1395,24 @@ func (u *U5) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U5.cast((*u &^ mask) | ((U5(v) << U5(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U5) Bitsref(lo, hi int) Range[U5] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U5) At(lo int, hi ...int) Range[U5] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 5 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 5 + last
+		}
+	}
+	return Range[U5]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 3}
+}
 
 // Byte returns the byte at index idx.
 func (u U5) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -1333,9 +1426,6 @@ func (u *U5) SetByte[Int Integer](index int, v Int) {
 	mask := U5(uint64(0xff) << lo)
 	*u = U5.cast((*u &^ mask) | ((U5(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U5) Byteref(idx int) Range[U5] { return byte(u, idx) }
 
 // I5 is an 5-bit signed integer in two's complement.
 type I5 int8
@@ -1432,9 +1522,6 @@ func (i *I5) SetBit[Int Integer](index int, v Int) {
 	*i = I5.cast((*i &^ bit) | ((I5(v) & 1) << I5(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I5) Bitref(index int) Range[I5] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I5) Bits(lo, hi int) I5 {
@@ -1468,8 +1555,24 @@ func (i *I5) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I5.cast((*i &^ mask) | ((I5(v) << I5(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I5) Bitsref(lo, hi int) Range[I5] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I5) At(lo int, hi ...int) Range[I5] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 5 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 5 + last
+		}
+	}
+	return Range[I5]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 3}
+}
 
 // Byte returns the byte at index idx.
 func (i I5) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -1483,9 +1586,6 @@ func (i *I5) SetByte[Int Integer](idx int, v Int) {
 	mask := I5(uint64(0xff) << lo)
 	*i = I5.cast((*i &^ mask) | ((I5(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I5) Byteref(idx int) Range[I5] { return byte(i, idx) }
 
 // U6 is an 6-bit unsigned integer.
 type U6 uint8
@@ -1578,9 +1678,6 @@ func (u *U6) SetBit[Int Integer](index int, v Int) {
 	*u = U6.cast((*u &^ bit) | ((U6(v) & 1) << U6(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U6) Bitref(index int) Range[U6] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U6) Bits(lo, hi int) U6 {
@@ -1614,8 +1711,24 @@ func (u *U6) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U6.cast((*u &^ mask) | ((U6(v) << U6(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U6) Bitsref(lo, hi int) Range[U6] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U6) At(lo int, hi ...int) Range[U6] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 6 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 6 + last
+		}
+	}
+	return Range[U6]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 2}
+}
 
 // Byte returns the byte at index idx.
 func (u U6) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -1629,9 +1742,6 @@ func (u *U6) SetByte[Int Integer](index int, v Int) {
 	mask := U6(uint64(0xff) << lo)
 	*u = U6.cast((*u &^ mask) | ((U6(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U6) Byteref(idx int) Range[U6] { return byte(u, idx) }
 
 // I6 is an 6-bit signed integer in two's complement.
 type I6 int8
@@ -1728,9 +1838,6 @@ func (i *I6) SetBit[Int Integer](index int, v Int) {
 	*i = I6.cast((*i &^ bit) | ((I6(v) & 1) << I6(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I6) Bitref(index int) Range[I6] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I6) Bits(lo, hi int) I6 {
@@ -1764,8 +1871,24 @@ func (i *I6) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I6.cast((*i &^ mask) | ((I6(v) << I6(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I6) Bitsref(lo, hi int) Range[I6] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I6) At(lo int, hi ...int) Range[I6] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 6 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 6 + last
+		}
+	}
+	return Range[I6]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 2}
+}
 
 // Byte returns the byte at index idx.
 func (i I6) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -1779,9 +1902,6 @@ func (i *I6) SetByte[Int Integer](idx int, v Int) {
 	mask := I6(uint64(0xff) << lo)
 	*i = I6.cast((*i &^ mask) | ((I6(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I6) Byteref(idx int) Range[I6] { return byte(i, idx) }
 
 // U7 is an 7-bit unsigned integer.
 type U7 uint8
@@ -1874,9 +1994,6 @@ func (u *U7) SetBit[Int Integer](index int, v Int) {
 	*u = U7.cast((*u &^ bit) | ((U7(v) & 1) << U7(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U7) Bitref(index int) Range[U7] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U7) Bits(lo, hi int) U7 {
@@ -1910,8 +2027,24 @@ func (u *U7) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U7.cast((*u &^ mask) | ((U7(v) << U7(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U7) Bitsref(lo, hi int) Range[U7] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U7) At(lo int, hi ...int) Range[U7] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 7 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 7 + last
+		}
+	}
+	return Range[U7]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 1}
+}
 
 // Byte returns the byte at index idx.
 func (u U7) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -1925,9 +2058,6 @@ func (u *U7) SetByte[Int Integer](index int, v Int) {
 	mask := U7(uint64(0xff) << lo)
 	*u = U7.cast((*u &^ mask) | ((U7(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U7) Byteref(idx int) Range[U7] { return byte(u, idx) }
 
 // I7 is an 7-bit signed integer in two's complement.
 type I7 int8
@@ -2024,9 +2154,6 @@ func (i *I7) SetBit[Int Integer](index int, v Int) {
 	*i = I7.cast((*i &^ bit) | ((I7(v) & 1) << I7(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I7) Bitref(index int) Range[I7] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I7) Bits(lo, hi int) I7 {
@@ -2060,8 +2187,24 @@ func (i *I7) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I7.cast((*i &^ mask) | ((I7(v) << I7(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I7) Bitsref(lo, hi int) Range[I7] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I7) At(lo int, hi ...int) Range[I7] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 7 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 7 + last
+		}
+	}
+	return Range[I7]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 1}
+}
 
 // Byte returns the byte at index idx.
 func (i I7) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -2075,9 +2218,6 @@ func (i *I7) SetByte[Int Integer](idx int, v Int) {
 	mask := I7(uint64(0xff) << lo)
 	*i = I7.cast((*i &^ mask) | ((I7(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I7) Byteref(idx int) Range[I7] { return byte(i, idx) }
 
 // U8 is an 8-bit unsigned integer.
 type U8 uint8
@@ -2170,9 +2310,6 @@ func (u *U8) SetBit[Int Integer](index int, v Int) {
 	*u = U8.cast((*u &^ bit) | ((U8(v) & 1) << U8(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U8) Bitref(index int) Range[U8] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U8) Bits(lo, hi int) U8 {
@@ -2206,8 +2343,24 @@ func (u *U8) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U8.cast((*u &^ mask) | ((U8(v) << U8(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U8) Bitsref(lo, hi int) Range[U8] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U8) At(lo int, hi ...int) Range[U8] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 8 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 8 + last
+		}
+	}
+	return Range[U8]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 0}
+}
 
 // Byte returns the byte at index idx.
 func (u U8) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -2221,9 +2374,6 @@ func (u *U8) SetByte[Int Integer](index int, v Int) {
 	mask := U8(uint64(0xff) << lo)
 	*u = U8.cast((*u &^ mask) | ((U8(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U8) Byteref(idx int) Range[U8] { return byte(u, idx) }
 
 // I8 is an 8-bit signed integer in two's complement.
 type I8 int8
@@ -2320,9 +2470,6 @@ func (i *I8) SetBit[Int Integer](index int, v Int) {
 	*i = I8.cast((*i &^ bit) | ((I8(v) & 1) << I8(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I8) Bitref(index int) Range[I8] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I8) Bits(lo, hi int) I8 {
@@ -2356,8 +2503,24 @@ func (i *I8) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I8.cast((*i &^ mask) | ((I8(v) << I8(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I8) Bitsref(lo, hi int) Range[I8] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I8) At(lo int, hi ...int) Range[I8] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 8 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 8 + last
+		}
+	}
+	return Range[I8]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 0}
+}
 
 // Byte returns the byte at index idx.
 func (i I8) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -2371,9 +2534,6 @@ func (i *I8) SetByte[Int Integer](idx int, v Int) {
 	mask := I8(uint64(0xff) << lo)
 	*i = I8.cast((*i &^ mask) | ((I8(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I8) Byteref(idx int) Range[I8] { return byte(i, idx) }
 
 // U9 is an 9-bit unsigned integer.
 type U9 uint16
@@ -2466,9 +2626,6 @@ func (u *U9) SetBit[Int Integer](index int, v Int) {
 	*u = U9.cast((*u &^ bit) | ((U9(v) & 1) << U9(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U9) Bitref(index int) Range[U9] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U9) Bits(lo, hi int) U9 {
@@ -2502,8 +2659,24 @@ func (u *U9) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U9.cast((*u &^ mask) | ((U9(v) << U9(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U9) Bitsref(lo, hi int) Range[U9] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U9) At(lo int, hi ...int) Range[U9] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 9 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 9 + last
+		}
+	}
+	return Range[U9]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 7}
+}
 
 // Byte returns the byte at index idx.
 func (u U9) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -2517,9 +2690,6 @@ func (u *U9) SetByte[Int Integer](index int, v Int) {
 	mask := U9(uint64(0xff) << lo)
 	*u = U9.cast((*u &^ mask) | ((U9(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U9) Byteref(idx int) Range[U9] { return byte(u, idx) }
 
 // I9 is an 9-bit signed integer in two's complement.
 type I9 int16
@@ -2616,9 +2786,6 @@ func (i *I9) SetBit[Int Integer](index int, v Int) {
 	*i = I9.cast((*i &^ bit) | ((I9(v) & 1) << I9(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I9) Bitref(index int) Range[I9] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I9) Bits(lo, hi int) I9 {
@@ -2652,8 +2819,24 @@ func (i *I9) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I9.cast((*i &^ mask) | ((I9(v) << I9(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I9) Bitsref(lo, hi int) Range[I9] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I9) At(lo int, hi ...int) Range[I9] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 9 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 9 + last
+		}
+	}
+	return Range[I9]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 7}
+}
 
 // Byte returns the byte at index idx.
 func (i I9) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -2667,9 +2850,6 @@ func (i *I9) SetByte[Int Integer](idx int, v Int) {
 	mask := I9(uint64(0xff) << lo)
 	*i = I9.cast((*i &^ mask) | ((I9(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I9) Byteref(idx int) Range[I9] { return byte(i, idx) }
 
 // U10 is an 10-bit unsigned integer.
 type U10 uint16
@@ -2762,9 +2942,6 @@ func (u *U10) SetBit[Int Integer](index int, v Int) {
 	*u = U10.cast((*u &^ bit) | ((U10(v) & 1) << U10(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U10) Bitref(index int) Range[U10] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U10) Bits(lo, hi int) U10 {
@@ -2798,8 +2975,24 @@ func (u *U10) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U10.cast((*u &^ mask) | ((U10(v) << U10(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U10) Bitsref(lo, hi int) Range[U10] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U10) At(lo int, hi ...int) Range[U10] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 10 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 10 + last
+		}
+	}
+	return Range[U10]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 6}
+}
 
 // Byte returns the byte at index idx.
 func (u U10) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -2813,9 +3006,6 @@ func (u *U10) SetByte[Int Integer](index int, v Int) {
 	mask := U10(uint64(0xff) << lo)
 	*u = U10.cast((*u &^ mask) | ((U10(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U10) Byteref(idx int) Range[U10] { return byte(u, idx) }
 
 // I10 is an 10-bit signed integer in two's complement.
 type I10 int16
@@ -2912,9 +3102,6 @@ func (i *I10) SetBit[Int Integer](index int, v Int) {
 	*i = I10.cast((*i &^ bit) | ((I10(v) & 1) << I10(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I10) Bitref(index int) Range[I10] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I10) Bits(lo, hi int) I10 {
@@ -2948,8 +3135,24 @@ func (i *I10) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I10.cast((*i &^ mask) | ((I10(v) << I10(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I10) Bitsref(lo, hi int) Range[I10] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I10) At(lo int, hi ...int) Range[I10] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 10 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 10 + last
+		}
+	}
+	return Range[I10]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 6}
+}
 
 // Byte returns the byte at index idx.
 func (i I10) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -2963,9 +3166,6 @@ func (i *I10) SetByte[Int Integer](idx int, v Int) {
 	mask := I10(uint64(0xff) << lo)
 	*i = I10.cast((*i &^ mask) | ((I10(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I10) Byteref(idx int) Range[I10] { return byte(i, idx) }
 
 // U11 is an 11-bit unsigned integer.
 type U11 uint16
@@ -3058,9 +3258,6 @@ func (u *U11) SetBit[Int Integer](index int, v Int) {
 	*u = U11.cast((*u &^ bit) | ((U11(v) & 1) << U11(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U11) Bitref(index int) Range[U11] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U11) Bits(lo, hi int) U11 {
@@ -3094,8 +3291,24 @@ func (u *U11) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U11.cast((*u &^ mask) | ((U11(v) << U11(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U11) Bitsref(lo, hi int) Range[U11] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U11) At(lo int, hi ...int) Range[U11] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 11 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 11 + last
+		}
+	}
+	return Range[U11]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 5}
+}
 
 // Byte returns the byte at index idx.
 func (u U11) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -3109,9 +3322,6 @@ func (u *U11) SetByte[Int Integer](index int, v Int) {
 	mask := U11(uint64(0xff) << lo)
 	*u = U11.cast((*u &^ mask) | ((U11(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U11) Byteref(idx int) Range[U11] { return byte(u, idx) }
 
 // I11 is an 11-bit signed integer in two's complement.
 type I11 int16
@@ -3208,9 +3418,6 @@ func (i *I11) SetBit[Int Integer](index int, v Int) {
 	*i = I11.cast((*i &^ bit) | ((I11(v) & 1) << I11(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I11) Bitref(index int) Range[I11] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I11) Bits(lo, hi int) I11 {
@@ -3244,8 +3451,24 @@ func (i *I11) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I11.cast((*i &^ mask) | ((I11(v) << I11(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I11) Bitsref(lo, hi int) Range[I11] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I11) At(lo int, hi ...int) Range[I11] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 11 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 11 + last
+		}
+	}
+	return Range[I11]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 5}
+}
 
 // Byte returns the byte at index idx.
 func (i I11) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -3259,9 +3482,6 @@ func (i *I11) SetByte[Int Integer](idx int, v Int) {
 	mask := I11(uint64(0xff) << lo)
 	*i = I11.cast((*i &^ mask) | ((I11(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I11) Byteref(idx int) Range[I11] { return byte(i, idx) }
 
 // U12 is an 12-bit unsigned integer.
 type U12 uint16
@@ -3354,9 +3574,6 @@ func (u *U12) SetBit[Int Integer](index int, v Int) {
 	*u = U12.cast((*u &^ bit) | ((U12(v) & 1) << U12(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U12) Bitref(index int) Range[U12] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U12) Bits(lo, hi int) U12 {
@@ -3390,8 +3607,24 @@ func (u *U12) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U12.cast((*u &^ mask) | ((U12(v) << U12(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U12) Bitsref(lo, hi int) Range[U12] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U12) At(lo int, hi ...int) Range[U12] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 12 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 12 + last
+		}
+	}
+	return Range[U12]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 4}
+}
 
 // Byte returns the byte at index idx.
 func (u U12) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -3405,9 +3638,6 @@ func (u *U12) SetByte[Int Integer](index int, v Int) {
 	mask := U12(uint64(0xff) << lo)
 	*u = U12.cast((*u &^ mask) | ((U12(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U12) Byteref(idx int) Range[U12] { return byte(u, idx) }
 
 // I12 is an 12-bit signed integer in two's complement.
 type I12 int16
@@ -3504,9 +3734,6 @@ func (i *I12) SetBit[Int Integer](index int, v Int) {
 	*i = I12.cast((*i &^ bit) | ((I12(v) & 1) << I12(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I12) Bitref(index int) Range[I12] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I12) Bits(lo, hi int) I12 {
@@ -3540,8 +3767,24 @@ func (i *I12) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I12.cast((*i &^ mask) | ((I12(v) << I12(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I12) Bitsref(lo, hi int) Range[I12] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I12) At(lo int, hi ...int) Range[I12] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 12 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 12 + last
+		}
+	}
+	return Range[I12]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 4}
+}
 
 // Byte returns the byte at index idx.
 func (i I12) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -3555,9 +3798,6 @@ func (i *I12) SetByte[Int Integer](idx int, v Int) {
 	mask := I12(uint64(0xff) << lo)
 	*i = I12.cast((*i &^ mask) | ((I12(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I12) Byteref(idx int) Range[I12] { return byte(i, idx) }
 
 // U13 is an 13-bit unsigned integer.
 type U13 uint16
@@ -3650,9 +3890,6 @@ func (u *U13) SetBit[Int Integer](index int, v Int) {
 	*u = U13.cast((*u &^ bit) | ((U13(v) & 1) << U13(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U13) Bitref(index int) Range[U13] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U13) Bits(lo, hi int) U13 {
@@ -3686,8 +3923,24 @@ func (u *U13) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U13.cast((*u &^ mask) | ((U13(v) << U13(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U13) Bitsref(lo, hi int) Range[U13] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U13) At(lo int, hi ...int) Range[U13] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 13 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 13 + last
+		}
+	}
+	return Range[U13]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 3}
+}
 
 // Byte returns the byte at index idx.
 func (u U13) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -3701,9 +3954,6 @@ func (u *U13) SetByte[Int Integer](index int, v Int) {
 	mask := U13(uint64(0xff) << lo)
 	*u = U13.cast((*u &^ mask) | ((U13(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U13) Byteref(idx int) Range[U13] { return byte(u, idx) }
 
 // I13 is an 13-bit signed integer in two's complement.
 type I13 int16
@@ -3800,9 +4050,6 @@ func (i *I13) SetBit[Int Integer](index int, v Int) {
 	*i = I13.cast((*i &^ bit) | ((I13(v) & 1) << I13(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I13) Bitref(index int) Range[I13] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I13) Bits(lo, hi int) I13 {
@@ -3836,8 +4083,24 @@ func (i *I13) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I13.cast((*i &^ mask) | ((I13(v) << I13(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I13) Bitsref(lo, hi int) Range[I13] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I13) At(lo int, hi ...int) Range[I13] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 13 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 13 + last
+		}
+	}
+	return Range[I13]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 3}
+}
 
 // Byte returns the byte at index idx.
 func (i I13) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -3851,9 +4114,6 @@ func (i *I13) SetByte[Int Integer](idx int, v Int) {
 	mask := I13(uint64(0xff) << lo)
 	*i = I13.cast((*i &^ mask) | ((I13(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I13) Byteref(idx int) Range[I13] { return byte(i, idx) }
 
 // U14 is an 14-bit unsigned integer.
 type U14 uint16
@@ -3946,9 +4206,6 @@ func (u *U14) SetBit[Int Integer](index int, v Int) {
 	*u = U14.cast((*u &^ bit) | ((U14(v) & 1) << U14(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U14) Bitref(index int) Range[U14] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U14) Bits(lo, hi int) U14 {
@@ -3982,8 +4239,24 @@ func (u *U14) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U14.cast((*u &^ mask) | ((U14(v) << U14(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U14) Bitsref(lo, hi int) Range[U14] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U14) At(lo int, hi ...int) Range[U14] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 14 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 14 + last
+		}
+	}
+	return Range[U14]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 2}
+}
 
 // Byte returns the byte at index idx.
 func (u U14) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -3997,9 +4270,6 @@ func (u *U14) SetByte[Int Integer](index int, v Int) {
 	mask := U14(uint64(0xff) << lo)
 	*u = U14.cast((*u &^ mask) | ((U14(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U14) Byteref(idx int) Range[U14] { return byte(u, idx) }
 
 // I14 is an 14-bit signed integer in two's complement.
 type I14 int16
@@ -4096,9 +4366,6 @@ func (i *I14) SetBit[Int Integer](index int, v Int) {
 	*i = I14.cast((*i &^ bit) | ((I14(v) & 1) << I14(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I14) Bitref(index int) Range[I14] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I14) Bits(lo, hi int) I14 {
@@ -4132,8 +4399,24 @@ func (i *I14) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I14.cast((*i &^ mask) | ((I14(v) << I14(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I14) Bitsref(lo, hi int) Range[I14] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I14) At(lo int, hi ...int) Range[I14] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 14 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 14 + last
+		}
+	}
+	return Range[I14]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 2}
+}
 
 // Byte returns the byte at index idx.
 func (i I14) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -4147,9 +4430,6 @@ func (i *I14) SetByte[Int Integer](idx int, v Int) {
 	mask := I14(uint64(0xff) << lo)
 	*i = I14.cast((*i &^ mask) | ((I14(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I14) Byteref(idx int) Range[I14] { return byte(i, idx) }
 
 // U15 is an 15-bit unsigned integer.
 type U15 uint16
@@ -4242,9 +4522,6 @@ func (u *U15) SetBit[Int Integer](index int, v Int) {
 	*u = U15.cast((*u &^ bit) | ((U15(v) & 1) << U15(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U15) Bitref(index int) Range[U15] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U15) Bits(lo, hi int) U15 {
@@ -4278,8 +4555,24 @@ func (u *U15) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U15.cast((*u &^ mask) | ((U15(v) << U15(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U15) Bitsref(lo, hi int) Range[U15] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U15) At(lo int, hi ...int) Range[U15] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 15 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 15 + last
+		}
+	}
+	return Range[U15]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 1}
+}
 
 // Byte returns the byte at index idx.
 func (u U15) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -4293,9 +4586,6 @@ func (u *U15) SetByte[Int Integer](index int, v Int) {
 	mask := U15(uint64(0xff) << lo)
 	*u = U15.cast((*u &^ mask) | ((U15(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U15) Byteref(idx int) Range[U15] { return byte(u, idx) }
 
 // I15 is an 15-bit signed integer in two's complement.
 type I15 int16
@@ -4392,9 +4682,6 @@ func (i *I15) SetBit[Int Integer](index int, v Int) {
 	*i = I15.cast((*i &^ bit) | ((I15(v) & 1) << I15(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I15) Bitref(index int) Range[I15] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I15) Bits(lo, hi int) I15 {
@@ -4428,8 +4715,24 @@ func (i *I15) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I15.cast((*i &^ mask) | ((I15(v) << I15(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I15) Bitsref(lo, hi int) Range[I15] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I15) At(lo int, hi ...int) Range[I15] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 15 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 15 + last
+		}
+	}
+	return Range[I15]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 1}
+}
 
 // Byte returns the byte at index idx.
 func (i I15) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -4443,9 +4746,6 @@ func (i *I15) SetByte[Int Integer](idx int, v Int) {
 	mask := I15(uint64(0xff) << lo)
 	*i = I15.cast((*i &^ mask) | ((I15(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I15) Byteref(idx int) Range[I15] { return byte(i, idx) }
 
 // U16 is an 16-bit unsigned integer.
 type U16 uint16
@@ -4538,9 +4838,6 @@ func (u *U16) SetBit[Int Integer](index int, v Int) {
 	*u = U16.cast((*u &^ bit) | ((U16(v) & 1) << U16(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U16) Bitref(index int) Range[U16] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U16) Bits(lo, hi int) U16 {
@@ -4574,8 +4871,24 @@ func (u *U16) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U16.cast((*u &^ mask) | ((U16(v) << U16(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U16) Bitsref(lo, hi int) Range[U16] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U16) At(lo int, hi ...int) Range[U16] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 16 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 16 + last
+		}
+	}
+	return Range[U16]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 0}
+}
 
 // Byte returns the byte at index idx.
 func (u U16) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -4589,9 +4902,6 @@ func (u *U16) SetByte[Int Integer](index int, v Int) {
 	mask := U16(uint64(0xff) << lo)
 	*u = U16.cast((*u &^ mask) | ((U16(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U16) Byteref(idx int) Range[U16] { return byte(u, idx) }
 
 // I16 is an 16-bit signed integer in two's complement.
 type I16 int16
@@ -4688,9 +4998,6 @@ func (i *I16) SetBit[Int Integer](index int, v Int) {
 	*i = I16.cast((*i &^ bit) | ((I16(v) & 1) << I16(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I16) Bitref(index int) Range[I16] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I16) Bits(lo, hi int) I16 {
@@ -4724,8 +5031,24 @@ func (i *I16) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I16.cast((*i &^ mask) | ((I16(v) << I16(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I16) Bitsref(lo, hi int) Range[I16] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I16) At(lo int, hi ...int) Range[I16] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 16 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 16 + last
+		}
+	}
+	return Range[I16]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 0}
+}
 
 // Byte returns the byte at index idx.
 func (i I16) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -4739,9 +5062,6 @@ func (i *I16) SetByte[Int Integer](idx int, v Int) {
 	mask := I16(uint64(0xff) << lo)
 	*i = I16.cast((*i &^ mask) | ((I16(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I16) Byteref(idx int) Range[I16] { return byte(i, idx) }
 
 // U17 is an 17-bit unsigned integer.
 type U17 uint32
@@ -4834,9 +5154,6 @@ func (u *U17) SetBit[Int Integer](index int, v Int) {
 	*u = U17.cast((*u &^ bit) | ((U17(v) & 1) << U17(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U17) Bitref(index int) Range[U17] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U17) Bits(lo, hi int) U17 {
@@ -4870,8 +5187,24 @@ func (u *U17) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U17.cast((*u &^ mask) | ((U17(v) << U17(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U17) Bitsref(lo, hi int) Range[U17] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U17) At(lo int, hi ...int) Range[U17] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 17 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 17 + last
+		}
+	}
+	return Range[U17]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 15}
+}
 
 // Byte returns the byte at index idx.
 func (u U17) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -4885,9 +5218,6 @@ func (u *U17) SetByte[Int Integer](index int, v Int) {
 	mask := U17(uint64(0xff) << lo)
 	*u = U17.cast((*u &^ mask) | ((U17(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U17) Byteref(idx int) Range[U17] { return byte(u, idx) }
 
 // I17 is an 17-bit signed integer in two's complement.
 type I17 int32
@@ -4984,9 +5314,6 @@ func (i *I17) SetBit[Int Integer](index int, v Int) {
 	*i = I17.cast((*i &^ bit) | ((I17(v) & 1) << I17(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I17) Bitref(index int) Range[I17] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I17) Bits(lo, hi int) I17 {
@@ -5020,8 +5347,24 @@ func (i *I17) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I17.cast((*i &^ mask) | ((I17(v) << I17(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I17) Bitsref(lo, hi int) Range[I17] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I17) At(lo int, hi ...int) Range[I17] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 17 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 17 + last
+		}
+	}
+	return Range[I17]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 15}
+}
 
 // Byte returns the byte at index idx.
 func (i I17) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -5035,9 +5378,6 @@ func (i *I17) SetByte[Int Integer](idx int, v Int) {
 	mask := I17(uint64(0xff) << lo)
 	*i = I17.cast((*i &^ mask) | ((I17(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I17) Byteref(idx int) Range[I17] { return byte(i, idx) }
 
 // U18 is an 18-bit unsigned integer.
 type U18 uint32
@@ -5130,9 +5470,6 @@ func (u *U18) SetBit[Int Integer](index int, v Int) {
 	*u = U18.cast((*u &^ bit) | ((U18(v) & 1) << U18(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U18) Bitref(index int) Range[U18] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U18) Bits(lo, hi int) U18 {
@@ -5166,8 +5503,24 @@ func (u *U18) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U18.cast((*u &^ mask) | ((U18(v) << U18(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U18) Bitsref(lo, hi int) Range[U18] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U18) At(lo int, hi ...int) Range[U18] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 18 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 18 + last
+		}
+	}
+	return Range[U18]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 14}
+}
 
 // Byte returns the byte at index idx.
 func (u U18) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -5181,9 +5534,6 @@ func (u *U18) SetByte[Int Integer](index int, v Int) {
 	mask := U18(uint64(0xff) << lo)
 	*u = U18.cast((*u &^ mask) | ((U18(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U18) Byteref(idx int) Range[U18] { return byte(u, idx) }
 
 // I18 is an 18-bit signed integer in two's complement.
 type I18 int32
@@ -5280,9 +5630,6 @@ func (i *I18) SetBit[Int Integer](index int, v Int) {
 	*i = I18.cast((*i &^ bit) | ((I18(v) & 1) << I18(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I18) Bitref(index int) Range[I18] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I18) Bits(lo, hi int) I18 {
@@ -5316,8 +5663,24 @@ func (i *I18) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I18.cast((*i &^ mask) | ((I18(v) << I18(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I18) Bitsref(lo, hi int) Range[I18] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I18) At(lo int, hi ...int) Range[I18] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 18 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 18 + last
+		}
+	}
+	return Range[I18]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 14}
+}
 
 // Byte returns the byte at index idx.
 func (i I18) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -5331,9 +5694,6 @@ func (i *I18) SetByte[Int Integer](idx int, v Int) {
 	mask := I18(uint64(0xff) << lo)
 	*i = I18.cast((*i &^ mask) | ((I18(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I18) Byteref(idx int) Range[I18] { return byte(i, idx) }
 
 // U19 is an 19-bit unsigned integer.
 type U19 uint32
@@ -5426,9 +5786,6 @@ func (u *U19) SetBit[Int Integer](index int, v Int) {
 	*u = U19.cast((*u &^ bit) | ((U19(v) & 1) << U19(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U19) Bitref(index int) Range[U19] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U19) Bits(lo, hi int) U19 {
@@ -5462,8 +5819,24 @@ func (u *U19) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U19.cast((*u &^ mask) | ((U19(v) << U19(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U19) Bitsref(lo, hi int) Range[U19] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U19) At(lo int, hi ...int) Range[U19] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 19 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 19 + last
+		}
+	}
+	return Range[U19]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 13}
+}
 
 // Byte returns the byte at index idx.
 func (u U19) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -5477,9 +5850,6 @@ func (u *U19) SetByte[Int Integer](index int, v Int) {
 	mask := U19(uint64(0xff) << lo)
 	*u = U19.cast((*u &^ mask) | ((U19(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U19) Byteref(idx int) Range[U19] { return byte(u, idx) }
 
 // I19 is an 19-bit signed integer in two's complement.
 type I19 int32
@@ -5576,9 +5946,6 @@ func (i *I19) SetBit[Int Integer](index int, v Int) {
 	*i = I19.cast((*i &^ bit) | ((I19(v) & 1) << I19(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I19) Bitref(index int) Range[I19] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I19) Bits(lo, hi int) I19 {
@@ -5612,8 +5979,24 @@ func (i *I19) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I19.cast((*i &^ mask) | ((I19(v) << I19(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I19) Bitsref(lo, hi int) Range[I19] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I19) At(lo int, hi ...int) Range[I19] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 19 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 19 + last
+		}
+	}
+	return Range[I19]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 13}
+}
 
 // Byte returns the byte at index idx.
 func (i I19) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -5627,9 +6010,6 @@ func (i *I19) SetByte[Int Integer](idx int, v Int) {
 	mask := I19(uint64(0xff) << lo)
 	*i = I19.cast((*i &^ mask) | ((I19(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I19) Byteref(idx int) Range[I19] { return byte(i, idx) }
 
 // U20 is an 20-bit unsigned integer.
 type U20 uint32
@@ -5722,9 +6102,6 @@ func (u *U20) SetBit[Int Integer](index int, v Int) {
 	*u = U20.cast((*u &^ bit) | ((U20(v) & 1) << U20(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U20) Bitref(index int) Range[U20] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U20) Bits(lo, hi int) U20 {
@@ -5758,8 +6135,24 @@ func (u *U20) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U20.cast((*u &^ mask) | ((U20(v) << U20(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U20) Bitsref(lo, hi int) Range[U20] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U20) At(lo int, hi ...int) Range[U20] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 20 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 20 + last
+		}
+	}
+	return Range[U20]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 12}
+}
 
 // Byte returns the byte at index idx.
 func (u U20) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -5773,9 +6166,6 @@ func (u *U20) SetByte[Int Integer](index int, v Int) {
 	mask := U20(uint64(0xff) << lo)
 	*u = U20.cast((*u &^ mask) | ((U20(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U20) Byteref(idx int) Range[U20] { return byte(u, idx) }
 
 // I20 is an 20-bit signed integer in two's complement.
 type I20 int32
@@ -5872,9 +6262,6 @@ func (i *I20) SetBit[Int Integer](index int, v Int) {
 	*i = I20.cast((*i &^ bit) | ((I20(v) & 1) << I20(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I20) Bitref(index int) Range[I20] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I20) Bits(lo, hi int) I20 {
@@ -5908,8 +6295,24 @@ func (i *I20) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I20.cast((*i &^ mask) | ((I20(v) << I20(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I20) Bitsref(lo, hi int) Range[I20] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I20) At(lo int, hi ...int) Range[I20] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 20 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 20 + last
+		}
+	}
+	return Range[I20]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 12}
+}
 
 // Byte returns the byte at index idx.
 func (i I20) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -5923,9 +6326,6 @@ func (i *I20) SetByte[Int Integer](idx int, v Int) {
 	mask := I20(uint64(0xff) << lo)
 	*i = I20.cast((*i &^ mask) | ((I20(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I20) Byteref(idx int) Range[I20] { return byte(i, idx) }
 
 // U21 is an 21-bit unsigned integer.
 type U21 uint32
@@ -6018,9 +6418,6 @@ func (u *U21) SetBit[Int Integer](index int, v Int) {
 	*u = U21.cast((*u &^ bit) | ((U21(v) & 1) << U21(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U21) Bitref(index int) Range[U21] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U21) Bits(lo, hi int) U21 {
@@ -6054,8 +6451,24 @@ func (u *U21) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U21.cast((*u &^ mask) | ((U21(v) << U21(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U21) Bitsref(lo, hi int) Range[U21] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U21) At(lo int, hi ...int) Range[U21] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 21 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 21 + last
+		}
+	}
+	return Range[U21]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 11}
+}
 
 // Byte returns the byte at index idx.
 func (u U21) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -6069,9 +6482,6 @@ func (u *U21) SetByte[Int Integer](index int, v Int) {
 	mask := U21(uint64(0xff) << lo)
 	*u = U21.cast((*u &^ mask) | ((U21(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U21) Byteref(idx int) Range[U21] { return byte(u, idx) }
 
 // I21 is an 21-bit signed integer in two's complement.
 type I21 int32
@@ -6168,9 +6578,6 @@ func (i *I21) SetBit[Int Integer](index int, v Int) {
 	*i = I21.cast((*i &^ bit) | ((I21(v) & 1) << I21(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I21) Bitref(index int) Range[I21] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I21) Bits(lo, hi int) I21 {
@@ -6204,8 +6611,24 @@ func (i *I21) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I21.cast((*i &^ mask) | ((I21(v) << I21(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I21) Bitsref(lo, hi int) Range[I21] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I21) At(lo int, hi ...int) Range[I21] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 21 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 21 + last
+		}
+	}
+	return Range[I21]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 11}
+}
 
 // Byte returns the byte at index idx.
 func (i I21) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -6219,9 +6642,6 @@ func (i *I21) SetByte[Int Integer](idx int, v Int) {
 	mask := I21(uint64(0xff) << lo)
 	*i = I21.cast((*i &^ mask) | ((I21(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I21) Byteref(idx int) Range[I21] { return byte(i, idx) }
 
 // U22 is an 22-bit unsigned integer.
 type U22 uint32
@@ -6314,9 +6734,6 @@ func (u *U22) SetBit[Int Integer](index int, v Int) {
 	*u = U22.cast((*u &^ bit) | ((U22(v) & 1) << U22(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U22) Bitref(index int) Range[U22] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U22) Bits(lo, hi int) U22 {
@@ -6350,8 +6767,24 @@ func (u *U22) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U22.cast((*u &^ mask) | ((U22(v) << U22(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U22) Bitsref(lo, hi int) Range[U22] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U22) At(lo int, hi ...int) Range[U22] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 22 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 22 + last
+		}
+	}
+	return Range[U22]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 10}
+}
 
 // Byte returns the byte at index idx.
 func (u U22) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -6365,9 +6798,6 @@ func (u *U22) SetByte[Int Integer](index int, v Int) {
 	mask := U22(uint64(0xff) << lo)
 	*u = U22.cast((*u &^ mask) | ((U22(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U22) Byteref(idx int) Range[U22] { return byte(u, idx) }
 
 // I22 is an 22-bit signed integer in two's complement.
 type I22 int32
@@ -6464,9 +6894,6 @@ func (i *I22) SetBit[Int Integer](index int, v Int) {
 	*i = I22.cast((*i &^ bit) | ((I22(v) & 1) << I22(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I22) Bitref(index int) Range[I22] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I22) Bits(lo, hi int) I22 {
@@ -6500,8 +6927,24 @@ func (i *I22) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I22.cast((*i &^ mask) | ((I22(v) << I22(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I22) Bitsref(lo, hi int) Range[I22] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I22) At(lo int, hi ...int) Range[I22] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 22 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 22 + last
+		}
+	}
+	return Range[I22]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 10}
+}
 
 // Byte returns the byte at index idx.
 func (i I22) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -6515,9 +6958,6 @@ func (i *I22) SetByte[Int Integer](idx int, v Int) {
 	mask := I22(uint64(0xff) << lo)
 	*i = I22.cast((*i &^ mask) | ((I22(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I22) Byteref(idx int) Range[I22] { return byte(i, idx) }
 
 // U23 is an 23-bit unsigned integer.
 type U23 uint32
@@ -6610,9 +7050,6 @@ func (u *U23) SetBit[Int Integer](index int, v Int) {
 	*u = U23.cast((*u &^ bit) | ((U23(v) & 1) << U23(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U23) Bitref(index int) Range[U23] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U23) Bits(lo, hi int) U23 {
@@ -6646,8 +7083,24 @@ func (u *U23) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U23.cast((*u &^ mask) | ((U23(v) << U23(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U23) Bitsref(lo, hi int) Range[U23] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U23) At(lo int, hi ...int) Range[U23] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 23 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 23 + last
+		}
+	}
+	return Range[U23]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 9}
+}
 
 // Byte returns the byte at index idx.
 func (u U23) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -6661,9 +7114,6 @@ func (u *U23) SetByte[Int Integer](index int, v Int) {
 	mask := U23(uint64(0xff) << lo)
 	*u = U23.cast((*u &^ mask) | ((U23(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U23) Byteref(idx int) Range[U23] { return byte(u, idx) }
 
 // I23 is an 23-bit signed integer in two's complement.
 type I23 int32
@@ -6760,9 +7210,6 @@ func (i *I23) SetBit[Int Integer](index int, v Int) {
 	*i = I23.cast((*i &^ bit) | ((I23(v) & 1) << I23(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I23) Bitref(index int) Range[I23] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I23) Bits(lo, hi int) I23 {
@@ -6796,8 +7243,24 @@ func (i *I23) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I23.cast((*i &^ mask) | ((I23(v) << I23(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I23) Bitsref(lo, hi int) Range[I23] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I23) At(lo int, hi ...int) Range[I23] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 23 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 23 + last
+		}
+	}
+	return Range[I23]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 9}
+}
 
 // Byte returns the byte at index idx.
 func (i I23) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -6811,9 +7274,6 @@ func (i *I23) SetByte[Int Integer](idx int, v Int) {
 	mask := I23(uint64(0xff) << lo)
 	*i = I23.cast((*i &^ mask) | ((I23(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I23) Byteref(idx int) Range[I23] { return byte(i, idx) }
 
 // U24 is an 24-bit unsigned integer.
 type U24 uint32
@@ -6906,9 +7366,6 @@ func (u *U24) SetBit[Int Integer](index int, v Int) {
 	*u = U24.cast((*u &^ bit) | ((U24(v) & 1) << U24(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U24) Bitref(index int) Range[U24] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U24) Bits(lo, hi int) U24 {
@@ -6942,8 +7399,24 @@ func (u *U24) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U24.cast((*u &^ mask) | ((U24(v) << U24(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U24) Bitsref(lo, hi int) Range[U24] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U24) At(lo int, hi ...int) Range[U24] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 24 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 24 + last
+		}
+	}
+	return Range[U24]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 8}
+}
 
 // Byte returns the byte at index idx.
 func (u U24) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -6957,9 +7430,6 @@ func (u *U24) SetByte[Int Integer](index int, v Int) {
 	mask := U24(uint64(0xff) << lo)
 	*u = U24.cast((*u &^ mask) | ((U24(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U24) Byteref(idx int) Range[U24] { return byte(u, idx) }
 
 // I24 is an 24-bit signed integer in two's complement.
 type I24 int32
@@ -7056,9 +7526,6 @@ func (i *I24) SetBit[Int Integer](index int, v Int) {
 	*i = I24.cast((*i &^ bit) | ((I24(v) & 1) << I24(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I24) Bitref(index int) Range[I24] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I24) Bits(lo, hi int) I24 {
@@ -7092,8 +7559,24 @@ func (i *I24) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I24.cast((*i &^ mask) | ((I24(v) << I24(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I24) Bitsref(lo, hi int) Range[I24] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I24) At(lo int, hi ...int) Range[I24] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 24 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 24 + last
+		}
+	}
+	return Range[I24]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 8}
+}
 
 // Byte returns the byte at index idx.
 func (i I24) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -7107,9 +7590,6 @@ func (i *I24) SetByte[Int Integer](idx int, v Int) {
 	mask := I24(uint64(0xff) << lo)
 	*i = I24.cast((*i &^ mask) | ((I24(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I24) Byteref(idx int) Range[I24] { return byte(i, idx) }
 
 // U25 is an 25-bit unsigned integer.
 type U25 uint32
@@ -7202,9 +7682,6 @@ func (u *U25) SetBit[Int Integer](index int, v Int) {
 	*u = U25.cast((*u &^ bit) | ((U25(v) & 1) << U25(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U25) Bitref(index int) Range[U25] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U25) Bits(lo, hi int) U25 {
@@ -7238,8 +7715,24 @@ func (u *U25) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U25.cast((*u &^ mask) | ((U25(v) << U25(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U25) Bitsref(lo, hi int) Range[U25] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U25) At(lo int, hi ...int) Range[U25] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 25 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 25 + last
+		}
+	}
+	return Range[U25]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 7}
+}
 
 // Byte returns the byte at index idx.
 func (u U25) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -7253,9 +7746,6 @@ func (u *U25) SetByte[Int Integer](index int, v Int) {
 	mask := U25(uint64(0xff) << lo)
 	*u = U25.cast((*u &^ mask) | ((U25(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U25) Byteref(idx int) Range[U25] { return byte(u, idx) }
 
 // I25 is an 25-bit signed integer in two's complement.
 type I25 int32
@@ -7352,9 +7842,6 @@ func (i *I25) SetBit[Int Integer](index int, v Int) {
 	*i = I25.cast((*i &^ bit) | ((I25(v) & 1) << I25(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I25) Bitref(index int) Range[I25] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I25) Bits(lo, hi int) I25 {
@@ -7388,8 +7875,24 @@ func (i *I25) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I25.cast((*i &^ mask) | ((I25(v) << I25(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I25) Bitsref(lo, hi int) Range[I25] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I25) At(lo int, hi ...int) Range[I25] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 25 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 25 + last
+		}
+	}
+	return Range[I25]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 7}
+}
 
 // Byte returns the byte at index idx.
 func (i I25) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -7403,9 +7906,6 @@ func (i *I25) SetByte[Int Integer](idx int, v Int) {
 	mask := I25(uint64(0xff) << lo)
 	*i = I25.cast((*i &^ mask) | ((I25(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I25) Byteref(idx int) Range[I25] { return byte(i, idx) }
 
 // U26 is an 26-bit unsigned integer.
 type U26 uint32
@@ -7498,9 +7998,6 @@ func (u *U26) SetBit[Int Integer](index int, v Int) {
 	*u = U26.cast((*u &^ bit) | ((U26(v) & 1) << U26(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U26) Bitref(index int) Range[U26] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U26) Bits(lo, hi int) U26 {
@@ -7534,8 +8031,24 @@ func (u *U26) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U26.cast((*u &^ mask) | ((U26(v) << U26(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U26) Bitsref(lo, hi int) Range[U26] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U26) At(lo int, hi ...int) Range[U26] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 26 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 26 + last
+		}
+	}
+	return Range[U26]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 6}
+}
 
 // Byte returns the byte at index idx.
 func (u U26) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -7549,9 +8062,6 @@ func (u *U26) SetByte[Int Integer](index int, v Int) {
 	mask := U26(uint64(0xff) << lo)
 	*u = U26.cast((*u &^ mask) | ((U26(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U26) Byteref(idx int) Range[U26] { return byte(u, idx) }
 
 // I26 is an 26-bit signed integer in two's complement.
 type I26 int32
@@ -7648,9 +8158,6 @@ func (i *I26) SetBit[Int Integer](index int, v Int) {
 	*i = I26.cast((*i &^ bit) | ((I26(v) & 1) << I26(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I26) Bitref(index int) Range[I26] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I26) Bits(lo, hi int) I26 {
@@ -7684,8 +8191,24 @@ func (i *I26) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I26.cast((*i &^ mask) | ((I26(v) << I26(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I26) Bitsref(lo, hi int) Range[I26] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I26) At(lo int, hi ...int) Range[I26] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 26 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 26 + last
+		}
+	}
+	return Range[I26]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 6}
+}
 
 // Byte returns the byte at index idx.
 func (i I26) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -7699,9 +8222,6 @@ func (i *I26) SetByte[Int Integer](idx int, v Int) {
 	mask := I26(uint64(0xff) << lo)
 	*i = I26.cast((*i &^ mask) | ((I26(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I26) Byteref(idx int) Range[I26] { return byte(i, idx) }
 
 // U27 is an 27-bit unsigned integer.
 type U27 uint32
@@ -7794,9 +8314,6 @@ func (u *U27) SetBit[Int Integer](index int, v Int) {
 	*u = U27.cast((*u &^ bit) | ((U27(v) & 1) << U27(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U27) Bitref(index int) Range[U27] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U27) Bits(lo, hi int) U27 {
@@ -7830,8 +8347,24 @@ func (u *U27) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U27.cast((*u &^ mask) | ((U27(v) << U27(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U27) Bitsref(lo, hi int) Range[U27] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U27) At(lo int, hi ...int) Range[U27] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 27 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 27 + last
+		}
+	}
+	return Range[U27]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 5}
+}
 
 // Byte returns the byte at index idx.
 func (u U27) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -7845,9 +8378,6 @@ func (u *U27) SetByte[Int Integer](index int, v Int) {
 	mask := U27(uint64(0xff) << lo)
 	*u = U27.cast((*u &^ mask) | ((U27(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U27) Byteref(idx int) Range[U27] { return byte(u, idx) }
 
 // I27 is an 27-bit signed integer in two's complement.
 type I27 int32
@@ -7944,9 +8474,6 @@ func (i *I27) SetBit[Int Integer](index int, v Int) {
 	*i = I27.cast((*i &^ bit) | ((I27(v) & 1) << I27(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I27) Bitref(index int) Range[I27] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I27) Bits(lo, hi int) I27 {
@@ -7980,8 +8507,24 @@ func (i *I27) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I27.cast((*i &^ mask) | ((I27(v) << I27(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I27) Bitsref(lo, hi int) Range[I27] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I27) At(lo int, hi ...int) Range[I27] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 27 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 27 + last
+		}
+	}
+	return Range[I27]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 5}
+}
 
 // Byte returns the byte at index idx.
 func (i I27) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -7995,9 +8538,6 @@ func (i *I27) SetByte[Int Integer](idx int, v Int) {
 	mask := I27(uint64(0xff) << lo)
 	*i = I27.cast((*i &^ mask) | ((I27(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I27) Byteref(idx int) Range[I27] { return byte(i, idx) }
 
 // U28 is an 28-bit unsigned integer.
 type U28 uint32
@@ -8090,9 +8630,6 @@ func (u *U28) SetBit[Int Integer](index int, v Int) {
 	*u = U28.cast((*u &^ bit) | ((U28(v) & 1) << U28(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U28) Bitref(index int) Range[U28] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U28) Bits(lo, hi int) U28 {
@@ -8126,8 +8663,24 @@ func (u *U28) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U28.cast((*u &^ mask) | ((U28(v) << U28(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U28) Bitsref(lo, hi int) Range[U28] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U28) At(lo int, hi ...int) Range[U28] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 28 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 28 + last
+		}
+	}
+	return Range[U28]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 4}
+}
 
 // Byte returns the byte at index idx.
 func (u U28) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -8141,9 +8694,6 @@ func (u *U28) SetByte[Int Integer](index int, v Int) {
 	mask := U28(uint64(0xff) << lo)
 	*u = U28.cast((*u &^ mask) | ((U28(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U28) Byteref(idx int) Range[U28] { return byte(u, idx) }
 
 // I28 is an 28-bit signed integer in two's complement.
 type I28 int32
@@ -8240,9 +8790,6 @@ func (i *I28) SetBit[Int Integer](index int, v Int) {
 	*i = I28.cast((*i &^ bit) | ((I28(v) & 1) << I28(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I28) Bitref(index int) Range[I28] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I28) Bits(lo, hi int) I28 {
@@ -8276,8 +8823,24 @@ func (i *I28) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I28.cast((*i &^ mask) | ((I28(v) << I28(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I28) Bitsref(lo, hi int) Range[I28] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I28) At(lo int, hi ...int) Range[I28] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 28 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 28 + last
+		}
+	}
+	return Range[I28]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 4}
+}
 
 // Byte returns the byte at index idx.
 func (i I28) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -8291,9 +8854,6 @@ func (i *I28) SetByte[Int Integer](idx int, v Int) {
 	mask := I28(uint64(0xff) << lo)
 	*i = I28.cast((*i &^ mask) | ((I28(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I28) Byteref(idx int) Range[I28] { return byte(i, idx) }
 
 // U29 is an 29-bit unsigned integer.
 type U29 uint32
@@ -8386,9 +8946,6 @@ func (u *U29) SetBit[Int Integer](index int, v Int) {
 	*u = U29.cast((*u &^ bit) | ((U29(v) & 1) << U29(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U29) Bitref(index int) Range[U29] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U29) Bits(lo, hi int) U29 {
@@ -8422,8 +8979,24 @@ func (u *U29) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U29.cast((*u &^ mask) | ((U29(v) << U29(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U29) Bitsref(lo, hi int) Range[U29] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U29) At(lo int, hi ...int) Range[U29] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 29 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 29 + last
+		}
+	}
+	return Range[U29]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 3}
+}
 
 // Byte returns the byte at index idx.
 func (u U29) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -8437,9 +9010,6 @@ func (u *U29) SetByte[Int Integer](index int, v Int) {
 	mask := U29(uint64(0xff) << lo)
 	*u = U29.cast((*u &^ mask) | ((U29(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U29) Byteref(idx int) Range[U29] { return byte(u, idx) }
 
 // I29 is an 29-bit signed integer in two's complement.
 type I29 int32
@@ -8536,9 +9106,6 @@ func (i *I29) SetBit[Int Integer](index int, v Int) {
 	*i = I29.cast((*i &^ bit) | ((I29(v) & 1) << I29(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I29) Bitref(index int) Range[I29] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I29) Bits(lo, hi int) I29 {
@@ -8572,8 +9139,24 @@ func (i *I29) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I29.cast((*i &^ mask) | ((I29(v) << I29(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I29) Bitsref(lo, hi int) Range[I29] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I29) At(lo int, hi ...int) Range[I29] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 29 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 29 + last
+		}
+	}
+	return Range[I29]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 3}
+}
 
 // Byte returns the byte at index idx.
 func (i I29) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -8587,9 +9170,6 @@ func (i *I29) SetByte[Int Integer](idx int, v Int) {
 	mask := I29(uint64(0xff) << lo)
 	*i = I29.cast((*i &^ mask) | ((I29(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I29) Byteref(idx int) Range[I29] { return byte(i, idx) }
 
 // U30 is an 30-bit unsigned integer.
 type U30 uint32
@@ -8682,9 +9262,6 @@ func (u *U30) SetBit[Int Integer](index int, v Int) {
 	*u = U30.cast((*u &^ bit) | ((U30(v) & 1) << U30(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U30) Bitref(index int) Range[U30] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U30) Bits(lo, hi int) U30 {
@@ -8718,8 +9295,24 @@ func (u *U30) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U30.cast((*u &^ mask) | ((U30(v) << U30(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U30) Bitsref(lo, hi int) Range[U30] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U30) At(lo int, hi ...int) Range[U30] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 30 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 30 + last
+		}
+	}
+	return Range[U30]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 2}
+}
 
 // Byte returns the byte at index idx.
 func (u U30) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -8733,9 +9326,6 @@ func (u *U30) SetByte[Int Integer](index int, v Int) {
 	mask := U30(uint64(0xff) << lo)
 	*u = U30.cast((*u &^ mask) | ((U30(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U30) Byteref(idx int) Range[U30] { return byte(u, idx) }
 
 // I30 is an 30-bit signed integer in two's complement.
 type I30 int32
@@ -8832,9 +9422,6 @@ func (i *I30) SetBit[Int Integer](index int, v Int) {
 	*i = I30.cast((*i &^ bit) | ((I30(v) & 1) << I30(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I30) Bitref(index int) Range[I30] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I30) Bits(lo, hi int) I30 {
@@ -8868,8 +9455,24 @@ func (i *I30) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I30.cast((*i &^ mask) | ((I30(v) << I30(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I30) Bitsref(lo, hi int) Range[I30] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I30) At(lo int, hi ...int) Range[I30] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 30 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 30 + last
+		}
+	}
+	return Range[I30]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 2}
+}
 
 // Byte returns the byte at index idx.
 func (i I30) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -8883,9 +9486,6 @@ func (i *I30) SetByte[Int Integer](idx int, v Int) {
 	mask := I30(uint64(0xff) << lo)
 	*i = I30.cast((*i &^ mask) | ((I30(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I30) Byteref(idx int) Range[I30] { return byte(i, idx) }
 
 // U31 is an 31-bit unsigned integer.
 type U31 uint32
@@ -8978,9 +9578,6 @@ func (u *U31) SetBit[Int Integer](index int, v Int) {
 	*u = U31.cast((*u &^ bit) | ((U31(v) & 1) << U31(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U31) Bitref(index int) Range[U31] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U31) Bits(lo, hi int) U31 {
@@ -9014,8 +9611,24 @@ func (u *U31) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U31.cast((*u &^ mask) | ((U31(v) << U31(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U31) Bitsref(lo, hi int) Range[U31] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U31) At(lo int, hi ...int) Range[U31] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 31 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 31 + last
+		}
+	}
+	return Range[U31]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 1}
+}
 
 // Byte returns the byte at index idx.
 func (u U31) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -9029,9 +9642,6 @@ func (u *U31) SetByte[Int Integer](index int, v Int) {
 	mask := U31(uint64(0xff) << lo)
 	*u = U31.cast((*u &^ mask) | ((U31(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U31) Byteref(idx int) Range[U31] { return byte(u, idx) }
 
 // I31 is an 31-bit signed integer in two's complement.
 type I31 int32
@@ -9128,9 +9738,6 @@ func (i *I31) SetBit[Int Integer](index int, v Int) {
 	*i = I31.cast((*i &^ bit) | ((I31(v) & 1) << I31(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I31) Bitref(index int) Range[I31] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I31) Bits(lo, hi int) I31 {
@@ -9164,8 +9771,24 @@ func (i *I31) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I31.cast((*i &^ mask) | ((I31(v) << I31(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I31) Bitsref(lo, hi int) Range[I31] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I31) At(lo int, hi ...int) Range[I31] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 31 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 31 + last
+		}
+	}
+	return Range[I31]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 1}
+}
 
 // Byte returns the byte at index idx.
 func (i I31) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -9179,9 +9802,6 @@ func (i *I31) SetByte[Int Integer](idx int, v Int) {
 	mask := I31(uint64(0xff) << lo)
 	*i = I31.cast((*i &^ mask) | ((I31(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I31) Byteref(idx int) Range[I31] { return byte(i, idx) }
 
 // U32 is an 32-bit unsigned integer.
 type U32 uint32
@@ -9274,9 +9894,6 @@ func (u *U32) SetBit[Int Integer](index int, v Int) {
 	*u = U32.cast((*u &^ bit) | ((U32(v) & 1) << U32(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U32) Bitref(index int) Range[U32] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U32) Bits(lo, hi int) U32 {
@@ -9310,8 +9927,24 @@ func (u *U32) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U32.cast((*u &^ mask) | ((U32(v) << U32(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U32) Bitsref(lo, hi int) Range[U32] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U32) At(lo int, hi ...int) Range[U32] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 32 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 32 + last
+		}
+	}
+	return Range[U32]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 0}
+}
 
 // Byte returns the byte at index idx.
 func (u U32) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -9325,9 +9958,6 @@ func (u *U32) SetByte[Int Integer](index int, v Int) {
 	mask := U32(uint64(0xff) << lo)
 	*u = U32.cast((*u &^ mask) | ((U32(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U32) Byteref(idx int) Range[U32] { return byte(u, idx) }
 
 // I32 is an 32-bit signed integer in two's complement.
 type I32 int32
@@ -9424,9 +10054,6 @@ func (i *I32) SetBit[Int Integer](index int, v Int) {
 	*i = I32.cast((*i &^ bit) | ((I32(v) & 1) << I32(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I32) Bitref(index int) Range[I32] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I32) Bits(lo, hi int) I32 {
@@ -9460,8 +10087,24 @@ func (i *I32) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I32.cast((*i &^ mask) | ((I32(v) << I32(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I32) Bitsref(lo, hi int) Range[I32] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I32) At(lo int, hi ...int) Range[I32] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 32 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 32 + last
+		}
+	}
+	return Range[I32]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 0}
+}
 
 // Byte returns the byte at index idx.
 func (i I32) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -9475,9 +10118,6 @@ func (i *I32) SetByte[Int Integer](idx int, v Int) {
 	mask := I32(uint64(0xff) << lo)
 	*i = I32.cast((*i &^ mask) | ((I32(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I32) Byteref(idx int) Range[I32] { return byte(i, idx) }
 
 // U33 is an 33-bit unsigned integer.
 type U33 uint64
@@ -9570,9 +10210,6 @@ func (u *U33) SetBit[Int Integer](index int, v Int) {
 	*u = U33.cast((*u &^ bit) | ((U33(v) & 1) << U33(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U33) Bitref(index int) Range[U33] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U33) Bits(lo, hi int) U33 {
@@ -9606,8 +10243,24 @@ func (u *U33) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U33.cast((*u &^ mask) | ((U33(v) << U33(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U33) Bitsref(lo, hi int) Range[U33] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U33) At(lo int, hi ...int) Range[U33] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 33 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 33 + last
+		}
+	}
+	return Range[U33]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 31}
+}
 
 // Byte returns the byte at index idx.
 func (u U33) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -9621,9 +10274,6 @@ func (u *U33) SetByte[Int Integer](index int, v Int) {
 	mask := U33(uint64(0xff) << lo)
 	*u = U33.cast((*u &^ mask) | ((U33(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U33) Byteref(idx int) Range[U33] { return byte(u, idx) }
 
 // I33 is an 33-bit signed integer in two's complement.
 type I33 int64
@@ -9720,9 +10370,6 @@ func (i *I33) SetBit[Int Integer](index int, v Int) {
 	*i = I33.cast((*i &^ bit) | ((I33(v) & 1) << I33(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I33) Bitref(index int) Range[I33] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I33) Bits(lo, hi int) I33 {
@@ -9756,8 +10403,24 @@ func (i *I33) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I33.cast((*i &^ mask) | ((I33(v) << I33(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I33) Bitsref(lo, hi int) Range[I33] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I33) At(lo int, hi ...int) Range[I33] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 33 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 33 + last
+		}
+	}
+	return Range[I33]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 31}
+}
 
 // Byte returns the byte at index idx.
 func (i I33) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -9771,9 +10434,6 @@ func (i *I33) SetByte[Int Integer](idx int, v Int) {
 	mask := I33(uint64(0xff) << lo)
 	*i = I33.cast((*i &^ mask) | ((I33(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I33) Byteref(idx int) Range[I33] { return byte(i, idx) }
 
 // U34 is an 34-bit unsigned integer.
 type U34 uint64
@@ -9866,9 +10526,6 @@ func (u *U34) SetBit[Int Integer](index int, v Int) {
 	*u = U34.cast((*u &^ bit) | ((U34(v) & 1) << U34(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U34) Bitref(index int) Range[U34] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U34) Bits(lo, hi int) U34 {
@@ -9902,8 +10559,24 @@ func (u *U34) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U34.cast((*u &^ mask) | ((U34(v) << U34(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U34) Bitsref(lo, hi int) Range[U34] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U34) At(lo int, hi ...int) Range[U34] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 34 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 34 + last
+		}
+	}
+	return Range[U34]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 30}
+}
 
 // Byte returns the byte at index idx.
 func (u U34) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -9917,9 +10590,6 @@ func (u *U34) SetByte[Int Integer](index int, v Int) {
 	mask := U34(uint64(0xff) << lo)
 	*u = U34.cast((*u &^ mask) | ((U34(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U34) Byteref(idx int) Range[U34] { return byte(u, idx) }
 
 // I34 is an 34-bit signed integer in two's complement.
 type I34 int64
@@ -10016,9 +10686,6 @@ func (i *I34) SetBit[Int Integer](index int, v Int) {
 	*i = I34.cast((*i &^ bit) | ((I34(v) & 1) << I34(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I34) Bitref(index int) Range[I34] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I34) Bits(lo, hi int) I34 {
@@ -10052,8 +10719,24 @@ func (i *I34) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I34.cast((*i &^ mask) | ((I34(v) << I34(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I34) Bitsref(lo, hi int) Range[I34] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I34) At(lo int, hi ...int) Range[I34] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 34 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 34 + last
+		}
+	}
+	return Range[I34]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 30}
+}
 
 // Byte returns the byte at index idx.
 func (i I34) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -10067,9 +10750,6 @@ func (i *I34) SetByte[Int Integer](idx int, v Int) {
 	mask := I34(uint64(0xff) << lo)
 	*i = I34.cast((*i &^ mask) | ((I34(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I34) Byteref(idx int) Range[I34] { return byte(i, idx) }
 
 // U35 is an 35-bit unsigned integer.
 type U35 uint64
@@ -10162,9 +10842,6 @@ func (u *U35) SetBit[Int Integer](index int, v Int) {
 	*u = U35.cast((*u &^ bit) | ((U35(v) & 1) << U35(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U35) Bitref(index int) Range[U35] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U35) Bits(lo, hi int) U35 {
@@ -10198,8 +10875,24 @@ func (u *U35) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U35.cast((*u &^ mask) | ((U35(v) << U35(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U35) Bitsref(lo, hi int) Range[U35] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U35) At(lo int, hi ...int) Range[U35] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 35 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 35 + last
+		}
+	}
+	return Range[U35]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 29}
+}
 
 // Byte returns the byte at index idx.
 func (u U35) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -10213,9 +10906,6 @@ func (u *U35) SetByte[Int Integer](index int, v Int) {
 	mask := U35(uint64(0xff) << lo)
 	*u = U35.cast((*u &^ mask) | ((U35(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U35) Byteref(idx int) Range[U35] { return byte(u, idx) }
 
 // I35 is an 35-bit signed integer in two's complement.
 type I35 int64
@@ -10312,9 +11002,6 @@ func (i *I35) SetBit[Int Integer](index int, v Int) {
 	*i = I35.cast((*i &^ bit) | ((I35(v) & 1) << I35(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I35) Bitref(index int) Range[I35] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I35) Bits(lo, hi int) I35 {
@@ -10348,8 +11035,24 @@ func (i *I35) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I35.cast((*i &^ mask) | ((I35(v) << I35(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I35) Bitsref(lo, hi int) Range[I35] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I35) At(lo int, hi ...int) Range[I35] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 35 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 35 + last
+		}
+	}
+	return Range[I35]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 29}
+}
 
 // Byte returns the byte at index idx.
 func (i I35) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -10363,9 +11066,6 @@ func (i *I35) SetByte[Int Integer](idx int, v Int) {
 	mask := I35(uint64(0xff) << lo)
 	*i = I35.cast((*i &^ mask) | ((I35(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I35) Byteref(idx int) Range[I35] { return byte(i, idx) }
 
 // U36 is an 36-bit unsigned integer.
 type U36 uint64
@@ -10458,9 +11158,6 @@ func (u *U36) SetBit[Int Integer](index int, v Int) {
 	*u = U36.cast((*u &^ bit) | ((U36(v) & 1) << U36(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U36) Bitref(index int) Range[U36] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U36) Bits(lo, hi int) U36 {
@@ -10494,8 +11191,24 @@ func (u *U36) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U36.cast((*u &^ mask) | ((U36(v) << U36(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U36) Bitsref(lo, hi int) Range[U36] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U36) At(lo int, hi ...int) Range[U36] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 36 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 36 + last
+		}
+	}
+	return Range[U36]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 28}
+}
 
 // Byte returns the byte at index idx.
 func (u U36) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -10509,9 +11222,6 @@ func (u *U36) SetByte[Int Integer](index int, v Int) {
 	mask := U36(uint64(0xff) << lo)
 	*u = U36.cast((*u &^ mask) | ((U36(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U36) Byteref(idx int) Range[U36] { return byte(u, idx) }
 
 // I36 is an 36-bit signed integer in two's complement.
 type I36 int64
@@ -10608,9 +11318,6 @@ func (i *I36) SetBit[Int Integer](index int, v Int) {
 	*i = I36.cast((*i &^ bit) | ((I36(v) & 1) << I36(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I36) Bitref(index int) Range[I36] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I36) Bits(lo, hi int) I36 {
@@ -10644,8 +11351,24 @@ func (i *I36) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I36.cast((*i &^ mask) | ((I36(v) << I36(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I36) Bitsref(lo, hi int) Range[I36] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I36) At(lo int, hi ...int) Range[I36] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 36 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 36 + last
+		}
+	}
+	return Range[I36]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 28}
+}
 
 // Byte returns the byte at index idx.
 func (i I36) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -10659,9 +11382,6 @@ func (i *I36) SetByte[Int Integer](idx int, v Int) {
 	mask := I36(uint64(0xff) << lo)
 	*i = I36.cast((*i &^ mask) | ((I36(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I36) Byteref(idx int) Range[I36] { return byte(i, idx) }
 
 // U37 is an 37-bit unsigned integer.
 type U37 uint64
@@ -10754,9 +11474,6 @@ func (u *U37) SetBit[Int Integer](index int, v Int) {
 	*u = U37.cast((*u &^ bit) | ((U37(v) & 1) << U37(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U37) Bitref(index int) Range[U37] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U37) Bits(lo, hi int) U37 {
@@ -10790,8 +11507,24 @@ func (u *U37) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U37.cast((*u &^ mask) | ((U37(v) << U37(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U37) Bitsref(lo, hi int) Range[U37] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U37) At(lo int, hi ...int) Range[U37] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 37 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 37 + last
+		}
+	}
+	return Range[U37]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 27}
+}
 
 // Byte returns the byte at index idx.
 func (u U37) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -10805,9 +11538,6 @@ func (u *U37) SetByte[Int Integer](index int, v Int) {
 	mask := U37(uint64(0xff) << lo)
 	*u = U37.cast((*u &^ mask) | ((U37(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U37) Byteref(idx int) Range[U37] { return byte(u, idx) }
 
 // I37 is an 37-bit signed integer in two's complement.
 type I37 int64
@@ -10904,9 +11634,6 @@ func (i *I37) SetBit[Int Integer](index int, v Int) {
 	*i = I37.cast((*i &^ bit) | ((I37(v) & 1) << I37(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I37) Bitref(index int) Range[I37] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I37) Bits(lo, hi int) I37 {
@@ -10940,8 +11667,24 @@ func (i *I37) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I37.cast((*i &^ mask) | ((I37(v) << I37(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I37) Bitsref(lo, hi int) Range[I37] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I37) At(lo int, hi ...int) Range[I37] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 37 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 37 + last
+		}
+	}
+	return Range[I37]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 27}
+}
 
 // Byte returns the byte at index idx.
 func (i I37) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -10955,9 +11698,6 @@ func (i *I37) SetByte[Int Integer](idx int, v Int) {
 	mask := I37(uint64(0xff) << lo)
 	*i = I37.cast((*i &^ mask) | ((I37(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I37) Byteref(idx int) Range[I37] { return byte(i, idx) }
 
 // U38 is an 38-bit unsigned integer.
 type U38 uint64
@@ -11050,9 +11790,6 @@ func (u *U38) SetBit[Int Integer](index int, v Int) {
 	*u = U38.cast((*u &^ bit) | ((U38(v) & 1) << U38(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U38) Bitref(index int) Range[U38] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U38) Bits(lo, hi int) U38 {
@@ -11086,8 +11823,24 @@ func (u *U38) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U38.cast((*u &^ mask) | ((U38(v) << U38(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U38) Bitsref(lo, hi int) Range[U38] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U38) At(lo int, hi ...int) Range[U38] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 38 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 38 + last
+		}
+	}
+	return Range[U38]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 26}
+}
 
 // Byte returns the byte at index idx.
 func (u U38) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -11101,9 +11854,6 @@ func (u *U38) SetByte[Int Integer](index int, v Int) {
 	mask := U38(uint64(0xff) << lo)
 	*u = U38.cast((*u &^ mask) | ((U38(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U38) Byteref(idx int) Range[U38] { return byte(u, idx) }
 
 // I38 is an 38-bit signed integer in two's complement.
 type I38 int64
@@ -11200,9 +11950,6 @@ func (i *I38) SetBit[Int Integer](index int, v Int) {
 	*i = I38.cast((*i &^ bit) | ((I38(v) & 1) << I38(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I38) Bitref(index int) Range[I38] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I38) Bits(lo, hi int) I38 {
@@ -11236,8 +11983,24 @@ func (i *I38) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I38.cast((*i &^ mask) | ((I38(v) << I38(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I38) Bitsref(lo, hi int) Range[I38] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I38) At(lo int, hi ...int) Range[I38] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 38 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 38 + last
+		}
+	}
+	return Range[I38]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 26}
+}
 
 // Byte returns the byte at index idx.
 func (i I38) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -11251,9 +12014,6 @@ func (i *I38) SetByte[Int Integer](idx int, v Int) {
 	mask := I38(uint64(0xff) << lo)
 	*i = I38.cast((*i &^ mask) | ((I38(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I38) Byteref(idx int) Range[I38] { return byte(i, idx) }
 
 // U39 is an 39-bit unsigned integer.
 type U39 uint64
@@ -11346,9 +12106,6 @@ func (u *U39) SetBit[Int Integer](index int, v Int) {
 	*u = U39.cast((*u &^ bit) | ((U39(v) & 1) << U39(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U39) Bitref(index int) Range[U39] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U39) Bits(lo, hi int) U39 {
@@ -11382,8 +12139,24 @@ func (u *U39) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U39.cast((*u &^ mask) | ((U39(v) << U39(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U39) Bitsref(lo, hi int) Range[U39] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U39) At(lo int, hi ...int) Range[U39] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 39 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 39 + last
+		}
+	}
+	return Range[U39]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 25}
+}
 
 // Byte returns the byte at index idx.
 func (u U39) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -11397,9 +12170,6 @@ func (u *U39) SetByte[Int Integer](index int, v Int) {
 	mask := U39(uint64(0xff) << lo)
 	*u = U39.cast((*u &^ mask) | ((U39(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U39) Byteref(idx int) Range[U39] { return byte(u, idx) }
 
 // I39 is an 39-bit signed integer in two's complement.
 type I39 int64
@@ -11496,9 +12266,6 @@ func (i *I39) SetBit[Int Integer](index int, v Int) {
 	*i = I39.cast((*i &^ bit) | ((I39(v) & 1) << I39(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I39) Bitref(index int) Range[I39] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I39) Bits(lo, hi int) I39 {
@@ -11532,8 +12299,24 @@ func (i *I39) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I39.cast((*i &^ mask) | ((I39(v) << I39(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I39) Bitsref(lo, hi int) Range[I39] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I39) At(lo int, hi ...int) Range[I39] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 39 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 39 + last
+		}
+	}
+	return Range[I39]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 25}
+}
 
 // Byte returns the byte at index idx.
 func (i I39) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -11547,9 +12330,6 @@ func (i *I39) SetByte[Int Integer](idx int, v Int) {
 	mask := I39(uint64(0xff) << lo)
 	*i = I39.cast((*i &^ mask) | ((I39(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I39) Byteref(idx int) Range[I39] { return byte(i, idx) }
 
 // U40 is an 40-bit unsigned integer.
 type U40 uint64
@@ -11642,9 +12422,6 @@ func (u *U40) SetBit[Int Integer](index int, v Int) {
 	*u = U40.cast((*u &^ bit) | ((U40(v) & 1) << U40(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U40) Bitref(index int) Range[U40] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U40) Bits(lo, hi int) U40 {
@@ -11678,8 +12455,24 @@ func (u *U40) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U40.cast((*u &^ mask) | ((U40(v) << U40(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U40) Bitsref(lo, hi int) Range[U40] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U40) At(lo int, hi ...int) Range[U40] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 40 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 40 + last
+		}
+	}
+	return Range[U40]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 24}
+}
 
 // Byte returns the byte at index idx.
 func (u U40) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -11693,9 +12486,6 @@ func (u *U40) SetByte[Int Integer](index int, v Int) {
 	mask := U40(uint64(0xff) << lo)
 	*u = U40.cast((*u &^ mask) | ((U40(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U40) Byteref(idx int) Range[U40] { return byte(u, idx) }
 
 // I40 is an 40-bit signed integer in two's complement.
 type I40 int64
@@ -11792,9 +12582,6 @@ func (i *I40) SetBit[Int Integer](index int, v Int) {
 	*i = I40.cast((*i &^ bit) | ((I40(v) & 1) << I40(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I40) Bitref(index int) Range[I40] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I40) Bits(lo, hi int) I40 {
@@ -11828,8 +12615,24 @@ func (i *I40) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I40.cast((*i &^ mask) | ((I40(v) << I40(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I40) Bitsref(lo, hi int) Range[I40] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I40) At(lo int, hi ...int) Range[I40] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 40 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 40 + last
+		}
+	}
+	return Range[I40]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 24}
+}
 
 // Byte returns the byte at index idx.
 func (i I40) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -11843,9 +12646,6 @@ func (i *I40) SetByte[Int Integer](idx int, v Int) {
 	mask := I40(uint64(0xff) << lo)
 	*i = I40.cast((*i &^ mask) | ((I40(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I40) Byteref(idx int) Range[I40] { return byte(i, idx) }
 
 // U41 is an 41-bit unsigned integer.
 type U41 uint64
@@ -11938,9 +12738,6 @@ func (u *U41) SetBit[Int Integer](index int, v Int) {
 	*u = U41.cast((*u &^ bit) | ((U41(v) & 1) << U41(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U41) Bitref(index int) Range[U41] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U41) Bits(lo, hi int) U41 {
@@ -11974,8 +12771,24 @@ func (u *U41) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U41.cast((*u &^ mask) | ((U41(v) << U41(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U41) Bitsref(lo, hi int) Range[U41] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U41) At(lo int, hi ...int) Range[U41] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 41 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 41 + last
+		}
+	}
+	return Range[U41]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 23}
+}
 
 // Byte returns the byte at index idx.
 func (u U41) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -11989,9 +12802,6 @@ func (u *U41) SetByte[Int Integer](index int, v Int) {
 	mask := U41(uint64(0xff) << lo)
 	*u = U41.cast((*u &^ mask) | ((U41(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U41) Byteref(idx int) Range[U41] { return byte(u, idx) }
 
 // I41 is an 41-bit signed integer in two's complement.
 type I41 int64
@@ -12088,9 +12898,6 @@ func (i *I41) SetBit[Int Integer](index int, v Int) {
 	*i = I41.cast((*i &^ bit) | ((I41(v) & 1) << I41(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I41) Bitref(index int) Range[I41] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I41) Bits(lo, hi int) I41 {
@@ -12124,8 +12931,24 @@ func (i *I41) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I41.cast((*i &^ mask) | ((I41(v) << I41(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I41) Bitsref(lo, hi int) Range[I41] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I41) At(lo int, hi ...int) Range[I41] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 41 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 41 + last
+		}
+	}
+	return Range[I41]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 23}
+}
 
 // Byte returns the byte at index idx.
 func (i I41) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -12139,9 +12962,6 @@ func (i *I41) SetByte[Int Integer](idx int, v Int) {
 	mask := I41(uint64(0xff) << lo)
 	*i = I41.cast((*i &^ mask) | ((I41(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I41) Byteref(idx int) Range[I41] { return byte(i, idx) }
 
 // U42 is an 42-bit unsigned integer.
 type U42 uint64
@@ -12234,9 +13054,6 @@ func (u *U42) SetBit[Int Integer](index int, v Int) {
 	*u = U42.cast((*u &^ bit) | ((U42(v) & 1) << U42(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U42) Bitref(index int) Range[U42] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U42) Bits(lo, hi int) U42 {
@@ -12270,8 +13087,24 @@ func (u *U42) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U42.cast((*u &^ mask) | ((U42(v) << U42(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U42) Bitsref(lo, hi int) Range[U42] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U42) At(lo int, hi ...int) Range[U42] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 42 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 42 + last
+		}
+	}
+	return Range[U42]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 22}
+}
 
 // Byte returns the byte at index idx.
 func (u U42) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -12285,9 +13118,6 @@ func (u *U42) SetByte[Int Integer](index int, v Int) {
 	mask := U42(uint64(0xff) << lo)
 	*u = U42.cast((*u &^ mask) | ((U42(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U42) Byteref(idx int) Range[U42] { return byte(u, idx) }
 
 // I42 is an 42-bit signed integer in two's complement.
 type I42 int64
@@ -12384,9 +13214,6 @@ func (i *I42) SetBit[Int Integer](index int, v Int) {
 	*i = I42.cast((*i &^ bit) | ((I42(v) & 1) << I42(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I42) Bitref(index int) Range[I42] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I42) Bits(lo, hi int) I42 {
@@ -12420,8 +13247,24 @@ func (i *I42) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I42.cast((*i &^ mask) | ((I42(v) << I42(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I42) Bitsref(lo, hi int) Range[I42] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I42) At(lo int, hi ...int) Range[I42] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 42 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 42 + last
+		}
+	}
+	return Range[I42]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 22}
+}
 
 // Byte returns the byte at index idx.
 func (i I42) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -12435,9 +13278,6 @@ func (i *I42) SetByte[Int Integer](idx int, v Int) {
 	mask := I42(uint64(0xff) << lo)
 	*i = I42.cast((*i &^ mask) | ((I42(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I42) Byteref(idx int) Range[I42] { return byte(i, idx) }
 
 // U43 is an 43-bit unsigned integer.
 type U43 uint64
@@ -12530,9 +13370,6 @@ func (u *U43) SetBit[Int Integer](index int, v Int) {
 	*u = U43.cast((*u &^ bit) | ((U43(v) & 1) << U43(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U43) Bitref(index int) Range[U43] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U43) Bits(lo, hi int) U43 {
@@ -12566,8 +13403,24 @@ func (u *U43) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U43.cast((*u &^ mask) | ((U43(v) << U43(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U43) Bitsref(lo, hi int) Range[U43] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U43) At(lo int, hi ...int) Range[U43] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 43 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 43 + last
+		}
+	}
+	return Range[U43]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 21}
+}
 
 // Byte returns the byte at index idx.
 func (u U43) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -12581,9 +13434,6 @@ func (u *U43) SetByte[Int Integer](index int, v Int) {
 	mask := U43(uint64(0xff) << lo)
 	*u = U43.cast((*u &^ mask) | ((U43(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U43) Byteref(idx int) Range[U43] { return byte(u, idx) }
 
 // I43 is an 43-bit signed integer in two's complement.
 type I43 int64
@@ -12680,9 +13530,6 @@ func (i *I43) SetBit[Int Integer](index int, v Int) {
 	*i = I43.cast((*i &^ bit) | ((I43(v) & 1) << I43(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I43) Bitref(index int) Range[I43] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I43) Bits(lo, hi int) I43 {
@@ -12716,8 +13563,24 @@ func (i *I43) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I43.cast((*i &^ mask) | ((I43(v) << I43(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I43) Bitsref(lo, hi int) Range[I43] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I43) At(lo int, hi ...int) Range[I43] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 43 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 43 + last
+		}
+	}
+	return Range[I43]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 21}
+}
 
 // Byte returns the byte at index idx.
 func (i I43) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -12731,9 +13594,6 @@ func (i *I43) SetByte[Int Integer](idx int, v Int) {
 	mask := I43(uint64(0xff) << lo)
 	*i = I43.cast((*i &^ mask) | ((I43(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I43) Byteref(idx int) Range[I43] { return byte(i, idx) }
 
 // U44 is an 44-bit unsigned integer.
 type U44 uint64
@@ -12826,9 +13686,6 @@ func (u *U44) SetBit[Int Integer](index int, v Int) {
 	*u = U44.cast((*u &^ bit) | ((U44(v) & 1) << U44(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U44) Bitref(index int) Range[U44] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U44) Bits(lo, hi int) U44 {
@@ -12862,8 +13719,24 @@ func (u *U44) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U44.cast((*u &^ mask) | ((U44(v) << U44(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U44) Bitsref(lo, hi int) Range[U44] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U44) At(lo int, hi ...int) Range[U44] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 44 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 44 + last
+		}
+	}
+	return Range[U44]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 20}
+}
 
 // Byte returns the byte at index idx.
 func (u U44) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -12877,9 +13750,6 @@ func (u *U44) SetByte[Int Integer](index int, v Int) {
 	mask := U44(uint64(0xff) << lo)
 	*u = U44.cast((*u &^ mask) | ((U44(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U44) Byteref(idx int) Range[U44] { return byte(u, idx) }
 
 // I44 is an 44-bit signed integer in two's complement.
 type I44 int64
@@ -12976,9 +13846,6 @@ func (i *I44) SetBit[Int Integer](index int, v Int) {
 	*i = I44.cast((*i &^ bit) | ((I44(v) & 1) << I44(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I44) Bitref(index int) Range[I44] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I44) Bits(lo, hi int) I44 {
@@ -13012,8 +13879,24 @@ func (i *I44) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I44.cast((*i &^ mask) | ((I44(v) << I44(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I44) Bitsref(lo, hi int) Range[I44] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I44) At(lo int, hi ...int) Range[I44] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 44 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 44 + last
+		}
+	}
+	return Range[I44]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 20}
+}
 
 // Byte returns the byte at index idx.
 func (i I44) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -13027,9 +13910,6 @@ func (i *I44) SetByte[Int Integer](idx int, v Int) {
 	mask := I44(uint64(0xff) << lo)
 	*i = I44.cast((*i &^ mask) | ((I44(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I44) Byteref(idx int) Range[I44] { return byte(i, idx) }
 
 // U45 is an 45-bit unsigned integer.
 type U45 uint64
@@ -13122,9 +14002,6 @@ func (u *U45) SetBit[Int Integer](index int, v Int) {
 	*u = U45.cast((*u &^ bit) | ((U45(v) & 1) << U45(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U45) Bitref(index int) Range[U45] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U45) Bits(lo, hi int) U45 {
@@ -13158,8 +14035,24 @@ func (u *U45) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U45.cast((*u &^ mask) | ((U45(v) << U45(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U45) Bitsref(lo, hi int) Range[U45] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U45) At(lo int, hi ...int) Range[U45] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 45 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 45 + last
+		}
+	}
+	return Range[U45]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 19}
+}
 
 // Byte returns the byte at index idx.
 func (u U45) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -13173,9 +14066,6 @@ func (u *U45) SetByte[Int Integer](index int, v Int) {
 	mask := U45(uint64(0xff) << lo)
 	*u = U45.cast((*u &^ mask) | ((U45(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U45) Byteref(idx int) Range[U45] { return byte(u, idx) }
 
 // I45 is an 45-bit signed integer in two's complement.
 type I45 int64
@@ -13272,9 +14162,6 @@ func (i *I45) SetBit[Int Integer](index int, v Int) {
 	*i = I45.cast((*i &^ bit) | ((I45(v) & 1) << I45(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I45) Bitref(index int) Range[I45] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I45) Bits(lo, hi int) I45 {
@@ -13308,8 +14195,24 @@ func (i *I45) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I45.cast((*i &^ mask) | ((I45(v) << I45(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I45) Bitsref(lo, hi int) Range[I45] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I45) At(lo int, hi ...int) Range[I45] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 45 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 45 + last
+		}
+	}
+	return Range[I45]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 19}
+}
 
 // Byte returns the byte at index idx.
 func (i I45) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -13323,9 +14226,6 @@ func (i *I45) SetByte[Int Integer](idx int, v Int) {
 	mask := I45(uint64(0xff) << lo)
 	*i = I45.cast((*i &^ mask) | ((I45(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I45) Byteref(idx int) Range[I45] { return byte(i, idx) }
 
 // U46 is an 46-bit unsigned integer.
 type U46 uint64
@@ -13418,9 +14318,6 @@ func (u *U46) SetBit[Int Integer](index int, v Int) {
 	*u = U46.cast((*u &^ bit) | ((U46(v) & 1) << U46(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U46) Bitref(index int) Range[U46] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U46) Bits(lo, hi int) U46 {
@@ -13454,8 +14351,24 @@ func (u *U46) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U46.cast((*u &^ mask) | ((U46(v) << U46(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U46) Bitsref(lo, hi int) Range[U46] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U46) At(lo int, hi ...int) Range[U46] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 46 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 46 + last
+		}
+	}
+	return Range[U46]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 18}
+}
 
 // Byte returns the byte at index idx.
 func (u U46) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -13469,9 +14382,6 @@ func (u *U46) SetByte[Int Integer](index int, v Int) {
 	mask := U46(uint64(0xff) << lo)
 	*u = U46.cast((*u &^ mask) | ((U46(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U46) Byteref(idx int) Range[U46] { return byte(u, idx) }
 
 // I46 is an 46-bit signed integer in two's complement.
 type I46 int64
@@ -13568,9 +14478,6 @@ func (i *I46) SetBit[Int Integer](index int, v Int) {
 	*i = I46.cast((*i &^ bit) | ((I46(v) & 1) << I46(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I46) Bitref(index int) Range[I46] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I46) Bits(lo, hi int) I46 {
@@ -13604,8 +14511,24 @@ func (i *I46) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I46.cast((*i &^ mask) | ((I46(v) << I46(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I46) Bitsref(lo, hi int) Range[I46] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I46) At(lo int, hi ...int) Range[I46] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 46 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 46 + last
+		}
+	}
+	return Range[I46]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 18}
+}
 
 // Byte returns the byte at index idx.
 func (i I46) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -13619,9 +14542,6 @@ func (i *I46) SetByte[Int Integer](idx int, v Int) {
 	mask := I46(uint64(0xff) << lo)
 	*i = I46.cast((*i &^ mask) | ((I46(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I46) Byteref(idx int) Range[I46] { return byte(i, idx) }
 
 // U47 is an 47-bit unsigned integer.
 type U47 uint64
@@ -13714,9 +14634,6 @@ func (u *U47) SetBit[Int Integer](index int, v Int) {
 	*u = U47.cast((*u &^ bit) | ((U47(v) & 1) << U47(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U47) Bitref(index int) Range[U47] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U47) Bits(lo, hi int) U47 {
@@ -13750,8 +14667,24 @@ func (u *U47) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U47.cast((*u &^ mask) | ((U47(v) << U47(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U47) Bitsref(lo, hi int) Range[U47] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U47) At(lo int, hi ...int) Range[U47] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 47 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 47 + last
+		}
+	}
+	return Range[U47]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 17}
+}
 
 // Byte returns the byte at index idx.
 func (u U47) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -13765,9 +14698,6 @@ func (u *U47) SetByte[Int Integer](index int, v Int) {
 	mask := U47(uint64(0xff) << lo)
 	*u = U47.cast((*u &^ mask) | ((U47(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U47) Byteref(idx int) Range[U47] { return byte(u, idx) }
 
 // I47 is an 47-bit signed integer in two's complement.
 type I47 int64
@@ -13864,9 +14794,6 @@ func (i *I47) SetBit[Int Integer](index int, v Int) {
 	*i = I47.cast((*i &^ bit) | ((I47(v) & 1) << I47(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I47) Bitref(index int) Range[I47] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I47) Bits(lo, hi int) I47 {
@@ -13900,8 +14827,24 @@ func (i *I47) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I47.cast((*i &^ mask) | ((I47(v) << I47(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I47) Bitsref(lo, hi int) Range[I47] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I47) At(lo int, hi ...int) Range[I47] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 47 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 47 + last
+		}
+	}
+	return Range[I47]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 17}
+}
 
 // Byte returns the byte at index idx.
 func (i I47) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -13915,9 +14858,6 @@ func (i *I47) SetByte[Int Integer](idx int, v Int) {
 	mask := I47(uint64(0xff) << lo)
 	*i = I47.cast((*i &^ mask) | ((I47(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I47) Byteref(idx int) Range[I47] { return byte(i, idx) }
 
 // U48 is an 48-bit unsigned integer.
 type U48 uint64
@@ -14010,9 +14950,6 @@ func (u *U48) SetBit[Int Integer](index int, v Int) {
 	*u = U48.cast((*u &^ bit) | ((U48(v) & 1) << U48(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U48) Bitref(index int) Range[U48] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U48) Bits(lo, hi int) U48 {
@@ -14046,8 +14983,24 @@ func (u *U48) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U48.cast((*u &^ mask) | ((U48(v) << U48(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U48) Bitsref(lo, hi int) Range[U48] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U48) At(lo int, hi ...int) Range[U48] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 48 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 48 + last
+		}
+	}
+	return Range[U48]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 16}
+}
 
 // Byte returns the byte at index idx.
 func (u U48) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -14061,9 +15014,6 @@ func (u *U48) SetByte[Int Integer](index int, v Int) {
 	mask := U48(uint64(0xff) << lo)
 	*u = U48.cast((*u &^ mask) | ((U48(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U48) Byteref(idx int) Range[U48] { return byte(u, idx) }
 
 // I48 is an 48-bit signed integer in two's complement.
 type I48 int64
@@ -14160,9 +15110,6 @@ func (i *I48) SetBit[Int Integer](index int, v Int) {
 	*i = I48.cast((*i &^ bit) | ((I48(v) & 1) << I48(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I48) Bitref(index int) Range[I48] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I48) Bits(lo, hi int) I48 {
@@ -14196,8 +15143,24 @@ func (i *I48) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I48.cast((*i &^ mask) | ((I48(v) << I48(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I48) Bitsref(lo, hi int) Range[I48] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I48) At(lo int, hi ...int) Range[I48] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 48 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 48 + last
+		}
+	}
+	return Range[I48]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 16}
+}
 
 // Byte returns the byte at index idx.
 func (i I48) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -14211,9 +15174,6 @@ func (i *I48) SetByte[Int Integer](idx int, v Int) {
 	mask := I48(uint64(0xff) << lo)
 	*i = I48.cast((*i &^ mask) | ((I48(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I48) Byteref(idx int) Range[I48] { return byte(i, idx) }
 
 // U49 is an 49-bit unsigned integer.
 type U49 uint64
@@ -14306,9 +15266,6 @@ func (u *U49) SetBit[Int Integer](index int, v Int) {
 	*u = U49.cast((*u &^ bit) | ((U49(v) & 1) << U49(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U49) Bitref(index int) Range[U49] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U49) Bits(lo, hi int) U49 {
@@ -14342,8 +15299,24 @@ func (u *U49) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U49.cast((*u &^ mask) | ((U49(v) << U49(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U49) Bitsref(lo, hi int) Range[U49] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U49) At(lo int, hi ...int) Range[U49] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 49 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 49 + last
+		}
+	}
+	return Range[U49]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 15}
+}
 
 // Byte returns the byte at index idx.
 func (u U49) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -14357,9 +15330,6 @@ func (u *U49) SetByte[Int Integer](index int, v Int) {
 	mask := U49(uint64(0xff) << lo)
 	*u = U49.cast((*u &^ mask) | ((U49(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U49) Byteref(idx int) Range[U49] { return byte(u, idx) }
 
 // I49 is an 49-bit signed integer in two's complement.
 type I49 int64
@@ -14456,9 +15426,6 @@ func (i *I49) SetBit[Int Integer](index int, v Int) {
 	*i = I49.cast((*i &^ bit) | ((I49(v) & 1) << I49(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I49) Bitref(index int) Range[I49] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I49) Bits(lo, hi int) I49 {
@@ -14492,8 +15459,24 @@ func (i *I49) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I49.cast((*i &^ mask) | ((I49(v) << I49(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I49) Bitsref(lo, hi int) Range[I49] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I49) At(lo int, hi ...int) Range[I49] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 49 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 49 + last
+		}
+	}
+	return Range[I49]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 15}
+}
 
 // Byte returns the byte at index idx.
 func (i I49) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -14507,9 +15490,6 @@ func (i *I49) SetByte[Int Integer](idx int, v Int) {
 	mask := I49(uint64(0xff) << lo)
 	*i = I49.cast((*i &^ mask) | ((I49(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I49) Byteref(idx int) Range[I49] { return byte(i, idx) }
 
 // U50 is an 50-bit unsigned integer.
 type U50 uint64
@@ -14602,9 +15582,6 @@ func (u *U50) SetBit[Int Integer](index int, v Int) {
 	*u = U50.cast((*u &^ bit) | ((U50(v) & 1) << U50(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U50) Bitref(index int) Range[U50] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U50) Bits(lo, hi int) U50 {
@@ -14638,8 +15615,24 @@ func (u *U50) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U50.cast((*u &^ mask) | ((U50(v) << U50(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U50) Bitsref(lo, hi int) Range[U50] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U50) At(lo int, hi ...int) Range[U50] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 50 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 50 + last
+		}
+	}
+	return Range[U50]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 14}
+}
 
 // Byte returns the byte at index idx.
 func (u U50) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -14653,9 +15646,6 @@ func (u *U50) SetByte[Int Integer](index int, v Int) {
 	mask := U50(uint64(0xff) << lo)
 	*u = U50.cast((*u &^ mask) | ((U50(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U50) Byteref(idx int) Range[U50] { return byte(u, idx) }
 
 // I50 is an 50-bit signed integer in two's complement.
 type I50 int64
@@ -14752,9 +15742,6 @@ func (i *I50) SetBit[Int Integer](index int, v Int) {
 	*i = I50.cast((*i &^ bit) | ((I50(v) & 1) << I50(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I50) Bitref(index int) Range[I50] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I50) Bits(lo, hi int) I50 {
@@ -14788,8 +15775,24 @@ func (i *I50) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I50.cast((*i &^ mask) | ((I50(v) << I50(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I50) Bitsref(lo, hi int) Range[I50] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I50) At(lo int, hi ...int) Range[I50] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 50 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 50 + last
+		}
+	}
+	return Range[I50]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 14}
+}
 
 // Byte returns the byte at index idx.
 func (i I50) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -14803,9 +15806,6 @@ func (i *I50) SetByte[Int Integer](idx int, v Int) {
 	mask := I50(uint64(0xff) << lo)
 	*i = I50.cast((*i &^ mask) | ((I50(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I50) Byteref(idx int) Range[I50] { return byte(i, idx) }
 
 // U51 is an 51-bit unsigned integer.
 type U51 uint64
@@ -14898,9 +15898,6 @@ func (u *U51) SetBit[Int Integer](index int, v Int) {
 	*u = U51.cast((*u &^ bit) | ((U51(v) & 1) << U51(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U51) Bitref(index int) Range[U51] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U51) Bits(lo, hi int) U51 {
@@ -14934,8 +15931,24 @@ func (u *U51) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U51.cast((*u &^ mask) | ((U51(v) << U51(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U51) Bitsref(lo, hi int) Range[U51] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U51) At(lo int, hi ...int) Range[U51] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 51 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 51 + last
+		}
+	}
+	return Range[U51]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 13}
+}
 
 // Byte returns the byte at index idx.
 func (u U51) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -14949,9 +15962,6 @@ func (u *U51) SetByte[Int Integer](index int, v Int) {
 	mask := U51(uint64(0xff) << lo)
 	*u = U51.cast((*u &^ mask) | ((U51(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U51) Byteref(idx int) Range[U51] { return byte(u, idx) }
 
 // I51 is an 51-bit signed integer in two's complement.
 type I51 int64
@@ -15048,9 +16058,6 @@ func (i *I51) SetBit[Int Integer](index int, v Int) {
 	*i = I51.cast((*i &^ bit) | ((I51(v) & 1) << I51(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I51) Bitref(index int) Range[I51] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I51) Bits(lo, hi int) I51 {
@@ -15084,8 +16091,24 @@ func (i *I51) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I51.cast((*i &^ mask) | ((I51(v) << I51(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I51) Bitsref(lo, hi int) Range[I51] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I51) At(lo int, hi ...int) Range[I51] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 51 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 51 + last
+		}
+	}
+	return Range[I51]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 13}
+}
 
 // Byte returns the byte at index idx.
 func (i I51) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -15099,9 +16122,6 @@ func (i *I51) SetByte[Int Integer](idx int, v Int) {
 	mask := I51(uint64(0xff) << lo)
 	*i = I51.cast((*i &^ mask) | ((I51(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I51) Byteref(idx int) Range[I51] { return byte(i, idx) }
 
 // U52 is an 52-bit unsigned integer.
 type U52 uint64
@@ -15194,9 +16214,6 @@ func (u *U52) SetBit[Int Integer](index int, v Int) {
 	*u = U52.cast((*u &^ bit) | ((U52(v) & 1) << U52(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U52) Bitref(index int) Range[U52] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U52) Bits(lo, hi int) U52 {
@@ -15230,8 +16247,24 @@ func (u *U52) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U52.cast((*u &^ mask) | ((U52(v) << U52(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U52) Bitsref(lo, hi int) Range[U52] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U52) At(lo int, hi ...int) Range[U52] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 52 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 52 + last
+		}
+	}
+	return Range[U52]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 12}
+}
 
 // Byte returns the byte at index idx.
 func (u U52) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -15245,9 +16278,6 @@ func (u *U52) SetByte[Int Integer](index int, v Int) {
 	mask := U52(uint64(0xff) << lo)
 	*u = U52.cast((*u &^ mask) | ((U52(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U52) Byteref(idx int) Range[U52] { return byte(u, idx) }
 
 // I52 is an 52-bit signed integer in two's complement.
 type I52 int64
@@ -15344,9 +16374,6 @@ func (i *I52) SetBit[Int Integer](index int, v Int) {
 	*i = I52.cast((*i &^ bit) | ((I52(v) & 1) << I52(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I52) Bitref(index int) Range[I52] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I52) Bits(lo, hi int) I52 {
@@ -15380,8 +16407,24 @@ func (i *I52) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I52.cast((*i &^ mask) | ((I52(v) << I52(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I52) Bitsref(lo, hi int) Range[I52] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I52) At(lo int, hi ...int) Range[I52] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 52 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 52 + last
+		}
+	}
+	return Range[I52]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 12}
+}
 
 // Byte returns the byte at index idx.
 func (i I52) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -15395,9 +16438,6 @@ func (i *I52) SetByte[Int Integer](idx int, v Int) {
 	mask := I52(uint64(0xff) << lo)
 	*i = I52.cast((*i &^ mask) | ((I52(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I52) Byteref(idx int) Range[I52] { return byte(i, idx) }
 
 // U53 is an 53-bit unsigned integer.
 type U53 uint64
@@ -15490,9 +16530,6 @@ func (u *U53) SetBit[Int Integer](index int, v Int) {
 	*u = U53.cast((*u &^ bit) | ((U53(v) & 1) << U53(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U53) Bitref(index int) Range[U53] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U53) Bits(lo, hi int) U53 {
@@ -15526,8 +16563,24 @@ func (u *U53) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U53.cast((*u &^ mask) | ((U53(v) << U53(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U53) Bitsref(lo, hi int) Range[U53] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U53) At(lo int, hi ...int) Range[U53] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 53 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 53 + last
+		}
+	}
+	return Range[U53]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 11}
+}
 
 // Byte returns the byte at index idx.
 func (u U53) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -15541,9 +16594,6 @@ func (u *U53) SetByte[Int Integer](index int, v Int) {
 	mask := U53(uint64(0xff) << lo)
 	*u = U53.cast((*u &^ mask) | ((U53(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U53) Byteref(idx int) Range[U53] { return byte(u, idx) }
 
 // I53 is an 53-bit signed integer in two's complement.
 type I53 int64
@@ -15640,9 +16690,6 @@ func (i *I53) SetBit[Int Integer](index int, v Int) {
 	*i = I53.cast((*i &^ bit) | ((I53(v) & 1) << I53(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I53) Bitref(index int) Range[I53] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I53) Bits(lo, hi int) I53 {
@@ -15676,8 +16723,24 @@ func (i *I53) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I53.cast((*i &^ mask) | ((I53(v) << I53(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I53) Bitsref(lo, hi int) Range[I53] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I53) At(lo int, hi ...int) Range[I53] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 53 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 53 + last
+		}
+	}
+	return Range[I53]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 11}
+}
 
 // Byte returns the byte at index idx.
 func (i I53) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -15691,9 +16754,6 @@ func (i *I53) SetByte[Int Integer](idx int, v Int) {
 	mask := I53(uint64(0xff) << lo)
 	*i = I53.cast((*i &^ mask) | ((I53(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I53) Byteref(idx int) Range[I53] { return byte(i, idx) }
 
 // U54 is an 54-bit unsigned integer.
 type U54 uint64
@@ -15786,9 +16846,6 @@ func (u *U54) SetBit[Int Integer](index int, v Int) {
 	*u = U54.cast((*u &^ bit) | ((U54(v) & 1) << U54(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U54) Bitref(index int) Range[U54] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U54) Bits(lo, hi int) U54 {
@@ -15822,8 +16879,24 @@ func (u *U54) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U54.cast((*u &^ mask) | ((U54(v) << U54(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U54) Bitsref(lo, hi int) Range[U54] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U54) At(lo int, hi ...int) Range[U54] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 54 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 54 + last
+		}
+	}
+	return Range[U54]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 10}
+}
 
 // Byte returns the byte at index idx.
 func (u U54) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -15837,9 +16910,6 @@ func (u *U54) SetByte[Int Integer](index int, v Int) {
 	mask := U54(uint64(0xff) << lo)
 	*u = U54.cast((*u &^ mask) | ((U54(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U54) Byteref(idx int) Range[U54] { return byte(u, idx) }
 
 // I54 is an 54-bit signed integer in two's complement.
 type I54 int64
@@ -15936,9 +17006,6 @@ func (i *I54) SetBit[Int Integer](index int, v Int) {
 	*i = I54.cast((*i &^ bit) | ((I54(v) & 1) << I54(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I54) Bitref(index int) Range[I54] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I54) Bits(lo, hi int) I54 {
@@ -15972,8 +17039,24 @@ func (i *I54) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I54.cast((*i &^ mask) | ((I54(v) << I54(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I54) Bitsref(lo, hi int) Range[I54] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I54) At(lo int, hi ...int) Range[I54] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 54 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 54 + last
+		}
+	}
+	return Range[I54]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 10}
+}
 
 // Byte returns the byte at index idx.
 func (i I54) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -15987,9 +17070,6 @@ func (i *I54) SetByte[Int Integer](idx int, v Int) {
 	mask := I54(uint64(0xff) << lo)
 	*i = I54.cast((*i &^ mask) | ((I54(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I54) Byteref(idx int) Range[I54] { return byte(i, idx) }
 
 // U55 is an 55-bit unsigned integer.
 type U55 uint64
@@ -16082,9 +17162,6 @@ func (u *U55) SetBit[Int Integer](index int, v Int) {
 	*u = U55.cast((*u &^ bit) | ((U55(v) & 1) << U55(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U55) Bitref(index int) Range[U55] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U55) Bits(lo, hi int) U55 {
@@ -16118,8 +17195,24 @@ func (u *U55) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U55.cast((*u &^ mask) | ((U55(v) << U55(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U55) Bitsref(lo, hi int) Range[U55] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U55) At(lo int, hi ...int) Range[U55] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 55 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 55 + last
+		}
+	}
+	return Range[U55]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 9}
+}
 
 // Byte returns the byte at index idx.
 func (u U55) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -16133,9 +17226,6 @@ func (u *U55) SetByte[Int Integer](index int, v Int) {
 	mask := U55(uint64(0xff) << lo)
 	*u = U55.cast((*u &^ mask) | ((U55(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U55) Byteref(idx int) Range[U55] { return byte(u, idx) }
 
 // I55 is an 55-bit signed integer in two's complement.
 type I55 int64
@@ -16232,9 +17322,6 @@ func (i *I55) SetBit[Int Integer](index int, v Int) {
 	*i = I55.cast((*i &^ bit) | ((I55(v) & 1) << I55(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I55) Bitref(index int) Range[I55] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I55) Bits(lo, hi int) I55 {
@@ -16268,8 +17355,24 @@ func (i *I55) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I55.cast((*i &^ mask) | ((I55(v) << I55(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I55) Bitsref(lo, hi int) Range[I55] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I55) At(lo int, hi ...int) Range[I55] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 55 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 55 + last
+		}
+	}
+	return Range[I55]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 9}
+}
 
 // Byte returns the byte at index idx.
 func (i I55) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -16283,9 +17386,6 @@ func (i *I55) SetByte[Int Integer](idx int, v Int) {
 	mask := I55(uint64(0xff) << lo)
 	*i = I55.cast((*i &^ mask) | ((I55(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I55) Byteref(idx int) Range[I55] { return byte(i, idx) }
 
 // U56 is an 56-bit unsigned integer.
 type U56 uint64
@@ -16378,9 +17478,6 @@ func (u *U56) SetBit[Int Integer](index int, v Int) {
 	*u = U56.cast((*u &^ bit) | ((U56(v) & 1) << U56(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U56) Bitref(index int) Range[U56] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U56) Bits(lo, hi int) U56 {
@@ -16414,8 +17511,24 @@ func (u *U56) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U56.cast((*u &^ mask) | ((U56(v) << U56(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U56) Bitsref(lo, hi int) Range[U56] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U56) At(lo int, hi ...int) Range[U56] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 56 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 56 + last
+		}
+	}
+	return Range[U56]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 8}
+}
 
 // Byte returns the byte at index idx.
 func (u U56) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -16429,9 +17542,6 @@ func (u *U56) SetByte[Int Integer](index int, v Int) {
 	mask := U56(uint64(0xff) << lo)
 	*u = U56.cast((*u &^ mask) | ((U56(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U56) Byteref(idx int) Range[U56] { return byte(u, idx) }
 
 // I56 is an 56-bit signed integer in two's complement.
 type I56 int64
@@ -16528,9 +17638,6 @@ func (i *I56) SetBit[Int Integer](index int, v Int) {
 	*i = I56.cast((*i &^ bit) | ((I56(v) & 1) << I56(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I56) Bitref(index int) Range[I56] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I56) Bits(lo, hi int) I56 {
@@ -16564,8 +17671,24 @@ func (i *I56) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I56.cast((*i &^ mask) | ((I56(v) << I56(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I56) Bitsref(lo, hi int) Range[I56] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I56) At(lo int, hi ...int) Range[I56] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 56 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 56 + last
+		}
+	}
+	return Range[I56]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 8}
+}
 
 // Byte returns the byte at index idx.
 func (i I56) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -16579,9 +17702,6 @@ func (i *I56) SetByte[Int Integer](idx int, v Int) {
 	mask := I56(uint64(0xff) << lo)
 	*i = I56.cast((*i &^ mask) | ((I56(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I56) Byteref(idx int) Range[I56] { return byte(i, idx) }
 
 // U57 is an 57-bit unsigned integer.
 type U57 uint64
@@ -16674,9 +17794,6 @@ func (u *U57) SetBit[Int Integer](index int, v Int) {
 	*u = U57.cast((*u &^ bit) | ((U57(v) & 1) << U57(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U57) Bitref(index int) Range[U57] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U57) Bits(lo, hi int) U57 {
@@ -16710,8 +17827,24 @@ func (u *U57) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U57.cast((*u &^ mask) | ((U57(v) << U57(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U57) Bitsref(lo, hi int) Range[U57] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U57) At(lo int, hi ...int) Range[U57] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 57 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 57 + last
+		}
+	}
+	return Range[U57]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 7}
+}
 
 // Byte returns the byte at index idx.
 func (u U57) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -16725,9 +17858,6 @@ func (u *U57) SetByte[Int Integer](index int, v Int) {
 	mask := U57(uint64(0xff) << lo)
 	*u = U57.cast((*u &^ mask) | ((U57(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U57) Byteref(idx int) Range[U57] { return byte(u, idx) }
 
 // I57 is an 57-bit signed integer in two's complement.
 type I57 int64
@@ -16824,9 +17954,6 @@ func (i *I57) SetBit[Int Integer](index int, v Int) {
 	*i = I57.cast((*i &^ bit) | ((I57(v) & 1) << I57(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I57) Bitref(index int) Range[I57] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I57) Bits(lo, hi int) I57 {
@@ -16860,8 +17987,24 @@ func (i *I57) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I57.cast((*i &^ mask) | ((I57(v) << I57(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I57) Bitsref(lo, hi int) Range[I57] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I57) At(lo int, hi ...int) Range[I57] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 57 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 57 + last
+		}
+	}
+	return Range[I57]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 7}
+}
 
 // Byte returns the byte at index idx.
 func (i I57) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -16875,9 +18018,6 @@ func (i *I57) SetByte[Int Integer](idx int, v Int) {
 	mask := I57(uint64(0xff) << lo)
 	*i = I57.cast((*i &^ mask) | ((I57(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I57) Byteref(idx int) Range[I57] { return byte(i, idx) }
 
 // U58 is an 58-bit unsigned integer.
 type U58 uint64
@@ -16970,9 +18110,6 @@ func (u *U58) SetBit[Int Integer](index int, v Int) {
 	*u = U58.cast((*u &^ bit) | ((U58(v) & 1) << U58(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U58) Bitref(index int) Range[U58] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U58) Bits(lo, hi int) U58 {
@@ -17006,8 +18143,24 @@ func (u *U58) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U58.cast((*u &^ mask) | ((U58(v) << U58(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U58) Bitsref(lo, hi int) Range[U58] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U58) At(lo int, hi ...int) Range[U58] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 58 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 58 + last
+		}
+	}
+	return Range[U58]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 6}
+}
 
 // Byte returns the byte at index idx.
 func (u U58) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -17021,9 +18174,6 @@ func (u *U58) SetByte[Int Integer](index int, v Int) {
 	mask := U58(uint64(0xff) << lo)
 	*u = U58.cast((*u &^ mask) | ((U58(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U58) Byteref(idx int) Range[U58] { return byte(u, idx) }
 
 // I58 is an 58-bit signed integer in two's complement.
 type I58 int64
@@ -17120,9 +18270,6 @@ func (i *I58) SetBit[Int Integer](index int, v Int) {
 	*i = I58.cast((*i &^ bit) | ((I58(v) & 1) << I58(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I58) Bitref(index int) Range[I58] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I58) Bits(lo, hi int) I58 {
@@ -17156,8 +18303,24 @@ func (i *I58) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I58.cast((*i &^ mask) | ((I58(v) << I58(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I58) Bitsref(lo, hi int) Range[I58] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I58) At(lo int, hi ...int) Range[I58] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 58 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 58 + last
+		}
+	}
+	return Range[I58]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 6}
+}
 
 // Byte returns the byte at index idx.
 func (i I58) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -17171,9 +18334,6 @@ func (i *I58) SetByte[Int Integer](idx int, v Int) {
 	mask := I58(uint64(0xff) << lo)
 	*i = I58.cast((*i &^ mask) | ((I58(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I58) Byteref(idx int) Range[I58] { return byte(i, idx) }
 
 // U59 is an 59-bit unsigned integer.
 type U59 uint64
@@ -17266,9 +18426,6 @@ func (u *U59) SetBit[Int Integer](index int, v Int) {
 	*u = U59.cast((*u &^ bit) | ((U59(v) & 1) << U59(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U59) Bitref(index int) Range[U59] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U59) Bits(lo, hi int) U59 {
@@ -17302,8 +18459,24 @@ func (u *U59) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U59.cast((*u &^ mask) | ((U59(v) << U59(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U59) Bitsref(lo, hi int) Range[U59] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U59) At(lo int, hi ...int) Range[U59] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 59 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 59 + last
+		}
+	}
+	return Range[U59]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 5}
+}
 
 // Byte returns the byte at index idx.
 func (u U59) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -17317,9 +18490,6 @@ func (u *U59) SetByte[Int Integer](index int, v Int) {
 	mask := U59(uint64(0xff) << lo)
 	*u = U59.cast((*u &^ mask) | ((U59(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U59) Byteref(idx int) Range[U59] { return byte(u, idx) }
 
 // I59 is an 59-bit signed integer in two's complement.
 type I59 int64
@@ -17416,9 +18586,6 @@ func (i *I59) SetBit[Int Integer](index int, v Int) {
 	*i = I59.cast((*i &^ bit) | ((I59(v) & 1) << I59(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I59) Bitref(index int) Range[I59] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I59) Bits(lo, hi int) I59 {
@@ -17452,8 +18619,24 @@ func (i *I59) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I59.cast((*i &^ mask) | ((I59(v) << I59(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I59) Bitsref(lo, hi int) Range[I59] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I59) At(lo int, hi ...int) Range[I59] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 59 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 59 + last
+		}
+	}
+	return Range[I59]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 5}
+}
 
 // Byte returns the byte at index idx.
 func (i I59) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -17467,9 +18650,6 @@ func (i *I59) SetByte[Int Integer](idx int, v Int) {
 	mask := I59(uint64(0xff) << lo)
 	*i = I59.cast((*i &^ mask) | ((I59(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I59) Byteref(idx int) Range[I59] { return byte(i, idx) }
 
 // U60 is an 60-bit unsigned integer.
 type U60 uint64
@@ -17562,9 +18742,6 @@ func (u *U60) SetBit[Int Integer](index int, v Int) {
 	*u = U60.cast((*u &^ bit) | ((U60(v) & 1) << U60(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U60) Bitref(index int) Range[U60] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U60) Bits(lo, hi int) U60 {
@@ -17598,8 +18775,24 @@ func (u *U60) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U60.cast((*u &^ mask) | ((U60(v) << U60(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U60) Bitsref(lo, hi int) Range[U60] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U60) At(lo int, hi ...int) Range[U60] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 60 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 60 + last
+		}
+	}
+	return Range[U60]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 4}
+}
 
 // Byte returns the byte at index idx.
 func (u U60) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -17613,9 +18806,6 @@ func (u *U60) SetByte[Int Integer](index int, v Int) {
 	mask := U60(uint64(0xff) << lo)
 	*u = U60.cast((*u &^ mask) | ((U60(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U60) Byteref(idx int) Range[U60] { return byte(u, idx) }
 
 // I60 is an 60-bit signed integer in two's complement.
 type I60 int64
@@ -17712,9 +18902,6 @@ func (i *I60) SetBit[Int Integer](index int, v Int) {
 	*i = I60.cast((*i &^ bit) | ((I60(v) & 1) << I60(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I60) Bitref(index int) Range[I60] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I60) Bits(lo, hi int) I60 {
@@ -17748,8 +18935,24 @@ func (i *I60) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I60.cast((*i &^ mask) | ((I60(v) << I60(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I60) Bitsref(lo, hi int) Range[I60] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I60) At(lo int, hi ...int) Range[I60] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 60 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 60 + last
+		}
+	}
+	return Range[I60]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 4}
+}
 
 // Byte returns the byte at index idx.
 func (i I60) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -17763,9 +18966,6 @@ func (i *I60) SetByte[Int Integer](idx int, v Int) {
 	mask := I60(uint64(0xff) << lo)
 	*i = I60.cast((*i &^ mask) | ((I60(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I60) Byteref(idx int) Range[I60] { return byte(i, idx) }
 
 // U61 is an 61-bit unsigned integer.
 type U61 uint64
@@ -17858,9 +19058,6 @@ func (u *U61) SetBit[Int Integer](index int, v Int) {
 	*u = U61.cast((*u &^ bit) | ((U61(v) & 1) << U61(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U61) Bitref(index int) Range[U61] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U61) Bits(lo, hi int) U61 {
@@ -17894,8 +19091,24 @@ func (u *U61) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U61.cast((*u &^ mask) | ((U61(v) << U61(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U61) Bitsref(lo, hi int) Range[U61] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U61) At(lo int, hi ...int) Range[U61] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 61 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 61 + last
+		}
+	}
+	return Range[U61]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 3}
+}
 
 // Byte returns the byte at index idx.
 func (u U61) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -17909,9 +19122,6 @@ func (u *U61) SetByte[Int Integer](index int, v Int) {
 	mask := U61(uint64(0xff) << lo)
 	*u = U61.cast((*u &^ mask) | ((U61(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U61) Byteref(idx int) Range[U61] { return byte(u, idx) }
 
 // I61 is an 61-bit signed integer in two's complement.
 type I61 int64
@@ -18008,9 +19218,6 @@ func (i *I61) SetBit[Int Integer](index int, v Int) {
 	*i = I61.cast((*i &^ bit) | ((I61(v) & 1) << I61(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I61) Bitref(index int) Range[I61] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I61) Bits(lo, hi int) I61 {
@@ -18044,8 +19251,24 @@ func (i *I61) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I61.cast((*i &^ mask) | ((I61(v) << I61(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I61) Bitsref(lo, hi int) Range[I61] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I61) At(lo int, hi ...int) Range[I61] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 61 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 61 + last
+		}
+	}
+	return Range[I61]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 3}
+}
 
 // Byte returns the byte at index idx.
 func (i I61) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -18059,9 +19282,6 @@ func (i *I61) SetByte[Int Integer](idx int, v Int) {
 	mask := I61(uint64(0xff) << lo)
 	*i = I61.cast((*i &^ mask) | ((I61(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I61) Byteref(idx int) Range[I61] { return byte(i, idx) }
 
 // U62 is an 62-bit unsigned integer.
 type U62 uint64
@@ -18154,9 +19374,6 @@ func (u *U62) SetBit[Int Integer](index int, v Int) {
 	*u = U62.cast((*u &^ bit) | ((U62(v) & 1) << U62(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U62) Bitref(index int) Range[U62] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U62) Bits(lo, hi int) U62 {
@@ -18190,8 +19407,24 @@ func (u *U62) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U62.cast((*u &^ mask) | ((U62(v) << U62(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U62) Bitsref(lo, hi int) Range[U62] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U62) At(lo int, hi ...int) Range[U62] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 62 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 62 + last
+		}
+	}
+	return Range[U62]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 2}
+}
 
 // Byte returns the byte at index idx.
 func (u U62) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -18205,9 +19438,6 @@ func (u *U62) SetByte[Int Integer](index int, v Int) {
 	mask := U62(uint64(0xff) << lo)
 	*u = U62.cast((*u &^ mask) | ((U62(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U62) Byteref(idx int) Range[U62] { return byte(u, idx) }
 
 // I62 is an 62-bit signed integer in two's complement.
 type I62 int64
@@ -18304,9 +19534,6 @@ func (i *I62) SetBit[Int Integer](index int, v Int) {
 	*i = I62.cast((*i &^ bit) | ((I62(v) & 1) << I62(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I62) Bitref(index int) Range[I62] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I62) Bits(lo, hi int) I62 {
@@ -18340,8 +19567,24 @@ func (i *I62) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I62.cast((*i &^ mask) | ((I62(v) << I62(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I62) Bitsref(lo, hi int) Range[I62] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I62) At(lo int, hi ...int) Range[I62] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 62 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 62 + last
+		}
+	}
+	return Range[I62]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 2}
+}
 
 // Byte returns the byte at index idx.
 func (i I62) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -18355,9 +19598,6 @@ func (i *I62) SetByte[Int Integer](idx int, v Int) {
 	mask := I62(uint64(0xff) << lo)
 	*i = I62.cast((*i &^ mask) | ((I62(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I62) Byteref(idx int) Range[I62] { return byte(i, idx) }
 
 // U63 is an 63-bit unsigned integer.
 type U63 uint64
@@ -18450,9 +19690,6 @@ func (u *U63) SetBit[Int Integer](index int, v Int) {
 	*u = U63.cast((*u &^ bit) | ((U63(v) & 1) << U63(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U63) Bitref(index int) Range[U63] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U63) Bits(lo, hi int) U63 {
@@ -18486,8 +19723,24 @@ func (u *U63) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U63.cast((*u &^ mask) | ((U63(v) << U63(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U63) Bitsref(lo, hi int) Range[U63] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U63) At(lo int, hi ...int) Range[U63] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 63 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 63 + last
+		}
+	}
+	return Range[U63]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 1}
+}
 
 // Byte returns the byte at index idx.
 func (u U63) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -18501,9 +19754,6 @@ func (u *U63) SetByte[Int Integer](index int, v Int) {
 	mask := U63(uint64(0xff) << lo)
 	*u = U63.cast((*u &^ mask) | ((U63(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U63) Byteref(idx int) Range[U63] { return byte(u, idx) }
 
 // I63 is an 63-bit signed integer in two's complement.
 type I63 int64
@@ -18600,9 +19850,6 @@ func (i *I63) SetBit[Int Integer](index int, v Int) {
 	*i = I63.cast((*i &^ bit) | ((I63(v) & 1) << I63(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I63) Bitref(index int) Range[I63] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I63) Bits(lo, hi int) I63 {
@@ -18636,8 +19883,24 @@ func (i *I63) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I63.cast((*i &^ mask) | ((I63(v) << I63(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I63) Bitsref(lo, hi int) Range[I63] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I63) At(lo int, hi ...int) Range[I63] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 63 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 63 + last
+		}
+	}
+	return Range[I63]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 1}
+}
 
 // Byte returns the byte at index idx.
 func (i I63) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -18651,9 +19914,6 @@ func (i *I63) SetByte[Int Integer](idx int, v Int) {
 	mask := I63(uint64(0xff) << lo)
 	*i = I63.cast((*i &^ mask) | ((I63(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I63) Byteref(idx int) Range[I63] { return byte(i, idx) }
 
 // U64 is an 64-bit unsigned integer.
 type U64 uint64
@@ -18746,9 +20006,6 @@ func (u *U64) SetBit[Int Integer](index int, v Int) {
 	*u = U64.cast((*u &^ bit) | ((U64(v) & 1) << U64(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (u *U64) Bitref(index int) Range[U64] { return bit(u, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (u U64) Bits(lo, hi int) U64 {
@@ -18782,8 +20039,24 @@ func (u *U64) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U64.cast((*u &^ mask) | ((U64(v) << U64(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (u *U64) Bitsref(lo, hi int) Range[U64] { return bits(u, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (u *U64) At(lo int, hi ...int) Range[U64] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 64 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 64 + last
+		}
+	}
+	return Range[U64]{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 0}
+}
 
 // Byte returns the byte at index idx.
 func (u U64) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
@@ -18797,9 +20070,6 @@ func (u *U64) SetByte[Int Integer](index int, v Int) {
 	mask := U64(uint64(0xff) << lo)
 	*u = U64.cast((*u &^ mask) | ((U64(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (u *U64) Byteref(idx int) Range[U64] { return byte(u, idx) }
 
 // I64 is an 64-bit signed integer in two's complement.
 type I64 int64
@@ -18896,9 +20166,6 @@ func (i *I64) SetBit[Int Integer](index int, v Int) {
 	*i = I64.cast((*i &^ bit) | ((I64(v) & 1) << I64(index)))
 }
 
-// Bitref returns a Range for bit index.
-func (i *I64) Bitref(index int) Range[I64] { return bit(i, index) }
-
 // Bits returns the inclusive bit field from lo through hi,
 // negative indices count from the MSB, and if lo>hi the range is swapped.
 func (i I64) Bits(lo, hi int) I64 {
@@ -18932,8 +20199,24 @@ func (i *I64) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I64.cast((*i &^ mask) | ((I64(v) << I64(lo)) & mask))
 }
 
-// Bitsref returns a Range for bits lo through hi.
-func (i *I64) Bitsref(lo, hi int) Range[I64] { return bits(i, lo, hi) }
+// At returns a Range over bit lo, or over bits lo through hi, to modify them in
+// place; index rules match Bits. It panics if given more than 2 indices.
+func (i *I64) At(lo int, hi ...int) Range[I64] {
+	if len(hi) > 1 {
+		panic("bit: At takes 1 or 2 indices")
+	}
+	if lo < 0 {
+		lo = 64 + lo
+	}
+	last := lo
+	if len(hi) > 0 {
+		last = hi[0]
+		if last < 0 {
+			last = 64 + last
+		}
+	}
+	return Range[I64]{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: 0}
+}
 
 // Byte returns the byte at index idx.
 func (i I64) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
@@ -18947,6 +20230,3 @@ func (i *I64) SetByte[Int Integer](idx int, v Int) {
 	mask := I64(uint64(0xff) << lo)
 	*i = I64.cast((*i &^ mask) | ((I64(v) << uint(lo)) & mask))
 }
-
-// Byteref returns a Range for the byte at index idx.
-func (i *I64) Byteref(idx int) Range[I64] { return byte(i, idx) }

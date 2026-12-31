@@ -31,13 +31,18 @@ def hex_mask(n: int) -> str:
     return hex((1 << n) - 1)
 
 
+def unused_bits(n: int) -> int:
+    """Number of bits of the storage type that are not used by an n-bit integer."""
+    return int(backing_unsigned(n).removeprefix("uint")) - n
+
+
 def sign_extend(n: int) -> str:
     """Expression reducing i to n bits, sign-extended.
 
     Two shifts rather than a mask, a xor and a subtraction: it is faster, and
     cheap enough for the compiler to inline the methods using it.
     """
-    unused = int(backing_signed(n).removeprefix("int")) - n
+    unused = unused_bits(n)
     if unused == 0:
         return "i"
     return f"i << {unused} >> {unused}"
@@ -130,9 +135,6 @@ def write_unsigned(n: int) -> str:
     a(f"\t*u = {nm}.cast((*u &^ bit) | (({nm}(v) & 1) << {nm}(index)))")
     a(f"}}")
     a(f"")
-    a(f"// Bitref returns a Range for bit index.")
-    a(f"func (u *{nm}) Bitref(index int) Range[{nm}] {{ return bit(u, index) }}")
-    a(f"")
     a(f"// Bits returns the inclusive bit field from lo through hi,")
     a(f"// negative indices count from the MSB, and if lo>hi the range is swapped.")
     a(f"func (u {nm}) Bits(lo, hi int) {nm} {{")
@@ -154,8 +156,19 @@ def write_unsigned(n: int) -> str:
     a(f"\t*u = {nm}.cast((*u &^ mask) | (({nm}(v) << {nm}(lo)) & mask))")
     a(f"}}")
     a(f"")
-    a(f"// Bitsref returns a Range for bits lo through hi.")
-    a(f"func (u *{nm}) Bitsref(lo, hi int) Range[{nm}] {{ return bits(u, lo, hi) }}")
+    # Keep it small: functions returning u.At(lo, hi), to name a field, are inlined too.
+    a(f"// At returns a Range over bit lo, or over bits lo through hi, to modify them in")
+    a(f"// place; index rules match Bits. It panics if given more than 2 indices.")
+    a(f"func (u *{nm}) At(lo int, hi ...int) Range[{nm}] {{")
+    a(f"\tif len(hi) > 1 {{ panic(\"bit: At takes 1 or 2 indices\") }}")
+    a(f"\tif lo < 0 {{ lo = {n} + lo }}")
+    a(f"\tlast := lo")
+    a(f"\tif len(hi) > 0 {{")
+    a(f"\t\tlast = hi[0]")
+    a(f"\t\tif last < 0 {{ last = {n} + last }}")
+    a(f"\t}}")
+    a(f"\treturn Range[{nm}]{{target: u, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: {unused_bits(n)}}}")
+    a(f"}}")
     a(f"")
     a(f"// Byte returns the byte at index idx.")
     a(f"func (u {nm}) Byte(index int) U8 {{ return U8(u.Bits(index*8, index*8+7)) }}")
@@ -169,8 +182,6 @@ def write_unsigned(n: int) -> str:
     a(f"\t*u = {nm}.cast((*u &^ mask) | (({nm}(v) << uint(lo)) & mask))")
     a(f"}}")
     a(f"")
-    a(f"// Byteref returns a Range for the byte at index idx.")
-    a(f"func (u *{nm}) Byteref(idx int) Range[{nm}] {{ return byte(u, idx) }}")
 
     return "\n".join(lines)
 
@@ -261,9 +272,6 @@ def write_signed(n: int) -> str:
     a(f"\t*i = {nm}.cast((*i &^ bit) | (({nm}(v) & 1) << {nm}(index)))")
     a(f"}}")
     a(f"")
-    a(f"// Bitref returns a Range for bit index.")
-    a(f"func (i *{nm}) Bitref(index int) Range[{nm}] {{ return bit(i, index) }}")
-    a(f"")
     a(f"// Bits returns the inclusive bit field from lo through hi,")
     a(f"// negative indices count from the MSB, and if lo>hi the range is swapped.")
     a(f"func (i {nm}) Bits(lo, hi int) {nm} {{")
@@ -285,8 +293,19 @@ def write_signed(n: int) -> str:
     a(f"\t*i = {nm}.cast((*i &^ mask) | (({nm}(v) << {nm}(lo)) & mask))")
     a(f"}}")
     a(f"")
-    a(f"// Bitsref returns a Range for bits lo through hi.")
-    a(f"func (i *{nm}) Bitsref(lo, hi int) Range[{nm}] {{ return bits(i, lo, hi) }}")
+    # Keep it small: functions returning u.At(lo, hi), to name a field, are inlined too.
+    a(f"// At returns a Range over bit lo, or over bits lo through hi, to modify them in")
+    a(f"// place; index rules match Bits. It panics if given more than 2 indices.")
+    a(f"func (i *{nm}) At(lo int, hi ...int) Range[{nm}] {{")
+    a(f"\tif len(hi) > 1 {{ panic(\"bit: At takes 1 or 2 indices\") }}")
+    a(f"\tif lo < 0 {{ lo = {n} + lo }}")
+    a(f"\tlast := lo")
+    a(f"\tif len(hi) > 0 {{")
+    a(f"\t\tlast = hi[0]")
+    a(f"\t\tif last < 0 {{ last = {n} + last }}")
+    a(f"\t}}")
+    a(f"\treturn Range[{nm}]{{target: i, mask: 2<<max(lo, last) - 1<<min(lo, last), shift: uint8(min(lo, last)), unused: {unused_bits(n)}}}")
+    a(f"}}")
     a(f"")
     a(f"// Byte returns the byte at index idx.")
     a(f"func (i {nm}) Byte(idx int) U8 {{ return U8(i.Bits(idx*8, idx*8+7)) }}")
@@ -300,8 +319,6 @@ def write_signed(n: int) -> str:
     a(f"\t*i = {nm}.cast((*i &^ mask) | (({nm}(v) << uint(lo)) & mask))")
     a(f"}}")
     a(f"")
-    a(f"// Byteref returns a Range for the byte at index idx.")
-    a(f"func (i *{nm}) Byteref(idx int) Range[{nm}] {{ return byte(i, idx) }}")
 
     return "\n".join(lines)
 

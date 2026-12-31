@@ -139,13 +139,13 @@ func TestU1_BitBits(t *testing.T) {
 
 func TestU1_RbitRbits(t *testing.T) {
 	v := U1(0)
-	r := v.Bitref(0)
+	r := v.At(0)
 	r.Set(1)
 	if v != 1 {
 		t.Errorf("rbit.Set(1) => v=%d want 1", v)
 	}
 	v2 := U1(0)
-	r2 := v2.Bitsref(0, 0)
+	r2 := v2.At(0, 0)
 	r2.Set(1)
 	if v2 != 1 {
 		t.Errorf("rbits.Set(1) => v=%d want 1", v2)
@@ -282,9 +282,9 @@ func TestI1_BitBits(t *testing.T) {
 
 func TestI1_RbitRbits(t *testing.T) {
 	v := I1(0)
-	v.Bitref(0).Set(-1)
-	if v != 1 {
-		t.Errorf("Bitref.Set(-1) => %d, want 1 (raw bit)", v)
+	v.At(0).Set(-1)
+	if v != -1 {
+		t.Errorf("At(0).Set(-1) => %d, want -1", v)
 	}
 }
 
@@ -399,13 +399,13 @@ func TestU3_SetBitFields(t *testing.T) {
 
 func TestU3_RbitRbits(t *testing.T) {
 	v := U3(0b000)
-	v.Bitsref(0, 1).Set(0b11)
+	v.At(0, 1).Set(0b11)
 	if v != 0b011 {
-		t.Errorf("Bitsref(0,1).Set(0b11) = %03b, want 011", v)
+		t.Errorf("At(0,1).Set(0b11) = %03b, want 011", v)
 	}
 
 	v2 := U3(0b000)
-	v2.Bitref(2).Set(1)
+	v2.At(2).Set(1)
 	if v2 != 0b100 {
 		t.Errorf("rbit(2).Set(1) = %03b, want 100", v2)
 	}
@@ -522,9 +522,9 @@ func TestI3_SetBitBits(t *testing.T) {
 
 func TestI3_RbitRbits(t *testing.T) {
 	v := I3(0)
-	v.Bitsref(0, 1).Set(3)
+	v.At(0, 1).Set(3)
 	if v != 3 {
-		t.Errorf("v.Bitsref(0, 1).Set(3) => %d, want 3", v)
+		t.Errorf("v.At(0, 1).Set(3) => %d, want 3", v)
 	}
 }
 
@@ -560,7 +560,7 @@ func TestI64_MinDec(t *testing.T) {
 
 func TestRange_SetIncDec(t *testing.T) {
 	var v U8
-	r := bits(&v, 2, 4)
+	r := v.At(2, 4)
 
 	r.Set(0b111)
 	if v != 0b_0001_1100 {
@@ -578,7 +578,7 @@ func TestRange_SetIncDec(t *testing.T) {
 
 func TestRange_ArithOps(t *testing.T) {
 	var v U8 = 0b_0000_0110
-	r := bits(&v, 1, 2)
+	r := v.At(1, 2)
 
 	r.Add(1)
 	if v != 0 {
@@ -586,7 +586,7 @@ func TestRange_ArithOps(t *testing.T) {
 	}
 
 	v = 0b_0000_0110
-	r2 := bits(&v, 1, 2)
+	r2 := v.At(1, 2)
 	r2.Sub(1)
 	if v != 0b_0000_0100 {
 		t.Errorf("Sub(1) => %08b, want 00000100", v)
@@ -595,7 +595,7 @@ func TestRange_ArithOps(t *testing.T) {
 
 func TestRange_BitwiseOps(t *testing.T) {
 	var v U8 = 0b_1111_1111
-	r := bits(&v, 2, 5)
+	r := v.At(2, 5)
 
 	r.And(0b0101)
 	if v != 0b_1101_0111 {
@@ -603,14 +603,14 @@ func TestRange_BitwiseOps(t *testing.T) {
 	}
 
 	var v2 U8 = 0
-	r2 := bits(&v2, 2, 5)
+	r2 := v2.At(2, 5)
 	r2.Or(0b1010)
 	if v2 != 0b_0010_1000 {
 		t.Errorf("Or(1010) => %08b, want 00101000", v2)
 	}
 
 	var v3 U8 = 0b_0011_1100
-	r3 := bits(&v3, 2, 5)
+	r3 := v3.At(2, 5)
 	r3.Xor(0b1111)
 	if v3 != 0 {
 		t.Errorf("Xor(1111) => %08b, want 0", v3)
@@ -620,8 +620,8 @@ func TestRange_BitwiseOps(t *testing.T) {
 func TestRange_Assign(t *testing.T) {
 	var dst, src U8
 	src = 0b_0000_0110
-	s := bits(&src, 1, 2)
-	d := bits(&dst, 4, 5)
+	s := src.At(1, 2)
+	d := dst.At(4, 5)
 	d.Assign(&s)
 	if dst != 0b_0011_0000 {
 		t.Errorf("Assign => %08b, want 00110000", dst)
@@ -630,14 +630,14 @@ func TestRange_Assign(t *testing.T) {
 
 func TestRange_MulDiv(t *testing.T) {
 	var v U8 = 0b_0000_0110
-	r := bits(&v, 1, 2)
+	r := v.At(1, 2)
 	r.Mul(2)
 	if v != 0b_0000_0100 {
 		t.Errorf("Mul(2) => %08b, want 00000100", v)
 	}
 
 	v = 0b_0000_0110
-	r2 := bits(&v, 1, 2)
+	r2 := v.At(1, 2)
 	r2.Div(3)
 	if v != 0b_0000_0010 {
 		t.Errorf("Div(3) => %08b, want 00000010", v)
@@ -646,7 +646,7 @@ func TestRange_MulDiv(t *testing.T) {
 
 func TestRange_ShlShr(t *testing.T) {
 	var v U8 = 0b_0000_0110
-	r := bits(&v, 1, 2)
+	r := v.At(1, 2)
 	r.Shl(1)
 	if v != 0b_0000_0100 {
 		t.Errorf("Shl(1) => %08b, want 00000100", v)
@@ -656,7 +656,7 @@ func TestRange_ShlShr(t *testing.T) {
 func TestBit_SingleBit(t *testing.T) {
 	var v U8 = 0b_1010_1010
 	for i := range 8 {
-		r := bit(&v, i)
+		r := v.At(i)
 		want := (v >> U8(i)) & 1
 		if r.Val() != want {
 			t.Errorf("Bit(%d).Val() = %d, want %d", i, r.Val(), want)
@@ -859,7 +859,7 @@ func TestI16_Clip(t *testing.T) {
 
 func TestRange_Bit(t *testing.T) {
 	v := U8(0b_0110_1010)
-	r := bits(&v, 2, 5)
+	r := v.At(2, 5)
 	if got := r.Bit(); got != 10 {
 		t.Errorf("Range.Bit() = %04b, want 1010", got)
 	}
@@ -868,11 +868,11 @@ func TestRange_Bit(t *testing.T) {
 	}
 
 	v2 := U8(0b_0000_0100)
-	rb := bit(&v2, 2)
+	rb := v2.At(2)
 	if got := rb.Bit(); got != 1 {
 		t.Errorf("single-bit Range.Bit() = %d, want 1", got)
 	}
-	rb0 := bit(&v2, 0)
+	rb0 := v2.At(0)
 	if got := rb0.Bit(); got != 0 {
 		t.Errorf("single-bit Range.Bit() at unset position = %d, want 0", got)
 	}
@@ -880,7 +880,7 @@ func TestRange_Bit(t *testing.T) {
 
 func TestRange_Mod(t *testing.T) {
 	v := U8(0b_1111_0000)
-	r := bits(&v, 0, 3)
+	r := v.At(0, 3)
 	r.Set(10)
 	r.Mod(3)
 	if r.Val() != 1 {
@@ -891,7 +891,7 @@ func TestRange_Mod(t *testing.T) {
 	}
 
 	v2 := U8(25)
-	r2 := bits(&v2, 0, 7)
+	r2 := v2.At(0, 7)
 	r2.Mod(7)
 	if v2 != 4 {
 		t.Errorf("full-width Mod: got %d, want 4", v2)
@@ -900,7 +900,7 @@ func TestRange_Mod(t *testing.T) {
 
 func TestRange_Shr(t *testing.T) {
 	v := U8(0b_1010_0000)
-	r := bits(&v, 0, 3)
+	r := v.At(0, 3)
 	r.Set(0b1100)
 	r.Shr(2)
 	if r.Val() != 0b0011 {
@@ -1043,21 +1043,21 @@ func TestI32_Byte(t *testing.T) {
 	}
 }
 
-func TestU32_Byteref(t *testing.T) {
+func TestU32_AtByte(t *testing.T) {
 	v := U32(0xDEADBEEF)
-	r := v.Byteref(1)
+	r := v.At(8, 15)
 	if got := r.Val(); got != 0xBE {
-		t.Errorf("u32 Byteref(1).Val() = %#x, want 0xBE", got)
+		t.Errorf("u32 At(8, 15).Val() = %#x, want 0xBE", got)
 	}
 	r.Set(0xAA)
 	if v != 0xDEADAAEF {
-		t.Errorf("u32 Byteref(1).Set(0xAA) = %#x, want 0xDEADAAEF", v)
+		t.Errorf("u32 At(8, 15).Set(0xAA) = %#x, want 0xDEADAAEF", v)
 	}
 }
 
 func TestByte_Generic(t *testing.T) {
 	v := U32(0x11223344)
-	r := byte(&v, 2)
+	r := v.At(16, 23)
 	if got := r.Val(); got != 0x22 {
 		t.Errorf("Byte(&v, 2).Val() = %#x, want 0x22", got)
 	}
@@ -1226,7 +1226,7 @@ func TestRange_MixedTypes(t *testing.T) {
 	}
 	for _, tt := range tests {
 		v := U16(x)
-		tt.fn(v.Bitsref(4, 9))
+		tt.fn(v.At(4, 9))
 		if want := U16(x&^(0x3F<<4) | tt.want<<4); v != want {
 			t.Errorf("%s: got %016b, want %016b", tt.name, v, want)
 		}
@@ -1238,16 +1238,80 @@ func TestRange_AssignOtherType(t *testing.T) {
 	var source U22
 	data := U8(0b1110_0101)
 
-	low := data.Byteref(0)
-	length.Bitsref(0, 7).Assign(&low)
+	low := data.At(0, 7)
+	length.At(0, 7).Assign(&low)
 	if length != 0xABE5 {
 		t.Errorf("length = %#x, want 0xabe5", length)
 	}
-	bank := data.Bitsref(0, 5)
-	source.Bitsref(16, 21).Assign(&bank)
+	bank := data.At(0, 5)
+	source.At(16, 21).Assign(&bank)
 	if source != 0b10_0101<<16 {
 		t.Errorf("source = %#x, want 0x250000", source)
 	}
+}
+
+func TestAt(t *testing.T) {
+	var addr U16
+	var source U22
+	data := U8(0b1010_0101)
+
+	addr.At(15).Set(data.Bit(0))
+	if addr != 1<<15 {
+		t.Errorf("addr = %#x, want 0x8000", addr)
+	}
+	addr.At(15).Set(data.Bit(4) & data.Bit(0))
+	if addr != 0 {
+		t.Errorf("addr = %#x, want 0", addr)
+	}
+	source.At(16, 21).Set(data.Bits(0, 5))
+	if source != 0b100101<<16 {
+		t.Errorf("source = %#x, want 0x250000", source)
+	}
+	source.At(16, 21).Inc()
+	if source != 0b100110<<16 {
+		t.Errorf("source = %#x, want 0x260000", source)
+	}
+}
+
+// Setting a Range must be the same as SetBits, for signed integers and for
+// indices that are too large included.
+func TestAt_SetBits(t *testing.T) {
+	for _, x := range []uint64{0, 0xA5C3_96F0, 0xFFFF_FFFF} {
+		for _, v := range []int{0, 1, 0x35, -1, -6} {
+			for lo := -13; lo < 16; lo++ {
+				for hi := -13; hi < 16; hi++ {
+					a, b := AsU13(x), AsU13(x)
+					a.At(lo, hi).Set(v)
+					b.SetBits(lo, hi, v)
+					if a != b {
+						t.Fatalf("U13(%#x).At(%d, %d).Set(%d) = %#x, want %#x", AsU13(x), lo, hi, v, a, b)
+					}
+					c, d := AsI13(x), AsI13(x)
+					c.At(lo, hi).Set(v)
+					d.SetBits(lo, hi, v)
+					if c != d {
+						t.Fatalf("I13(%d).At(%d, %d).Set(%d) = %d, want %d", AsI13(x), lo, hi, v, c, d)
+					}
+				}
+				a, b := AsI13(x), AsI13(x)
+				a.At(lo).Set(v)
+				b.SetBit(lo, v)
+				if a != b {
+					t.Fatalf("I13(%d).At(%d).Set(%d) = %d, want %d", AsI13(x), lo, v, a, b)
+				}
+			}
+		}
+	}
+}
+
+func TestAt_TooManyIndices(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("At(1, 2, 3) did not panic")
+		}
+	}()
+	var v U8
+	v.At(1, 2, 3)
 }
 
 func BenchmarkU1_Add(b *testing.B) {
@@ -1403,7 +1467,7 @@ func BenchmarkI1_setBits(b *testing.B) {
 func BenchmarkU1_BitRef(b *testing.B) {
 	v := U1(1)
 	for b.Loop() {
-		r := v.Bitref(0)
+		r := v.At(0)
 		_ = r.Val()
 	}
 }
@@ -1411,7 +1475,7 @@ func BenchmarkU1_BitRef(b *testing.B) {
 func BenchmarkI1_BitRef(b *testing.B) {
 	v := I1(-1)
 	for b.Loop() {
-		r := v.Bitref(0)
+		r := v.At(0)
 		_ = r.Val()
 	}
 }
@@ -1419,7 +1483,7 @@ func BenchmarkI1_BitRef(b *testing.B) {
 func BenchmarkU1_BitsRef(b *testing.B) {
 	v := U1(1)
 	for b.Loop() {
-		r := v.Bitsref(0, 0)
+		r := v.At(0, 0)
 		_ = r.Val()
 	}
 }
@@ -1427,7 +1491,7 @@ func BenchmarkU1_BitsRef(b *testing.B) {
 func BenchmarkI1_BitsRef(b *testing.B) {
 	v := I1(-1)
 	for b.Loop() {
-		r := v.Bitsref(0, 0)
+		r := v.At(0, 0)
 		_ = r.Val()
 	}
 }
@@ -1452,7 +1516,7 @@ func BenchmarkI1_unsigned(b *testing.B) {
 
 func BenchmarkRange_Set(b *testing.B) {
 	var v U8
-	r := bits(&v, 2, 5)
+	r := v.At(2, 5)
 	var i uint8
 	for b.Loop() {
 		r.Set(U8(i))
@@ -1462,7 +1526,7 @@ func BenchmarkRange_Set(b *testing.B) {
 
 func BenchmarkRange_Val(b *testing.B) {
 	var v U8 = 0b_0011_1100
-	r := bits(&v, 2, 5)
+	r := v.At(2, 5)
 	for b.Loop() {
 		r.Val()
 	}
@@ -1470,7 +1534,7 @@ func BenchmarkRange_Val(b *testing.B) {
 
 func BenchmarkRange_Inc(b *testing.B) {
 	var v U8
-	r := bits(&v, 2, 5)
+	r := v.At(2, 5)
 	for b.Loop() {
 		r.Inc()
 	}

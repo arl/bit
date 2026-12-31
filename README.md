@@ -8,9 +8,10 @@
  - Operations wrap or mask to the declared width.
  - **Clamp** saturates a wider value into range
  - **Clip** narrows by bit count
- - **Bit**, **SetBit** and **Bitref**
- - **Bits**, **SetBits** and **Bitsref**
- - **Byte**, **SetByte** and **Byteref**
+ - **Bit** and **SetBit**
+ - **Bits** and **SetBits**
+ - **Byte** and **SetByte**
+ - **At** gives access to one bit or a range of bits, to modify them in place
  - Implements **Stringer**
  - and **fmt.Formatter** to format the canonical numeric value like a built-in integer.
 
