@@ -193,26 +193,3 @@ func byte[T interface {
 }](t *T, index int) Range[T] {
 	return bits(t, index*8+0, index*8+7)
 }
-
-func uclamp[U Un](value uint64) U {
-	var u U
-	b := 1 << (u.nbits() - 1)
-	m := b*2 - 1
-	if U(value) < U(m) {
-		return U(value)
-	}
-	return U(m)
-}
-
-func iclamp[I In](value int64) I {
-	var zero I
-	b := int64(1) << (zero.nbits() - 1)
-	m := b - 1
-	if value > m {
-		return I(m)
-	}
-	if value < -b {
-		return I(-b)
-	}
-	return I(value)
-}

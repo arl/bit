@@ -71,7 +71,9 @@ func (u U1) Format(f fmt.State, c rune) {
 func (u U1) Signed() I1 { return I1.cast(I1(u)) }
 
 // Clamp returns value saturated into the representable range of U1.
-func (u U1) Clamp(value uint64) U1 { return uclamp[U1](value) }
+func (u U1) Clamp[Int Integer](value Int) U1 {
+	return U1(min(uint64(max(value, 0)), 0x1))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U1) Clip(bits int) U1 {
@@ -208,7 +210,12 @@ func (i I1) Format(f fmt.State, c rune) {
 func (i I1) Unsigned() U1 { return U1.cast(U1(i)) }
 
 // Clamp returns value saturated into the representable range of I1.
-func (i I1) Clamp(value int64) I1 { return iclamp[I1](value) }
+func (i I1) Clamp[Int Integer](value Int) I1 {
+	if value < 0 {
+		return I1(max(int64(value), -1))
+	}
+	return I1(min(uint64(value), 0x0))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 1 bits.
 func (i I1) Clip(bits int) I1 {
@@ -346,7 +353,9 @@ func (u U2) Format(f fmt.State, c rune) {
 func (u U2) Signed() I2 { return I2.cast(I2(u)) }
 
 // Clamp returns value saturated into the representable range of U2.
-func (u U2) Clamp(value uint64) U2 { return uclamp[U2](value) }
+func (u U2) Clamp[Int Integer](value Int) U2 {
+	return U2(min(uint64(max(value, 0)), 0x3))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U2) Clip(bits int) U2 {
@@ -483,7 +492,12 @@ func (i I2) Format(f fmt.State, c rune) {
 func (i I2) Unsigned() U2 { return U2.cast(U2(i)) }
 
 // Clamp returns value saturated into the representable range of I2.
-func (i I2) Clamp(value int64) I2 { return iclamp[I2](value) }
+func (i I2) Clamp[Int Integer](value Int) I2 {
+	if value < 0 {
+		return I2(max(int64(value), -2))
+	}
+	return I2(min(uint64(value), 0x1))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 2 bits.
 func (i I2) Clip(bits int) I2 {
@@ -621,7 +635,9 @@ func (u U3) Format(f fmt.State, c rune) {
 func (u U3) Signed() I3 { return I3.cast(I3(u)) }
 
 // Clamp returns value saturated into the representable range of U3.
-func (u U3) Clamp(value uint64) U3 { return uclamp[U3](value) }
+func (u U3) Clamp[Int Integer](value Int) U3 {
+	return U3(min(uint64(max(value, 0)), 0x7))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U3) Clip(bits int) U3 {
@@ -758,7 +774,12 @@ func (i I3) Format(f fmt.State, c rune) {
 func (i I3) Unsigned() U3 { return U3.cast(U3(i)) }
 
 // Clamp returns value saturated into the representable range of I3.
-func (i I3) Clamp(value int64) I3 { return iclamp[I3](value) }
+func (i I3) Clamp[Int Integer](value Int) I3 {
+	if value < 0 {
+		return I3(max(int64(value), -4))
+	}
+	return I3(min(uint64(value), 0x3))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 3 bits.
 func (i I3) Clip(bits int) I3 {
@@ -896,7 +917,9 @@ func (u U4) Format(f fmt.State, c rune) {
 func (u U4) Signed() I4 { return I4.cast(I4(u)) }
 
 // Clamp returns value saturated into the representable range of U4.
-func (u U4) Clamp(value uint64) U4 { return uclamp[U4](value) }
+func (u U4) Clamp[Int Integer](value Int) U4 {
+	return U4(min(uint64(max(value, 0)), 0xf))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U4) Clip(bits int) U4 {
@@ -1033,7 +1056,12 @@ func (i I4) Format(f fmt.State, c rune) {
 func (i I4) Unsigned() U4 { return U4.cast(U4(i)) }
 
 // Clamp returns value saturated into the representable range of I4.
-func (i I4) Clamp(value int64) I4 { return iclamp[I4](value) }
+func (i I4) Clamp[Int Integer](value Int) I4 {
+	if value < 0 {
+		return I4(max(int64(value), -8))
+	}
+	return I4(min(uint64(value), 0x7))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 4 bits.
 func (i I4) Clip(bits int) I4 {
@@ -1171,7 +1199,9 @@ func (u U5) Format(f fmt.State, c rune) {
 func (u U5) Signed() I5 { return I5.cast(I5(u)) }
 
 // Clamp returns value saturated into the representable range of U5.
-func (u U5) Clamp(value uint64) U5 { return uclamp[U5](value) }
+func (u U5) Clamp[Int Integer](value Int) U5 {
+	return U5(min(uint64(max(value, 0)), 0x1f))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U5) Clip(bits int) U5 {
@@ -1308,7 +1338,12 @@ func (i I5) Format(f fmt.State, c rune) {
 func (i I5) Unsigned() U5 { return U5.cast(U5(i)) }
 
 // Clamp returns value saturated into the representable range of I5.
-func (i I5) Clamp(value int64) I5 { return iclamp[I5](value) }
+func (i I5) Clamp[Int Integer](value Int) I5 {
+	if value < 0 {
+		return I5(max(int64(value), -16))
+	}
+	return I5(min(uint64(value), 0xf))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 5 bits.
 func (i I5) Clip(bits int) I5 {
@@ -1446,7 +1481,9 @@ func (u U6) Format(f fmt.State, c rune) {
 func (u U6) Signed() I6 { return I6.cast(I6(u)) }
 
 // Clamp returns value saturated into the representable range of U6.
-func (u U6) Clamp(value uint64) U6 { return uclamp[U6](value) }
+func (u U6) Clamp[Int Integer](value Int) U6 {
+	return U6(min(uint64(max(value, 0)), 0x3f))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U6) Clip(bits int) U6 {
@@ -1583,7 +1620,12 @@ func (i I6) Format(f fmt.State, c rune) {
 func (i I6) Unsigned() U6 { return U6.cast(U6(i)) }
 
 // Clamp returns value saturated into the representable range of I6.
-func (i I6) Clamp(value int64) I6 { return iclamp[I6](value) }
+func (i I6) Clamp[Int Integer](value Int) I6 {
+	if value < 0 {
+		return I6(max(int64(value), -32))
+	}
+	return I6(min(uint64(value), 0x1f))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 6 bits.
 func (i I6) Clip(bits int) I6 {
@@ -1721,7 +1763,9 @@ func (u U7) Format(f fmt.State, c rune) {
 func (u U7) Signed() I7 { return I7.cast(I7(u)) }
 
 // Clamp returns value saturated into the representable range of U7.
-func (u U7) Clamp(value uint64) U7 { return uclamp[U7](value) }
+func (u U7) Clamp[Int Integer](value Int) U7 {
+	return U7(min(uint64(max(value, 0)), 0x7f))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U7) Clip(bits int) U7 {
@@ -1858,7 +1902,12 @@ func (i I7) Format(f fmt.State, c rune) {
 func (i I7) Unsigned() U7 { return U7.cast(U7(i)) }
 
 // Clamp returns value saturated into the representable range of I7.
-func (i I7) Clamp(value int64) I7 { return iclamp[I7](value) }
+func (i I7) Clamp[Int Integer](value Int) I7 {
+	if value < 0 {
+		return I7(max(int64(value), -64))
+	}
+	return I7(min(uint64(value), 0x3f))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 7 bits.
 func (i I7) Clip(bits int) I7 {
@@ -1996,7 +2045,9 @@ func (u U8) Format(f fmt.State, c rune) {
 func (u U8) Signed() I8 { return I8.cast(I8(u)) }
 
 // Clamp returns value saturated into the representable range of U8.
-func (u U8) Clamp(value uint64) U8 { return uclamp[U8](value) }
+func (u U8) Clamp[Int Integer](value Int) U8 {
+	return U8(min(uint64(max(value, 0)), 0xff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U8) Clip(bits int) U8 {
@@ -2133,7 +2184,12 @@ func (i I8) Format(f fmt.State, c rune) {
 func (i I8) Unsigned() U8 { return U8.cast(U8(i)) }
 
 // Clamp returns value saturated into the representable range of I8.
-func (i I8) Clamp(value int64) I8 { return iclamp[I8](value) }
+func (i I8) Clamp[Int Integer](value Int) I8 {
+	if value < 0 {
+		return I8(max(int64(value), -128))
+	}
+	return I8(min(uint64(value), 0x7f))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 8 bits.
 func (i I8) Clip(bits int) I8 {
@@ -2271,7 +2327,9 @@ func (u U9) Format(f fmt.State, c rune) {
 func (u U9) Signed() I9 { return I9.cast(I9(u)) }
 
 // Clamp returns value saturated into the representable range of U9.
-func (u U9) Clamp(value uint64) U9 { return uclamp[U9](value) }
+func (u U9) Clamp[Int Integer](value Int) U9 {
+	return U9(min(uint64(max(value, 0)), 0x1ff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U9) Clip(bits int) U9 {
@@ -2408,7 +2466,12 @@ func (i I9) Format(f fmt.State, c rune) {
 func (i I9) Unsigned() U9 { return U9.cast(U9(i)) }
 
 // Clamp returns value saturated into the representable range of I9.
-func (i I9) Clamp(value int64) I9 { return iclamp[I9](value) }
+func (i I9) Clamp[Int Integer](value Int) I9 {
+	if value < 0 {
+		return I9(max(int64(value), -256))
+	}
+	return I9(min(uint64(value), 0xff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 9 bits.
 func (i I9) Clip(bits int) I9 {
@@ -2546,7 +2609,9 @@ func (u U10) Format(f fmt.State, c rune) {
 func (u U10) Signed() I10 { return I10.cast(I10(u)) }
 
 // Clamp returns value saturated into the representable range of U10.
-func (u U10) Clamp(value uint64) U10 { return uclamp[U10](value) }
+func (u U10) Clamp[Int Integer](value Int) U10 {
+	return U10(min(uint64(max(value, 0)), 0x3ff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U10) Clip(bits int) U10 {
@@ -2683,7 +2748,12 @@ func (i I10) Format(f fmt.State, c rune) {
 func (i I10) Unsigned() U10 { return U10.cast(U10(i)) }
 
 // Clamp returns value saturated into the representable range of I10.
-func (i I10) Clamp(value int64) I10 { return iclamp[I10](value) }
+func (i I10) Clamp[Int Integer](value Int) I10 {
+	if value < 0 {
+		return I10(max(int64(value), -512))
+	}
+	return I10(min(uint64(value), 0x1ff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 10 bits.
 func (i I10) Clip(bits int) I10 {
@@ -2821,7 +2891,9 @@ func (u U11) Format(f fmt.State, c rune) {
 func (u U11) Signed() I11 { return I11.cast(I11(u)) }
 
 // Clamp returns value saturated into the representable range of U11.
-func (u U11) Clamp(value uint64) U11 { return uclamp[U11](value) }
+func (u U11) Clamp[Int Integer](value Int) U11 {
+	return U11(min(uint64(max(value, 0)), 0x7ff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U11) Clip(bits int) U11 {
@@ -2958,7 +3030,12 @@ func (i I11) Format(f fmt.State, c rune) {
 func (i I11) Unsigned() U11 { return U11.cast(U11(i)) }
 
 // Clamp returns value saturated into the representable range of I11.
-func (i I11) Clamp(value int64) I11 { return iclamp[I11](value) }
+func (i I11) Clamp[Int Integer](value Int) I11 {
+	if value < 0 {
+		return I11(max(int64(value), -1024))
+	}
+	return I11(min(uint64(value), 0x3ff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 11 bits.
 func (i I11) Clip(bits int) I11 {
@@ -3096,7 +3173,9 @@ func (u U12) Format(f fmt.State, c rune) {
 func (u U12) Signed() I12 { return I12.cast(I12(u)) }
 
 // Clamp returns value saturated into the representable range of U12.
-func (u U12) Clamp(value uint64) U12 { return uclamp[U12](value) }
+func (u U12) Clamp[Int Integer](value Int) U12 {
+	return U12(min(uint64(max(value, 0)), 0xfff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U12) Clip(bits int) U12 {
@@ -3233,7 +3312,12 @@ func (i I12) Format(f fmt.State, c rune) {
 func (i I12) Unsigned() U12 { return U12.cast(U12(i)) }
 
 // Clamp returns value saturated into the representable range of I12.
-func (i I12) Clamp(value int64) I12 { return iclamp[I12](value) }
+func (i I12) Clamp[Int Integer](value Int) I12 {
+	if value < 0 {
+		return I12(max(int64(value), -2048))
+	}
+	return I12(min(uint64(value), 0x7ff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 12 bits.
 func (i I12) Clip(bits int) I12 {
@@ -3371,7 +3455,9 @@ func (u U13) Format(f fmt.State, c rune) {
 func (u U13) Signed() I13 { return I13.cast(I13(u)) }
 
 // Clamp returns value saturated into the representable range of U13.
-func (u U13) Clamp(value uint64) U13 { return uclamp[U13](value) }
+func (u U13) Clamp[Int Integer](value Int) U13 {
+	return U13(min(uint64(max(value, 0)), 0x1fff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U13) Clip(bits int) U13 {
@@ -3508,7 +3594,12 @@ func (i I13) Format(f fmt.State, c rune) {
 func (i I13) Unsigned() U13 { return U13.cast(U13(i)) }
 
 // Clamp returns value saturated into the representable range of I13.
-func (i I13) Clamp(value int64) I13 { return iclamp[I13](value) }
+func (i I13) Clamp[Int Integer](value Int) I13 {
+	if value < 0 {
+		return I13(max(int64(value), -4096))
+	}
+	return I13(min(uint64(value), 0xfff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 13 bits.
 func (i I13) Clip(bits int) I13 {
@@ -3646,7 +3737,9 @@ func (u U14) Format(f fmt.State, c rune) {
 func (u U14) Signed() I14 { return I14.cast(I14(u)) }
 
 // Clamp returns value saturated into the representable range of U14.
-func (u U14) Clamp(value uint64) U14 { return uclamp[U14](value) }
+func (u U14) Clamp[Int Integer](value Int) U14 {
+	return U14(min(uint64(max(value, 0)), 0x3fff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U14) Clip(bits int) U14 {
@@ -3783,7 +3876,12 @@ func (i I14) Format(f fmt.State, c rune) {
 func (i I14) Unsigned() U14 { return U14.cast(U14(i)) }
 
 // Clamp returns value saturated into the representable range of I14.
-func (i I14) Clamp(value int64) I14 { return iclamp[I14](value) }
+func (i I14) Clamp[Int Integer](value Int) I14 {
+	if value < 0 {
+		return I14(max(int64(value), -8192))
+	}
+	return I14(min(uint64(value), 0x1fff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 14 bits.
 func (i I14) Clip(bits int) I14 {
@@ -3921,7 +4019,9 @@ func (u U15) Format(f fmt.State, c rune) {
 func (u U15) Signed() I15 { return I15.cast(I15(u)) }
 
 // Clamp returns value saturated into the representable range of U15.
-func (u U15) Clamp(value uint64) U15 { return uclamp[U15](value) }
+func (u U15) Clamp[Int Integer](value Int) U15 {
+	return U15(min(uint64(max(value, 0)), 0x7fff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U15) Clip(bits int) U15 {
@@ -4058,7 +4158,12 @@ func (i I15) Format(f fmt.State, c rune) {
 func (i I15) Unsigned() U15 { return U15.cast(U15(i)) }
 
 // Clamp returns value saturated into the representable range of I15.
-func (i I15) Clamp(value int64) I15 { return iclamp[I15](value) }
+func (i I15) Clamp[Int Integer](value Int) I15 {
+	if value < 0 {
+		return I15(max(int64(value), -16384))
+	}
+	return I15(min(uint64(value), 0x3fff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 15 bits.
 func (i I15) Clip(bits int) I15 {
@@ -4196,7 +4301,9 @@ func (u U16) Format(f fmt.State, c rune) {
 func (u U16) Signed() I16 { return I16.cast(I16(u)) }
 
 // Clamp returns value saturated into the representable range of U16.
-func (u U16) Clamp(value uint64) U16 { return uclamp[U16](value) }
+func (u U16) Clamp[Int Integer](value Int) U16 {
+	return U16(min(uint64(max(value, 0)), 0xffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U16) Clip(bits int) U16 {
@@ -4333,7 +4440,12 @@ func (i I16) Format(f fmt.State, c rune) {
 func (i I16) Unsigned() U16 { return U16.cast(U16(i)) }
 
 // Clamp returns value saturated into the representable range of I16.
-func (i I16) Clamp(value int64) I16 { return iclamp[I16](value) }
+func (i I16) Clamp[Int Integer](value Int) I16 {
+	if value < 0 {
+		return I16(max(int64(value), -32768))
+	}
+	return I16(min(uint64(value), 0x7fff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 16 bits.
 func (i I16) Clip(bits int) I16 {
@@ -4471,7 +4583,9 @@ func (u U17) Format(f fmt.State, c rune) {
 func (u U17) Signed() I17 { return I17.cast(I17(u)) }
 
 // Clamp returns value saturated into the representable range of U17.
-func (u U17) Clamp(value uint64) U17 { return uclamp[U17](value) }
+func (u U17) Clamp[Int Integer](value Int) U17 {
+	return U17(min(uint64(max(value, 0)), 0x1ffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U17) Clip(bits int) U17 {
@@ -4608,7 +4722,12 @@ func (i I17) Format(f fmt.State, c rune) {
 func (i I17) Unsigned() U17 { return U17.cast(U17(i)) }
 
 // Clamp returns value saturated into the representable range of I17.
-func (i I17) Clamp(value int64) I17 { return iclamp[I17](value) }
+func (i I17) Clamp[Int Integer](value Int) I17 {
+	if value < 0 {
+		return I17(max(int64(value), -65536))
+	}
+	return I17(min(uint64(value), 0xffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 17 bits.
 func (i I17) Clip(bits int) I17 {
@@ -4746,7 +4865,9 @@ func (u U18) Format(f fmt.State, c rune) {
 func (u U18) Signed() I18 { return I18.cast(I18(u)) }
 
 // Clamp returns value saturated into the representable range of U18.
-func (u U18) Clamp(value uint64) U18 { return uclamp[U18](value) }
+func (u U18) Clamp[Int Integer](value Int) U18 {
+	return U18(min(uint64(max(value, 0)), 0x3ffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U18) Clip(bits int) U18 {
@@ -4883,7 +5004,12 @@ func (i I18) Format(f fmt.State, c rune) {
 func (i I18) Unsigned() U18 { return U18.cast(U18(i)) }
 
 // Clamp returns value saturated into the representable range of I18.
-func (i I18) Clamp(value int64) I18 { return iclamp[I18](value) }
+func (i I18) Clamp[Int Integer](value Int) I18 {
+	if value < 0 {
+		return I18(max(int64(value), -131072))
+	}
+	return I18(min(uint64(value), 0x1ffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 18 bits.
 func (i I18) Clip(bits int) I18 {
@@ -5021,7 +5147,9 @@ func (u U19) Format(f fmt.State, c rune) {
 func (u U19) Signed() I19 { return I19.cast(I19(u)) }
 
 // Clamp returns value saturated into the representable range of U19.
-func (u U19) Clamp(value uint64) U19 { return uclamp[U19](value) }
+func (u U19) Clamp[Int Integer](value Int) U19 {
+	return U19(min(uint64(max(value, 0)), 0x7ffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U19) Clip(bits int) U19 {
@@ -5158,7 +5286,12 @@ func (i I19) Format(f fmt.State, c rune) {
 func (i I19) Unsigned() U19 { return U19.cast(U19(i)) }
 
 // Clamp returns value saturated into the representable range of I19.
-func (i I19) Clamp(value int64) I19 { return iclamp[I19](value) }
+func (i I19) Clamp[Int Integer](value Int) I19 {
+	if value < 0 {
+		return I19(max(int64(value), -262144))
+	}
+	return I19(min(uint64(value), 0x3ffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 19 bits.
 func (i I19) Clip(bits int) I19 {
@@ -5296,7 +5429,9 @@ func (u U20) Format(f fmt.State, c rune) {
 func (u U20) Signed() I20 { return I20.cast(I20(u)) }
 
 // Clamp returns value saturated into the representable range of U20.
-func (u U20) Clamp(value uint64) U20 { return uclamp[U20](value) }
+func (u U20) Clamp[Int Integer](value Int) U20 {
+	return U20(min(uint64(max(value, 0)), 0xfffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U20) Clip(bits int) U20 {
@@ -5433,7 +5568,12 @@ func (i I20) Format(f fmt.State, c rune) {
 func (i I20) Unsigned() U20 { return U20.cast(U20(i)) }
 
 // Clamp returns value saturated into the representable range of I20.
-func (i I20) Clamp(value int64) I20 { return iclamp[I20](value) }
+func (i I20) Clamp[Int Integer](value Int) I20 {
+	if value < 0 {
+		return I20(max(int64(value), -524288))
+	}
+	return I20(min(uint64(value), 0x7ffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 20 bits.
 func (i I20) Clip(bits int) I20 {
@@ -5571,7 +5711,9 @@ func (u U21) Format(f fmt.State, c rune) {
 func (u U21) Signed() I21 { return I21.cast(I21(u)) }
 
 // Clamp returns value saturated into the representable range of U21.
-func (u U21) Clamp(value uint64) U21 { return uclamp[U21](value) }
+func (u U21) Clamp[Int Integer](value Int) U21 {
+	return U21(min(uint64(max(value, 0)), 0x1fffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U21) Clip(bits int) U21 {
@@ -5708,7 +5850,12 @@ func (i I21) Format(f fmt.State, c rune) {
 func (i I21) Unsigned() U21 { return U21.cast(U21(i)) }
 
 // Clamp returns value saturated into the representable range of I21.
-func (i I21) Clamp(value int64) I21 { return iclamp[I21](value) }
+func (i I21) Clamp[Int Integer](value Int) I21 {
+	if value < 0 {
+		return I21(max(int64(value), -1048576))
+	}
+	return I21(min(uint64(value), 0xfffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 21 bits.
 func (i I21) Clip(bits int) I21 {
@@ -5846,7 +5993,9 @@ func (u U22) Format(f fmt.State, c rune) {
 func (u U22) Signed() I22 { return I22.cast(I22(u)) }
 
 // Clamp returns value saturated into the representable range of U22.
-func (u U22) Clamp(value uint64) U22 { return uclamp[U22](value) }
+func (u U22) Clamp[Int Integer](value Int) U22 {
+	return U22(min(uint64(max(value, 0)), 0x3fffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U22) Clip(bits int) U22 {
@@ -5983,7 +6132,12 @@ func (i I22) Format(f fmt.State, c rune) {
 func (i I22) Unsigned() U22 { return U22.cast(U22(i)) }
 
 // Clamp returns value saturated into the representable range of I22.
-func (i I22) Clamp(value int64) I22 { return iclamp[I22](value) }
+func (i I22) Clamp[Int Integer](value Int) I22 {
+	if value < 0 {
+		return I22(max(int64(value), -2097152))
+	}
+	return I22(min(uint64(value), 0x1fffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 22 bits.
 func (i I22) Clip(bits int) I22 {
@@ -6121,7 +6275,9 @@ func (u U23) Format(f fmt.State, c rune) {
 func (u U23) Signed() I23 { return I23.cast(I23(u)) }
 
 // Clamp returns value saturated into the representable range of U23.
-func (u U23) Clamp(value uint64) U23 { return uclamp[U23](value) }
+func (u U23) Clamp[Int Integer](value Int) U23 {
+	return U23(min(uint64(max(value, 0)), 0x7fffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U23) Clip(bits int) U23 {
@@ -6258,7 +6414,12 @@ func (i I23) Format(f fmt.State, c rune) {
 func (i I23) Unsigned() U23 { return U23.cast(U23(i)) }
 
 // Clamp returns value saturated into the representable range of I23.
-func (i I23) Clamp(value int64) I23 { return iclamp[I23](value) }
+func (i I23) Clamp[Int Integer](value Int) I23 {
+	if value < 0 {
+		return I23(max(int64(value), -4194304))
+	}
+	return I23(min(uint64(value), 0x3fffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 23 bits.
 func (i I23) Clip(bits int) I23 {
@@ -6396,7 +6557,9 @@ func (u U24) Format(f fmt.State, c rune) {
 func (u U24) Signed() I24 { return I24.cast(I24(u)) }
 
 // Clamp returns value saturated into the representable range of U24.
-func (u U24) Clamp(value uint64) U24 { return uclamp[U24](value) }
+func (u U24) Clamp[Int Integer](value Int) U24 {
+	return U24(min(uint64(max(value, 0)), 0xffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U24) Clip(bits int) U24 {
@@ -6533,7 +6696,12 @@ func (i I24) Format(f fmt.State, c rune) {
 func (i I24) Unsigned() U24 { return U24.cast(U24(i)) }
 
 // Clamp returns value saturated into the representable range of I24.
-func (i I24) Clamp(value int64) I24 { return iclamp[I24](value) }
+func (i I24) Clamp[Int Integer](value Int) I24 {
+	if value < 0 {
+		return I24(max(int64(value), -8388608))
+	}
+	return I24(min(uint64(value), 0x7fffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 24 bits.
 func (i I24) Clip(bits int) I24 {
@@ -6671,7 +6839,9 @@ func (u U25) Format(f fmt.State, c rune) {
 func (u U25) Signed() I25 { return I25.cast(I25(u)) }
 
 // Clamp returns value saturated into the representable range of U25.
-func (u U25) Clamp(value uint64) U25 { return uclamp[U25](value) }
+func (u U25) Clamp[Int Integer](value Int) U25 {
+	return U25(min(uint64(max(value, 0)), 0x1ffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U25) Clip(bits int) U25 {
@@ -6808,7 +6978,12 @@ func (i I25) Format(f fmt.State, c rune) {
 func (i I25) Unsigned() U25 { return U25.cast(U25(i)) }
 
 // Clamp returns value saturated into the representable range of I25.
-func (i I25) Clamp(value int64) I25 { return iclamp[I25](value) }
+func (i I25) Clamp[Int Integer](value Int) I25 {
+	if value < 0 {
+		return I25(max(int64(value), -16777216))
+	}
+	return I25(min(uint64(value), 0xffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 25 bits.
 func (i I25) Clip(bits int) I25 {
@@ -6946,7 +7121,9 @@ func (u U26) Format(f fmt.State, c rune) {
 func (u U26) Signed() I26 { return I26.cast(I26(u)) }
 
 // Clamp returns value saturated into the representable range of U26.
-func (u U26) Clamp(value uint64) U26 { return uclamp[U26](value) }
+func (u U26) Clamp[Int Integer](value Int) U26 {
+	return U26(min(uint64(max(value, 0)), 0x3ffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U26) Clip(bits int) U26 {
@@ -7083,7 +7260,12 @@ func (i I26) Format(f fmt.State, c rune) {
 func (i I26) Unsigned() U26 { return U26.cast(U26(i)) }
 
 // Clamp returns value saturated into the representable range of I26.
-func (i I26) Clamp(value int64) I26 { return iclamp[I26](value) }
+func (i I26) Clamp[Int Integer](value Int) I26 {
+	if value < 0 {
+		return I26(max(int64(value), -33554432))
+	}
+	return I26(min(uint64(value), 0x1ffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 26 bits.
 func (i I26) Clip(bits int) I26 {
@@ -7221,7 +7403,9 @@ func (u U27) Format(f fmt.State, c rune) {
 func (u U27) Signed() I27 { return I27.cast(I27(u)) }
 
 // Clamp returns value saturated into the representable range of U27.
-func (u U27) Clamp(value uint64) U27 { return uclamp[U27](value) }
+func (u U27) Clamp[Int Integer](value Int) U27 {
+	return U27(min(uint64(max(value, 0)), 0x7ffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U27) Clip(bits int) U27 {
@@ -7358,7 +7542,12 @@ func (i I27) Format(f fmt.State, c rune) {
 func (i I27) Unsigned() U27 { return U27.cast(U27(i)) }
 
 // Clamp returns value saturated into the representable range of I27.
-func (i I27) Clamp(value int64) I27 { return iclamp[I27](value) }
+func (i I27) Clamp[Int Integer](value Int) I27 {
+	if value < 0 {
+		return I27(max(int64(value), -67108864))
+	}
+	return I27(min(uint64(value), 0x3ffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 27 bits.
 func (i I27) Clip(bits int) I27 {
@@ -7496,7 +7685,9 @@ func (u U28) Format(f fmt.State, c rune) {
 func (u U28) Signed() I28 { return I28.cast(I28(u)) }
 
 // Clamp returns value saturated into the representable range of U28.
-func (u U28) Clamp(value uint64) U28 { return uclamp[U28](value) }
+func (u U28) Clamp[Int Integer](value Int) U28 {
+	return U28(min(uint64(max(value, 0)), 0xfffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U28) Clip(bits int) U28 {
@@ -7633,7 +7824,12 @@ func (i I28) Format(f fmt.State, c rune) {
 func (i I28) Unsigned() U28 { return U28.cast(U28(i)) }
 
 // Clamp returns value saturated into the representable range of I28.
-func (i I28) Clamp(value int64) I28 { return iclamp[I28](value) }
+func (i I28) Clamp[Int Integer](value Int) I28 {
+	if value < 0 {
+		return I28(max(int64(value), -134217728))
+	}
+	return I28(min(uint64(value), 0x7ffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 28 bits.
 func (i I28) Clip(bits int) I28 {
@@ -7771,7 +7967,9 @@ func (u U29) Format(f fmt.State, c rune) {
 func (u U29) Signed() I29 { return I29.cast(I29(u)) }
 
 // Clamp returns value saturated into the representable range of U29.
-func (u U29) Clamp(value uint64) U29 { return uclamp[U29](value) }
+func (u U29) Clamp[Int Integer](value Int) U29 {
+	return U29(min(uint64(max(value, 0)), 0x1fffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U29) Clip(bits int) U29 {
@@ -7908,7 +8106,12 @@ func (i I29) Format(f fmt.State, c rune) {
 func (i I29) Unsigned() U29 { return U29.cast(U29(i)) }
 
 // Clamp returns value saturated into the representable range of I29.
-func (i I29) Clamp(value int64) I29 { return iclamp[I29](value) }
+func (i I29) Clamp[Int Integer](value Int) I29 {
+	if value < 0 {
+		return I29(max(int64(value), -268435456))
+	}
+	return I29(min(uint64(value), 0xfffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 29 bits.
 func (i I29) Clip(bits int) I29 {
@@ -8046,7 +8249,9 @@ func (u U30) Format(f fmt.State, c rune) {
 func (u U30) Signed() I30 { return I30.cast(I30(u)) }
 
 // Clamp returns value saturated into the representable range of U30.
-func (u U30) Clamp(value uint64) U30 { return uclamp[U30](value) }
+func (u U30) Clamp[Int Integer](value Int) U30 {
+	return U30(min(uint64(max(value, 0)), 0x3fffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U30) Clip(bits int) U30 {
@@ -8183,7 +8388,12 @@ func (i I30) Format(f fmt.State, c rune) {
 func (i I30) Unsigned() U30 { return U30.cast(U30(i)) }
 
 // Clamp returns value saturated into the representable range of I30.
-func (i I30) Clamp(value int64) I30 { return iclamp[I30](value) }
+func (i I30) Clamp[Int Integer](value Int) I30 {
+	if value < 0 {
+		return I30(max(int64(value), -536870912))
+	}
+	return I30(min(uint64(value), 0x1fffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 30 bits.
 func (i I30) Clip(bits int) I30 {
@@ -8321,7 +8531,9 @@ func (u U31) Format(f fmt.State, c rune) {
 func (u U31) Signed() I31 { return I31.cast(I31(u)) }
 
 // Clamp returns value saturated into the representable range of U31.
-func (u U31) Clamp(value uint64) U31 { return uclamp[U31](value) }
+func (u U31) Clamp[Int Integer](value Int) U31 {
+	return U31(min(uint64(max(value, 0)), 0x7fffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U31) Clip(bits int) U31 {
@@ -8458,7 +8670,12 @@ func (i I31) Format(f fmt.State, c rune) {
 func (i I31) Unsigned() U31 { return U31.cast(U31(i)) }
 
 // Clamp returns value saturated into the representable range of I31.
-func (i I31) Clamp(value int64) I31 { return iclamp[I31](value) }
+func (i I31) Clamp[Int Integer](value Int) I31 {
+	if value < 0 {
+		return I31(max(int64(value), -1073741824))
+	}
+	return I31(min(uint64(value), 0x3fffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 31 bits.
 func (i I31) Clip(bits int) I31 {
@@ -8596,7 +8813,9 @@ func (u U32) Format(f fmt.State, c rune) {
 func (u U32) Signed() I32 { return I32.cast(I32(u)) }
 
 // Clamp returns value saturated into the representable range of U32.
-func (u U32) Clamp(value uint64) U32 { return uclamp[U32](value) }
+func (u U32) Clamp[Int Integer](value Int) U32 {
+	return U32(min(uint64(max(value, 0)), 0xffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U32) Clip(bits int) U32 {
@@ -8733,7 +8952,12 @@ func (i I32) Format(f fmt.State, c rune) {
 func (i I32) Unsigned() U32 { return U32.cast(U32(i)) }
 
 // Clamp returns value saturated into the representable range of I32.
-func (i I32) Clamp(value int64) I32 { return iclamp[I32](value) }
+func (i I32) Clamp[Int Integer](value Int) I32 {
+	if value < 0 {
+		return I32(max(int64(value), -2147483648))
+	}
+	return I32(min(uint64(value), 0x7fffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 32 bits.
 func (i I32) Clip(bits int) I32 {
@@ -8871,7 +9095,9 @@ func (u U33) Format(f fmt.State, c rune) {
 func (u U33) Signed() I33 { return I33.cast(I33(u)) }
 
 // Clamp returns value saturated into the representable range of U33.
-func (u U33) Clamp(value uint64) U33 { return uclamp[U33](value) }
+func (u U33) Clamp[Int Integer](value Int) U33 {
+	return U33(min(uint64(max(value, 0)), 0x1ffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U33) Clip(bits int) U33 {
@@ -9008,7 +9234,12 @@ func (i I33) Format(f fmt.State, c rune) {
 func (i I33) Unsigned() U33 { return U33.cast(U33(i)) }
 
 // Clamp returns value saturated into the representable range of I33.
-func (i I33) Clamp(value int64) I33 { return iclamp[I33](value) }
+func (i I33) Clamp[Int Integer](value Int) I33 {
+	if value < 0 {
+		return I33(max(int64(value), -4294967296))
+	}
+	return I33(min(uint64(value), 0xffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 33 bits.
 func (i I33) Clip(bits int) I33 {
@@ -9146,7 +9377,9 @@ func (u U34) Format(f fmt.State, c rune) {
 func (u U34) Signed() I34 { return I34.cast(I34(u)) }
 
 // Clamp returns value saturated into the representable range of U34.
-func (u U34) Clamp(value uint64) U34 { return uclamp[U34](value) }
+func (u U34) Clamp[Int Integer](value Int) U34 {
+	return U34(min(uint64(max(value, 0)), 0x3ffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U34) Clip(bits int) U34 {
@@ -9283,7 +9516,12 @@ func (i I34) Format(f fmt.State, c rune) {
 func (i I34) Unsigned() U34 { return U34.cast(U34(i)) }
 
 // Clamp returns value saturated into the representable range of I34.
-func (i I34) Clamp(value int64) I34 { return iclamp[I34](value) }
+func (i I34) Clamp[Int Integer](value Int) I34 {
+	if value < 0 {
+		return I34(max(int64(value), -8589934592))
+	}
+	return I34(min(uint64(value), 0x1ffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 34 bits.
 func (i I34) Clip(bits int) I34 {
@@ -9421,7 +9659,9 @@ func (u U35) Format(f fmt.State, c rune) {
 func (u U35) Signed() I35 { return I35.cast(I35(u)) }
 
 // Clamp returns value saturated into the representable range of U35.
-func (u U35) Clamp(value uint64) U35 { return uclamp[U35](value) }
+func (u U35) Clamp[Int Integer](value Int) U35 {
+	return U35(min(uint64(max(value, 0)), 0x7ffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U35) Clip(bits int) U35 {
@@ -9558,7 +9798,12 @@ func (i I35) Format(f fmt.State, c rune) {
 func (i I35) Unsigned() U35 { return U35.cast(U35(i)) }
 
 // Clamp returns value saturated into the representable range of I35.
-func (i I35) Clamp(value int64) I35 { return iclamp[I35](value) }
+func (i I35) Clamp[Int Integer](value Int) I35 {
+	if value < 0 {
+		return I35(max(int64(value), -17179869184))
+	}
+	return I35(min(uint64(value), 0x3ffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 35 bits.
 func (i I35) Clip(bits int) I35 {
@@ -9696,7 +9941,9 @@ func (u U36) Format(f fmt.State, c rune) {
 func (u U36) Signed() I36 { return I36.cast(I36(u)) }
 
 // Clamp returns value saturated into the representable range of U36.
-func (u U36) Clamp(value uint64) U36 { return uclamp[U36](value) }
+func (u U36) Clamp[Int Integer](value Int) U36 {
+	return U36(min(uint64(max(value, 0)), 0xfffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U36) Clip(bits int) U36 {
@@ -9833,7 +10080,12 @@ func (i I36) Format(f fmt.State, c rune) {
 func (i I36) Unsigned() U36 { return U36.cast(U36(i)) }
 
 // Clamp returns value saturated into the representable range of I36.
-func (i I36) Clamp(value int64) I36 { return iclamp[I36](value) }
+func (i I36) Clamp[Int Integer](value Int) I36 {
+	if value < 0 {
+		return I36(max(int64(value), -34359738368))
+	}
+	return I36(min(uint64(value), 0x7ffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 36 bits.
 func (i I36) Clip(bits int) I36 {
@@ -9971,7 +10223,9 @@ func (u U37) Format(f fmt.State, c rune) {
 func (u U37) Signed() I37 { return I37.cast(I37(u)) }
 
 // Clamp returns value saturated into the representable range of U37.
-func (u U37) Clamp(value uint64) U37 { return uclamp[U37](value) }
+func (u U37) Clamp[Int Integer](value Int) U37 {
+	return U37(min(uint64(max(value, 0)), 0x1fffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U37) Clip(bits int) U37 {
@@ -10108,7 +10362,12 @@ func (i I37) Format(f fmt.State, c rune) {
 func (i I37) Unsigned() U37 { return U37.cast(U37(i)) }
 
 // Clamp returns value saturated into the representable range of I37.
-func (i I37) Clamp(value int64) I37 { return iclamp[I37](value) }
+func (i I37) Clamp[Int Integer](value Int) I37 {
+	if value < 0 {
+		return I37(max(int64(value), -68719476736))
+	}
+	return I37(min(uint64(value), 0xfffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 37 bits.
 func (i I37) Clip(bits int) I37 {
@@ -10246,7 +10505,9 @@ func (u U38) Format(f fmt.State, c rune) {
 func (u U38) Signed() I38 { return I38.cast(I38(u)) }
 
 // Clamp returns value saturated into the representable range of U38.
-func (u U38) Clamp(value uint64) U38 { return uclamp[U38](value) }
+func (u U38) Clamp[Int Integer](value Int) U38 {
+	return U38(min(uint64(max(value, 0)), 0x3fffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U38) Clip(bits int) U38 {
@@ -10383,7 +10644,12 @@ func (i I38) Format(f fmt.State, c rune) {
 func (i I38) Unsigned() U38 { return U38.cast(U38(i)) }
 
 // Clamp returns value saturated into the representable range of I38.
-func (i I38) Clamp(value int64) I38 { return iclamp[I38](value) }
+func (i I38) Clamp[Int Integer](value Int) I38 {
+	if value < 0 {
+		return I38(max(int64(value), -137438953472))
+	}
+	return I38(min(uint64(value), 0x1fffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 38 bits.
 func (i I38) Clip(bits int) I38 {
@@ -10521,7 +10787,9 @@ func (u U39) Format(f fmt.State, c rune) {
 func (u U39) Signed() I39 { return I39.cast(I39(u)) }
 
 // Clamp returns value saturated into the representable range of U39.
-func (u U39) Clamp(value uint64) U39 { return uclamp[U39](value) }
+func (u U39) Clamp[Int Integer](value Int) U39 {
+	return U39(min(uint64(max(value, 0)), 0x7fffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U39) Clip(bits int) U39 {
@@ -10658,7 +10926,12 @@ func (i I39) Format(f fmt.State, c rune) {
 func (i I39) Unsigned() U39 { return U39.cast(U39(i)) }
 
 // Clamp returns value saturated into the representable range of I39.
-func (i I39) Clamp(value int64) I39 { return iclamp[I39](value) }
+func (i I39) Clamp[Int Integer](value Int) I39 {
+	if value < 0 {
+		return I39(max(int64(value), -274877906944))
+	}
+	return I39(min(uint64(value), 0x3fffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 39 bits.
 func (i I39) Clip(bits int) I39 {
@@ -10796,7 +11069,9 @@ func (u U40) Format(f fmt.State, c rune) {
 func (u U40) Signed() I40 { return I40.cast(I40(u)) }
 
 // Clamp returns value saturated into the representable range of U40.
-func (u U40) Clamp(value uint64) U40 { return uclamp[U40](value) }
+func (u U40) Clamp[Int Integer](value Int) U40 {
+	return U40(min(uint64(max(value, 0)), 0xffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U40) Clip(bits int) U40 {
@@ -10933,7 +11208,12 @@ func (i I40) Format(f fmt.State, c rune) {
 func (i I40) Unsigned() U40 { return U40.cast(U40(i)) }
 
 // Clamp returns value saturated into the representable range of I40.
-func (i I40) Clamp(value int64) I40 { return iclamp[I40](value) }
+func (i I40) Clamp[Int Integer](value Int) I40 {
+	if value < 0 {
+		return I40(max(int64(value), -549755813888))
+	}
+	return I40(min(uint64(value), 0x7fffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 40 bits.
 func (i I40) Clip(bits int) I40 {
@@ -11071,7 +11351,9 @@ func (u U41) Format(f fmt.State, c rune) {
 func (u U41) Signed() I41 { return I41.cast(I41(u)) }
 
 // Clamp returns value saturated into the representable range of U41.
-func (u U41) Clamp(value uint64) U41 { return uclamp[U41](value) }
+func (u U41) Clamp[Int Integer](value Int) U41 {
+	return U41(min(uint64(max(value, 0)), 0x1ffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U41) Clip(bits int) U41 {
@@ -11208,7 +11490,12 @@ func (i I41) Format(f fmt.State, c rune) {
 func (i I41) Unsigned() U41 { return U41.cast(U41(i)) }
 
 // Clamp returns value saturated into the representable range of I41.
-func (i I41) Clamp(value int64) I41 { return iclamp[I41](value) }
+func (i I41) Clamp[Int Integer](value Int) I41 {
+	if value < 0 {
+		return I41(max(int64(value), -1099511627776))
+	}
+	return I41(min(uint64(value), 0xffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 41 bits.
 func (i I41) Clip(bits int) I41 {
@@ -11346,7 +11633,9 @@ func (u U42) Format(f fmt.State, c rune) {
 func (u U42) Signed() I42 { return I42.cast(I42(u)) }
 
 // Clamp returns value saturated into the representable range of U42.
-func (u U42) Clamp(value uint64) U42 { return uclamp[U42](value) }
+func (u U42) Clamp[Int Integer](value Int) U42 {
+	return U42(min(uint64(max(value, 0)), 0x3ffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U42) Clip(bits int) U42 {
@@ -11483,7 +11772,12 @@ func (i I42) Format(f fmt.State, c rune) {
 func (i I42) Unsigned() U42 { return U42.cast(U42(i)) }
 
 // Clamp returns value saturated into the representable range of I42.
-func (i I42) Clamp(value int64) I42 { return iclamp[I42](value) }
+func (i I42) Clamp[Int Integer](value Int) I42 {
+	if value < 0 {
+		return I42(max(int64(value), -2199023255552))
+	}
+	return I42(min(uint64(value), 0x1ffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 42 bits.
 func (i I42) Clip(bits int) I42 {
@@ -11621,7 +11915,9 @@ func (u U43) Format(f fmt.State, c rune) {
 func (u U43) Signed() I43 { return I43.cast(I43(u)) }
 
 // Clamp returns value saturated into the representable range of U43.
-func (u U43) Clamp(value uint64) U43 { return uclamp[U43](value) }
+func (u U43) Clamp[Int Integer](value Int) U43 {
+	return U43(min(uint64(max(value, 0)), 0x7ffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U43) Clip(bits int) U43 {
@@ -11758,7 +12054,12 @@ func (i I43) Format(f fmt.State, c rune) {
 func (i I43) Unsigned() U43 { return U43.cast(U43(i)) }
 
 // Clamp returns value saturated into the representable range of I43.
-func (i I43) Clamp(value int64) I43 { return iclamp[I43](value) }
+func (i I43) Clamp[Int Integer](value Int) I43 {
+	if value < 0 {
+		return I43(max(int64(value), -4398046511104))
+	}
+	return I43(min(uint64(value), 0x3ffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 43 bits.
 func (i I43) Clip(bits int) I43 {
@@ -11896,7 +12197,9 @@ func (u U44) Format(f fmt.State, c rune) {
 func (u U44) Signed() I44 { return I44.cast(I44(u)) }
 
 // Clamp returns value saturated into the representable range of U44.
-func (u U44) Clamp(value uint64) U44 { return uclamp[U44](value) }
+func (u U44) Clamp[Int Integer](value Int) U44 {
+	return U44(min(uint64(max(value, 0)), 0xfffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U44) Clip(bits int) U44 {
@@ -12033,7 +12336,12 @@ func (i I44) Format(f fmt.State, c rune) {
 func (i I44) Unsigned() U44 { return U44.cast(U44(i)) }
 
 // Clamp returns value saturated into the representable range of I44.
-func (i I44) Clamp(value int64) I44 { return iclamp[I44](value) }
+func (i I44) Clamp[Int Integer](value Int) I44 {
+	if value < 0 {
+		return I44(max(int64(value), -8796093022208))
+	}
+	return I44(min(uint64(value), 0x7ffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 44 bits.
 func (i I44) Clip(bits int) I44 {
@@ -12171,7 +12479,9 @@ func (u U45) Format(f fmt.State, c rune) {
 func (u U45) Signed() I45 { return I45.cast(I45(u)) }
 
 // Clamp returns value saturated into the representable range of U45.
-func (u U45) Clamp(value uint64) U45 { return uclamp[U45](value) }
+func (u U45) Clamp[Int Integer](value Int) U45 {
+	return U45(min(uint64(max(value, 0)), 0x1fffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U45) Clip(bits int) U45 {
@@ -12308,7 +12618,12 @@ func (i I45) Format(f fmt.State, c rune) {
 func (i I45) Unsigned() U45 { return U45.cast(U45(i)) }
 
 // Clamp returns value saturated into the representable range of I45.
-func (i I45) Clamp(value int64) I45 { return iclamp[I45](value) }
+func (i I45) Clamp[Int Integer](value Int) I45 {
+	if value < 0 {
+		return I45(max(int64(value), -17592186044416))
+	}
+	return I45(min(uint64(value), 0xfffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 45 bits.
 func (i I45) Clip(bits int) I45 {
@@ -12446,7 +12761,9 @@ func (u U46) Format(f fmt.State, c rune) {
 func (u U46) Signed() I46 { return I46.cast(I46(u)) }
 
 // Clamp returns value saturated into the representable range of U46.
-func (u U46) Clamp(value uint64) U46 { return uclamp[U46](value) }
+func (u U46) Clamp[Int Integer](value Int) U46 {
+	return U46(min(uint64(max(value, 0)), 0x3fffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U46) Clip(bits int) U46 {
@@ -12583,7 +12900,12 @@ func (i I46) Format(f fmt.State, c rune) {
 func (i I46) Unsigned() U46 { return U46.cast(U46(i)) }
 
 // Clamp returns value saturated into the representable range of I46.
-func (i I46) Clamp(value int64) I46 { return iclamp[I46](value) }
+func (i I46) Clamp[Int Integer](value Int) I46 {
+	if value < 0 {
+		return I46(max(int64(value), -35184372088832))
+	}
+	return I46(min(uint64(value), 0x1fffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 46 bits.
 func (i I46) Clip(bits int) I46 {
@@ -12721,7 +13043,9 @@ func (u U47) Format(f fmt.State, c rune) {
 func (u U47) Signed() I47 { return I47.cast(I47(u)) }
 
 // Clamp returns value saturated into the representable range of U47.
-func (u U47) Clamp(value uint64) U47 { return uclamp[U47](value) }
+func (u U47) Clamp[Int Integer](value Int) U47 {
+	return U47(min(uint64(max(value, 0)), 0x7fffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U47) Clip(bits int) U47 {
@@ -12858,7 +13182,12 @@ func (i I47) Format(f fmt.State, c rune) {
 func (i I47) Unsigned() U47 { return U47.cast(U47(i)) }
 
 // Clamp returns value saturated into the representable range of I47.
-func (i I47) Clamp(value int64) I47 { return iclamp[I47](value) }
+func (i I47) Clamp[Int Integer](value Int) I47 {
+	if value < 0 {
+		return I47(max(int64(value), -70368744177664))
+	}
+	return I47(min(uint64(value), 0x3fffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 47 bits.
 func (i I47) Clip(bits int) I47 {
@@ -12996,7 +13325,9 @@ func (u U48) Format(f fmt.State, c rune) {
 func (u U48) Signed() I48 { return I48.cast(I48(u)) }
 
 // Clamp returns value saturated into the representable range of U48.
-func (u U48) Clamp(value uint64) U48 { return uclamp[U48](value) }
+func (u U48) Clamp[Int Integer](value Int) U48 {
+	return U48(min(uint64(max(value, 0)), 0xffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U48) Clip(bits int) U48 {
@@ -13133,7 +13464,12 @@ func (i I48) Format(f fmt.State, c rune) {
 func (i I48) Unsigned() U48 { return U48.cast(U48(i)) }
 
 // Clamp returns value saturated into the representable range of I48.
-func (i I48) Clamp(value int64) I48 { return iclamp[I48](value) }
+func (i I48) Clamp[Int Integer](value Int) I48 {
+	if value < 0 {
+		return I48(max(int64(value), -140737488355328))
+	}
+	return I48(min(uint64(value), 0x7fffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 48 bits.
 func (i I48) Clip(bits int) I48 {
@@ -13271,7 +13607,9 @@ func (u U49) Format(f fmt.State, c rune) {
 func (u U49) Signed() I49 { return I49.cast(I49(u)) }
 
 // Clamp returns value saturated into the representable range of U49.
-func (u U49) Clamp(value uint64) U49 { return uclamp[U49](value) }
+func (u U49) Clamp[Int Integer](value Int) U49 {
+	return U49(min(uint64(max(value, 0)), 0x1ffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U49) Clip(bits int) U49 {
@@ -13408,7 +13746,12 @@ func (i I49) Format(f fmt.State, c rune) {
 func (i I49) Unsigned() U49 { return U49.cast(U49(i)) }
 
 // Clamp returns value saturated into the representable range of I49.
-func (i I49) Clamp(value int64) I49 { return iclamp[I49](value) }
+func (i I49) Clamp[Int Integer](value Int) I49 {
+	if value < 0 {
+		return I49(max(int64(value), -281474976710656))
+	}
+	return I49(min(uint64(value), 0xffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 49 bits.
 func (i I49) Clip(bits int) I49 {
@@ -13546,7 +13889,9 @@ func (u U50) Format(f fmt.State, c rune) {
 func (u U50) Signed() I50 { return I50.cast(I50(u)) }
 
 // Clamp returns value saturated into the representable range of U50.
-func (u U50) Clamp(value uint64) U50 { return uclamp[U50](value) }
+func (u U50) Clamp[Int Integer](value Int) U50 {
+	return U50(min(uint64(max(value, 0)), 0x3ffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U50) Clip(bits int) U50 {
@@ -13683,7 +14028,12 @@ func (i I50) Format(f fmt.State, c rune) {
 func (i I50) Unsigned() U50 { return U50.cast(U50(i)) }
 
 // Clamp returns value saturated into the representable range of I50.
-func (i I50) Clamp(value int64) I50 { return iclamp[I50](value) }
+func (i I50) Clamp[Int Integer](value Int) I50 {
+	if value < 0 {
+		return I50(max(int64(value), -562949953421312))
+	}
+	return I50(min(uint64(value), 0x1ffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 50 bits.
 func (i I50) Clip(bits int) I50 {
@@ -13821,7 +14171,9 @@ func (u U51) Format(f fmt.State, c rune) {
 func (u U51) Signed() I51 { return I51.cast(I51(u)) }
 
 // Clamp returns value saturated into the representable range of U51.
-func (u U51) Clamp(value uint64) U51 { return uclamp[U51](value) }
+func (u U51) Clamp[Int Integer](value Int) U51 {
+	return U51(min(uint64(max(value, 0)), 0x7ffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U51) Clip(bits int) U51 {
@@ -13958,7 +14310,12 @@ func (i I51) Format(f fmt.State, c rune) {
 func (i I51) Unsigned() U51 { return U51.cast(U51(i)) }
 
 // Clamp returns value saturated into the representable range of I51.
-func (i I51) Clamp(value int64) I51 { return iclamp[I51](value) }
+func (i I51) Clamp[Int Integer](value Int) I51 {
+	if value < 0 {
+		return I51(max(int64(value), -1125899906842624))
+	}
+	return I51(min(uint64(value), 0x3ffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 51 bits.
 func (i I51) Clip(bits int) I51 {
@@ -14096,7 +14453,9 @@ func (u U52) Format(f fmt.State, c rune) {
 func (u U52) Signed() I52 { return I52.cast(I52(u)) }
 
 // Clamp returns value saturated into the representable range of U52.
-func (u U52) Clamp(value uint64) U52 { return uclamp[U52](value) }
+func (u U52) Clamp[Int Integer](value Int) U52 {
+	return U52(min(uint64(max(value, 0)), 0xfffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U52) Clip(bits int) U52 {
@@ -14233,7 +14592,12 @@ func (i I52) Format(f fmt.State, c rune) {
 func (i I52) Unsigned() U52 { return U52.cast(U52(i)) }
 
 // Clamp returns value saturated into the representable range of I52.
-func (i I52) Clamp(value int64) I52 { return iclamp[I52](value) }
+func (i I52) Clamp[Int Integer](value Int) I52 {
+	if value < 0 {
+		return I52(max(int64(value), -2251799813685248))
+	}
+	return I52(min(uint64(value), 0x7ffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 52 bits.
 func (i I52) Clip(bits int) I52 {
@@ -14371,7 +14735,9 @@ func (u U53) Format(f fmt.State, c rune) {
 func (u U53) Signed() I53 { return I53.cast(I53(u)) }
 
 // Clamp returns value saturated into the representable range of U53.
-func (u U53) Clamp(value uint64) U53 { return uclamp[U53](value) }
+func (u U53) Clamp[Int Integer](value Int) U53 {
+	return U53(min(uint64(max(value, 0)), 0x1fffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U53) Clip(bits int) U53 {
@@ -14508,7 +14874,12 @@ func (i I53) Format(f fmt.State, c rune) {
 func (i I53) Unsigned() U53 { return U53.cast(U53(i)) }
 
 // Clamp returns value saturated into the representable range of I53.
-func (i I53) Clamp(value int64) I53 { return iclamp[I53](value) }
+func (i I53) Clamp[Int Integer](value Int) I53 {
+	if value < 0 {
+		return I53(max(int64(value), -4503599627370496))
+	}
+	return I53(min(uint64(value), 0xfffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 53 bits.
 func (i I53) Clip(bits int) I53 {
@@ -14646,7 +15017,9 @@ func (u U54) Format(f fmt.State, c rune) {
 func (u U54) Signed() I54 { return I54.cast(I54(u)) }
 
 // Clamp returns value saturated into the representable range of U54.
-func (u U54) Clamp(value uint64) U54 { return uclamp[U54](value) }
+func (u U54) Clamp[Int Integer](value Int) U54 {
+	return U54(min(uint64(max(value, 0)), 0x3fffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U54) Clip(bits int) U54 {
@@ -14783,7 +15156,12 @@ func (i I54) Format(f fmt.State, c rune) {
 func (i I54) Unsigned() U54 { return U54.cast(U54(i)) }
 
 // Clamp returns value saturated into the representable range of I54.
-func (i I54) Clamp(value int64) I54 { return iclamp[I54](value) }
+func (i I54) Clamp[Int Integer](value Int) I54 {
+	if value < 0 {
+		return I54(max(int64(value), -9007199254740992))
+	}
+	return I54(min(uint64(value), 0x1fffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 54 bits.
 func (i I54) Clip(bits int) I54 {
@@ -14921,7 +15299,9 @@ func (u U55) Format(f fmt.State, c rune) {
 func (u U55) Signed() I55 { return I55.cast(I55(u)) }
 
 // Clamp returns value saturated into the representable range of U55.
-func (u U55) Clamp(value uint64) U55 { return uclamp[U55](value) }
+func (u U55) Clamp[Int Integer](value Int) U55 {
+	return U55(min(uint64(max(value, 0)), 0x7fffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U55) Clip(bits int) U55 {
@@ -15058,7 +15438,12 @@ func (i I55) Format(f fmt.State, c rune) {
 func (i I55) Unsigned() U55 { return U55.cast(U55(i)) }
 
 // Clamp returns value saturated into the representable range of I55.
-func (i I55) Clamp(value int64) I55 { return iclamp[I55](value) }
+func (i I55) Clamp[Int Integer](value Int) I55 {
+	if value < 0 {
+		return I55(max(int64(value), -18014398509481984))
+	}
+	return I55(min(uint64(value), 0x3fffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 55 bits.
 func (i I55) Clip(bits int) I55 {
@@ -15196,7 +15581,9 @@ func (u U56) Format(f fmt.State, c rune) {
 func (u U56) Signed() I56 { return I56.cast(I56(u)) }
 
 // Clamp returns value saturated into the representable range of U56.
-func (u U56) Clamp(value uint64) U56 { return uclamp[U56](value) }
+func (u U56) Clamp[Int Integer](value Int) U56 {
+	return U56(min(uint64(max(value, 0)), 0xffffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U56) Clip(bits int) U56 {
@@ -15333,7 +15720,12 @@ func (i I56) Format(f fmt.State, c rune) {
 func (i I56) Unsigned() U56 { return U56.cast(U56(i)) }
 
 // Clamp returns value saturated into the representable range of I56.
-func (i I56) Clamp(value int64) I56 { return iclamp[I56](value) }
+func (i I56) Clamp[Int Integer](value Int) I56 {
+	if value < 0 {
+		return I56(max(int64(value), -36028797018963968))
+	}
+	return I56(min(uint64(value), 0x7fffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 56 bits.
 func (i I56) Clip(bits int) I56 {
@@ -15471,7 +15863,9 @@ func (u U57) Format(f fmt.State, c rune) {
 func (u U57) Signed() I57 { return I57.cast(I57(u)) }
 
 // Clamp returns value saturated into the representable range of U57.
-func (u U57) Clamp(value uint64) U57 { return uclamp[U57](value) }
+func (u U57) Clamp[Int Integer](value Int) U57 {
+	return U57(min(uint64(max(value, 0)), 0x1ffffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U57) Clip(bits int) U57 {
@@ -15608,7 +16002,12 @@ func (i I57) Format(f fmt.State, c rune) {
 func (i I57) Unsigned() U57 { return U57.cast(U57(i)) }
 
 // Clamp returns value saturated into the representable range of I57.
-func (i I57) Clamp(value int64) I57 { return iclamp[I57](value) }
+func (i I57) Clamp[Int Integer](value Int) I57 {
+	if value < 0 {
+		return I57(max(int64(value), -72057594037927936))
+	}
+	return I57(min(uint64(value), 0xffffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 57 bits.
 func (i I57) Clip(bits int) I57 {
@@ -15746,7 +16145,9 @@ func (u U58) Format(f fmt.State, c rune) {
 func (u U58) Signed() I58 { return I58.cast(I58(u)) }
 
 // Clamp returns value saturated into the representable range of U58.
-func (u U58) Clamp(value uint64) U58 { return uclamp[U58](value) }
+func (u U58) Clamp[Int Integer](value Int) U58 {
+	return U58(min(uint64(max(value, 0)), 0x3ffffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U58) Clip(bits int) U58 {
@@ -15883,7 +16284,12 @@ func (i I58) Format(f fmt.State, c rune) {
 func (i I58) Unsigned() U58 { return U58.cast(U58(i)) }
 
 // Clamp returns value saturated into the representable range of I58.
-func (i I58) Clamp(value int64) I58 { return iclamp[I58](value) }
+func (i I58) Clamp[Int Integer](value Int) I58 {
+	if value < 0 {
+		return I58(max(int64(value), -144115188075855872))
+	}
+	return I58(min(uint64(value), 0x1ffffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 58 bits.
 func (i I58) Clip(bits int) I58 {
@@ -16021,7 +16427,9 @@ func (u U59) Format(f fmt.State, c rune) {
 func (u U59) Signed() I59 { return I59.cast(I59(u)) }
 
 // Clamp returns value saturated into the representable range of U59.
-func (u U59) Clamp(value uint64) U59 { return uclamp[U59](value) }
+func (u U59) Clamp[Int Integer](value Int) U59 {
+	return U59(min(uint64(max(value, 0)), 0x7ffffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U59) Clip(bits int) U59 {
@@ -16158,7 +16566,12 @@ func (i I59) Format(f fmt.State, c rune) {
 func (i I59) Unsigned() U59 { return U59.cast(U59(i)) }
 
 // Clamp returns value saturated into the representable range of I59.
-func (i I59) Clamp(value int64) I59 { return iclamp[I59](value) }
+func (i I59) Clamp[Int Integer](value Int) I59 {
+	if value < 0 {
+		return I59(max(int64(value), -288230376151711744))
+	}
+	return I59(min(uint64(value), 0x3ffffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 59 bits.
 func (i I59) Clip(bits int) I59 {
@@ -16296,7 +16709,9 @@ func (u U60) Format(f fmt.State, c rune) {
 func (u U60) Signed() I60 { return I60.cast(I60(u)) }
 
 // Clamp returns value saturated into the representable range of U60.
-func (u U60) Clamp(value uint64) U60 { return uclamp[U60](value) }
+func (u U60) Clamp[Int Integer](value Int) U60 {
+	return U60(min(uint64(max(value, 0)), 0xfffffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U60) Clip(bits int) U60 {
@@ -16433,7 +16848,12 @@ func (i I60) Format(f fmt.State, c rune) {
 func (i I60) Unsigned() U60 { return U60.cast(U60(i)) }
 
 // Clamp returns value saturated into the representable range of I60.
-func (i I60) Clamp(value int64) I60 { return iclamp[I60](value) }
+func (i I60) Clamp[Int Integer](value Int) I60 {
+	if value < 0 {
+		return I60(max(int64(value), -576460752303423488))
+	}
+	return I60(min(uint64(value), 0x7ffffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 60 bits.
 func (i I60) Clip(bits int) I60 {
@@ -16571,7 +16991,9 @@ func (u U61) Format(f fmt.State, c rune) {
 func (u U61) Signed() I61 { return I61.cast(I61(u)) }
 
 // Clamp returns value saturated into the representable range of U61.
-func (u U61) Clamp(value uint64) U61 { return uclamp[U61](value) }
+func (u U61) Clamp[Int Integer](value Int) U61 {
+	return U61(min(uint64(max(value, 0)), 0x1fffffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U61) Clip(bits int) U61 {
@@ -16708,7 +17130,12 @@ func (i I61) Format(f fmt.State, c rune) {
 func (i I61) Unsigned() U61 { return U61.cast(U61(i)) }
 
 // Clamp returns value saturated into the representable range of I61.
-func (i I61) Clamp(value int64) I61 { return iclamp[I61](value) }
+func (i I61) Clamp[Int Integer](value Int) I61 {
+	if value < 0 {
+		return I61(max(int64(value), -1152921504606846976))
+	}
+	return I61(min(uint64(value), 0xfffffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 61 bits.
 func (i I61) Clip(bits int) I61 {
@@ -16846,7 +17273,9 @@ func (u U62) Format(f fmt.State, c rune) {
 func (u U62) Signed() I62 { return I62.cast(I62(u)) }
 
 // Clamp returns value saturated into the representable range of U62.
-func (u U62) Clamp(value uint64) U62 { return uclamp[U62](value) }
+func (u U62) Clamp[Int Integer](value Int) U62 {
+	return U62(min(uint64(max(value, 0)), 0x3fffffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U62) Clip(bits int) U62 {
@@ -16983,7 +17412,12 @@ func (i I62) Format(f fmt.State, c rune) {
 func (i I62) Unsigned() U62 { return U62.cast(U62(i)) }
 
 // Clamp returns value saturated into the representable range of I62.
-func (i I62) Clamp(value int64) I62 { return iclamp[I62](value) }
+func (i I62) Clamp[Int Integer](value Int) I62 {
+	if value < 0 {
+		return I62(max(int64(value), -2305843009213693952))
+	}
+	return I62(min(uint64(value), 0x1fffffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 62 bits.
 func (i I62) Clip(bits int) I62 {
@@ -17121,7 +17555,9 @@ func (u U63) Format(f fmt.State, c rune) {
 func (u U63) Signed() I63 { return I63.cast(I63(u)) }
 
 // Clamp returns value saturated into the representable range of U63.
-func (u U63) Clamp(value uint64) U63 { return uclamp[U63](value) }
+func (u U63) Clamp[Int Integer](value Int) U63 {
+	return U63(min(uint64(max(value, 0)), 0x7fffffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U63) Clip(bits int) U63 {
@@ -17258,7 +17694,12 @@ func (i I63) Format(f fmt.State, c rune) {
 func (i I63) Unsigned() U63 { return U63.cast(U63(i)) }
 
 // Clamp returns value saturated into the representable range of I63.
-func (i I63) Clamp(value int64) I63 { return iclamp[I63](value) }
+func (i I63) Clamp[Int Integer](value Int) I63 {
+	if value < 0 {
+		return I63(max(int64(value), -4611686018427387904))
+	}
+	return I63(min(uint64(value), 0x3fffffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 63 bits.
 func (i I63) Clip(bits int) I63 {
@@ -17396,7 +17837,9 @@ func (u U64) Format(f fmt.State, c rune) {
 func (u U64) Signed() I64 { return I64.cast(I64(u)) }
 
 // Clamp returns value saturated into the representable range of U64.
-func (u U64) Clamp(value uint64) U64 { return uclamp[U64](value) }
+func (u U64) Clamp[Int Integer](value Int) U64 {
+	return U64(min(uint64(max(value, 0)), 0xffffffffffffffff))
+}
 
 // Clip masks u to a bits-wide low field.
 func (u U64) Clip(bits int) U64 {
@@ -17533,7 +17976,12 @@ func (i I64) Format(f fmt.State, c rune) {
 func (i I64) Unsigned() U64 { return U64.cast(U64(i)) }
 
 // Clamp returns value saturated into the representable range of I64.
-func (i I64) Clamp(value int64) I64 { return iclamp[I64](value) }
+func (i I64) Clamp[Int Integer](value Int) I64 {
+	if value < 0 {
+		return I64(max(int64(value), -9223372036854775808))
+	}
+	return I64(min(uint64(value), 0x7fffffffffffffff))
+}
 
 // Clip masks i to a bits-wide low field and sign-extends to 64 bits.
 func (i I64) Clip(bits int) I64 {

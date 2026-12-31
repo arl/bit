@@ -1155,6 +1155,33 @@ func TestSignExtension(t *testing.T) {
 	}
 }
 
+func TestClamp_AnyInteger(t *testing.T) {
+	check := func(name string, got, want int64) {
+		t.Helper()
+		if got != want {
+			t.Errorf("%s = %d, want %d", name, got, want)
+		}
+	}
+
+	// Values that do not fit the storage type.
+	check("U5.Clamp(256)", int64(U5(0).Clamp(256)), 31)
+	check("U12.Clamp(65543)", int64(U12(0).Clamp(65543)), 4095)
+	check("U40.Clamp(max uint64)", int64(U40(0).Clamp(^uint64(0))), 1<<40-1)
+	check("I5.Clamp(1<<40)", int64(I5(0).Clamp(1<<40)), 15)
+	check("I5.Clamp(-1<<40)", int64(I5(0).Clamp(-1<<40)), -16)
+
+	// Values of the other signedness.
+	check("U5.Clamp(-1)", int64(U5(0).Clamp(-1)), 0)
+	check("U64.Clamp(int8(-1))", int64(U64(0).Clamp(int8(-1))), 0)
+	check("I12.Clamp(uint16(65535))", int64(I12(0).Clamp(uint16(65535))), 2047)
+	check("I64.Clamp(max uint64)", int64(I64(0).Clamp(^uint64(0))), 1<<63-1)
+	check("I64.Clamp(min int64)", int64(I64(0).Clamp(int64(-1<<63))), -1<<63)
+
+	// Values in range.
+	check("U5.Clamp(uint8(7))", int64(U5(0).Clamp(uint8(7))), 7)
+	check("I5.Clamp(I8(-7))", int64(I5(0).Clamp(I8(-7))), -7)
+}
+
 func BenchmarkU1_Add(b *testing.B) {
 	v := U1(1)
 	for b.Loop() {
