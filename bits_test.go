@@ -1314,6 +1314,57 @@ func TestAt_TooManyIndices(t *testing.T) {
 	v.At(1, 2, 3)
 }
 
+func TestGet(t *testing.T) {
+	val := U8(0b1011_0110)
+	var rate U2 = val.Get[U2](1) // the type is right, no conversion needed
+	if rate != 0b11 {
+		t.Errorf("Get[U2](1) = %02b, want 11", rate)
+	}
+	if got := val.Get[U1](7); got != 1 {
+		t.Errorf("Get[U1](7) = %d, want 1", got)
+	}
+	if got := val.Get[U6](0); got != 0b110110 {
+		t.Errorf("Get[U6](0) = %06b, want 110110", got)
+	}
+	if got := val.Get[U3](-3); got != 0b101 {
+		t.Errorf("Get[U3](-3) = %03b, want 101", got)
+	}
+	if got := val.Get[U16](4); got != 0b1011 {
+		t.Errorf("Get[U16](4) = %b, want 1011", got)
+	}
+
+	// A signed field is sign-extended.
+	if got := val.Get[I3](1); got != 3 {
+		t.Errorf("Get[I3](1) = %d, want 3", got)
+	}
+	if got := val.Get[I3](3); got != -2 {
+		t.Errorf("Get[I3](3) = %d, want -2", got)
+	}
+	if got := val.Get[I8](0); got != -74 {
+		t.Errorf("Get[I8](0) = %d, want -74", got)
+	}
+	// An unsigned one never is, whatever it is read from.
+	if got := I16(-1).Get[U4](12); got != 15 {
+		t.Errorf("I16(-1).Get[U4](12) = %d, want 15", got)
+	}
+	if got := U64(1<<63 | 5).Get[U64](0); got != 1<<63|5 {
+		t.Errorf("Get[U64](0) = %#x, want 0x8000000000000005", got)
+	}
+}
+
+func TestGet_Bits(t *testing.T) {
+	for x := range 1 << 13 {
+		for lo := range 9 {
+			if got, want := U13(x).Get[U5](lo), AsU5(U13(x).Bits(lo, lo+4)); got != want {
+				t.Fatalf("U13(%#x).Get[U5](%d) = %d, want %d", x, lo, got, want)
+			}
+			if got, want := AsI13(x).Get[I5](lo), AsI5(U13(x).Bits(lo, lo+4)); got != want {
+				t.Fatalf("I13(%d).Get[I5](%d) = %d, want %d", AsI13(x), lo, got, want)
+			}
+		}
+	}
+}
+
 func BenchmarkU1_Add(b *testing.B) {
 	v := U1(1)
 	for b.Loop() {

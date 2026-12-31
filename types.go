@@ -5,6 +5,7 @@ package bit
 import (
 	"fmt"
 	"strconv"
+	"unsafe"
 )
 
 // U1 is an 1-bit unsigned integer.
@@ -13,9 +14,10 @@ type U1 uint8
 // AsU1 returns a U1 representing v reduced to 1 bits.
 func AsU1[Int Integer](v Int) U1 { return U1.cast(U1(v)) }
 
-func (U1) nbits() int { return 1 }
-func (u U1) mask() U1 { return 0x1 }
-func (u U1) cast() U1 { return u & u.mask() }
+func (U1) nbits() int          { return 1 }
+func (U1) width() (w [1]uint8) { return }
+func (u U1) mask() U1          { return 0x1 }
+func (u U1) cast() U1          { return u & u.mask() }
 
 // Set assigns v reduced to 1 bits to u.
 func (u *U1) Set[Int Integer](v Int) U1 { *u = U1(v).cast(); return *u }
@@ -131,6 +133,18 @@ func (u *U1) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U1.cast((*u &^ mask) | ((U1(v) << U1(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U1) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 1 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U1) At(lo int, hi ...int) Range[U1] {
@@ -169,8 +183,9 @@ type I1 int8
 // AsI1 returns a I1 representing v reduced to 1 bits.
 func AsI1[Int Integer](v Int) I1 { return I1.cast(I1(v)) }
 
-func (I1) nbits() int { return 1 }
-func (i I1) cast() I1 { return i << 7 >> 7 }
+func (I1) nbits() int          { return 1 }
+func (I1) width() (w [1]uint8) { return }
+func (i I1) cast() I1          { return i << 7 >> 7 }
 
 // Set assigns v reduced to 1 bits to u.
 func (i *I1) Set[Int Integer](v Int) I1 { *i = I1(v).cast(); return *i }
@@ -291,6 +306,18 @@ func (i *I1) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I1.cast((*i &^ mask) | ((I1(v) << I1(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I1) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 1 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I1) At(lo int, hi ...int) Range[I1] {
@@ -329,9 +356,10 @@ type U2 uint8
 // AsU2 returns a U2 representing v reduced to 2 bits.
 func AsU2[Int Integer](v Int) U2 { return U2.cast(U2(v)) }
 
-func (U2) nbits() int { return 2 }
-func (u U2) mask() U2 { return 0x3 }
-func (u U2) cast() U2 { return u & u.mask() }
+func (U2) nbits() int          { return 2 }
+func (U2) width() (w [2]uint8) { return }
+func (u U2) mask() U2          { return 0x3 }
+func (u U2) cast() U2          { return u & u.mask() }
 
 // Set assigns v reduced to 2 bits to u.
 func (u *U2) Set[Int Integer](v Int) U2 { *u = U2(v).cast(); return *u }
@@ -447,6 +475,18 @@ func (u *U2) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U2.cast((*u &^ mask) | ((U2(v) << U2(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U2) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 2 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U2) At(lo int, hi ...int) Range[U2] {
@@ -485,8 +525,9 @@ type I2 int8
 // AsI2 returns a I2 representing v reduced to 2 bits.
 func AsI2[Int Integer](v Int) I2 { return I2.cast(I2(v)) }
 
-func (I2) nbits() int { return 2 }
-func (i I2) cast() I2 { return i << 6 >> 6 }
+func (I2) nbits() int          { return 2 }
+func (I2) width() (w [2]uint8) { return }
+func (i I2) cast() I2          { return i << 6 >> 6 }
 
 // Set assigns v reduced to 2 bits to u.
 func (i *I2) Set[Int Integer](v Int) I2 { *i = I2(v).cast(); return *i }
@@ -607,6 +648,18 @@ func (i *I2) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I2.cast((*i &^ mask) | ((I2(v) << I2(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I2) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 2 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I2) At(lo int, hi ...int) Range[I2] {
@@ -645,9 +698,10 @@ type U3 uint8
 // AsU3 returns a U3 representing v reduced to 3 bits.
 func AsU3[Int Integer](v Int) U3 { return U3.cast(U3(v)) }
 
-func (U3) nbits() int { return 3 }
-func (u U3) mask() U3 { return 0x7 }
-func (u U3) cast() U3 { return u & u.mask() }
+func (U3) nbits() int          { return 3 }
+func (U3) width() (w [3]uint8) { return }
+func (u U3) mask() U3          { return 0x7 }
+func (u U3) cast() U3          { return u & u.mask() }
 
 // Set assigns v reduced to 3 bits to u.
 func (u *U3) Set[Int Integer](v Int) U3 { *u = U3(v).cast(); return *u }
@@ -763,6 +817,18 @@ func (u *U3) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U3.cast((*u &^ mask) | ((U3(v) << U3(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U3) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 3 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U3) At(lo int, hi ...int) Range[U3] {
@@ -801,8 +867,9 @@ type I3 int8
 // AsI3 returns a I3 representing v reduced to 3 bits.
 func AsI3[Int Integer](v Int) I3 { return I3.cast(I3(v)) }
 
-func (I3) nbits() int { return 3 }
-func (i I3) cast() I3 { return i << 5 >> 5 }
+func (I3) nbits() int          { return 3 }
+func (I3) width() (w [3]uint8) { return }
+func (i I3) cast() I3          { return i << 5 >> 5 }
 
 // Set assigns v reduced to 3 bits to u.
 func (i *I3) Set[Int Integer](v Int) I3 { *i = I3(v).cast(); return *i }
@@ -923,6 +990,18 @@ func (i *I3) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I3.cast((*i &^ mask) | ((I3(v) << I3(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I3) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 3 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I3) At(lo int, hi ...int) Range[I3] {
@@ -961,9 +1040,10 @@ type U4 uint8
 // AsU4 returns a U4 representing v reduced to 4 bits.
 func AsU4[Int Integer](v Int) U4 { return U4.cast(U4(v)) }
 
-func (U4) nbits() int { return 4 }
-func (u U4) mask() U4 { return 0xf }
-func (u U4) cast() U4 { return u & u.mask() }
+func (U4) nbits() int          { return 4 }
+func (U4) width() (w [4]uint8) { return }
+func (u U4) mask() U4          { return 0xf }
+func (u U4) cast() U4          { return u & u.mask() }
 
 // Set assigns v reduced to 4 bits to u.
 func (u *U4) Set[Int Integer](v Int) U4 { *u = U4(v).cast(); return *u }
@@ -1079,6 +1159,18 @@ func (u *U4) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U4.cast((*u &^ mask) | ((U4(v) << U4(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U4) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 4 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U4) At(lo int, hi ...int) Range[U4] {
@@ -1117,8 +1209,9 @@ type I4 int8
 // AsI4 returns a I4 representing v reduced to 4 bits.
 func AsI4[Int Integer](v Int) I4 { return I4.cast(I4(v)) }
 
-func (I4) nbits() int { return 4 }
-func (i I4) cast() I4 { return i << 4 >> 4 }
+func (I4) nbits() int          { return 4 }
+func (I4) width() (w [4]uint8) { return }
+func (i I4) cast() I4          { return i << 4 >> 4 }
 
 // Set assigns v reduced to 4 bits to u.
 func (i *I4) Set[Int Integer](v Int) I4 { *i = I4(v).cast(); return *i }
@@ -1239,6 +1332,18 @@ func (i *I4) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I4.cast((*i &^ mask) | ((I4(v) << I4(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I4) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 4 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I4) At(lo int, hi ...int) Range[I4] {
@@ -1277,9 +1382,10 @@ type U5 uint8
 // AsU5 returns a U5 representing v reduced to 5 bits.
 func AsU5[Int Integer](v Int) U5 { return U5.cast(U5(v)) }
 
-func (U5) nbits() int { return 5 }
-func (u U5) mask() U5 { return 0x1f }
-func (u U5) cast() U5 { return u & u.mask() }
+func (U5) nbits() int          { return 5 }
+func (U5) width() (w [5]uint8) { return }
+func (u U5) mask() U5          { return 0x1f }
+func (u U5) cast() U5          { return u & u.mask() }
 
 // Set assigns v reduced to 5 bits to u.
 func (u *U5) Set[Int Integer](v Int) U5 { *u = U5(v).cast(); return *u }
@@ -1395,6 +1501,18 @@ func (u *U5) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U5.cast((*u &^ mask) | ((U5(v) << U5(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U5) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 5 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U5) At(lo int, hi ...int) Range[U5] {
@@ -1433,8 +1551,9 @@ type I5 int8
 // AsI5 returns a I5 representing v reduced to 5 bits.
 func AsI5[Int Integer](v Int) I5 { return I5.cast(I5(v)) }
 
-func (I5) nbits() int { return 5 }
-func (i I5) cast() I5 { return i << 3 >> 3 }
+func (I5) nbits() int          { return 5 }
+func (I5) width() (w [5]uint8) { return }
+func (i I5) cast() I5          { return i << 3 >> 3 }
 
 // Set assigns v reduced to 5 bits to u.
 func (i *I5) Set[Int Integer](v Int) I5 { *i = I5(v).cast(); return *i }
@@ -1555,6 +1674,18 @@ func (i *I5) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I5.cast((*i &^ mask) | ((I5(v) << I5(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I5) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 5 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I5) At(lo int, hi ...int) Range[I5] {
@@ -1593,9 +1724,10 @@ type U6 uint8
 // AsU6 returns a U6 representing v reduced to 6 bits.
 func AsU6[Int Integer](v Int) U6 { return U6.cast(U6(v)) }
 
-func (U6) nbits() int { return 6 }
-func (u U6) mask() U6 { return 0x3f }
-func (u U6) cast() U6 { return u & u.mask() }
+func (U6) nbits() int          { return 6 }
+func (U6) width() (w [6]uint8) { return }
+func (u U6) mask() U6          { return 0x3f }
+func (u U6) cast() U6          { return u & u.mask() }
 
 // Set assigns v reduced to 6 bits to u.
 func (u *U6) Set[Int Integer](v Int) U6 { *u = U6(v).cast(); return *u }
@@ -1711,6 +1843,18 @@ func (u *U6) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U6.cast((*u &^ mask) | ((U6(v) << U6(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U6) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 6 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U6) At(lo int, hi ...int) Range[U6] {
@@ -1749,8 +1893,9 @@ type I6 int8
 // AsI6 returns a I6 representing v reduced to 6 bits.
 func AsI6[Int Integer](v Int) I6 { return I6.cast(I6(v)) }
 
-func (I6) nbits() int { return 6 }
-func (i I6) cast() I6 { return i << 2 >> 2 }
+func (I6) nbits() int          { return 6 }
+func (I6) width() (w [6]uint8) { return }
+func (i I6) cast() I6          { return i << 2 >> 2 }
 
 // Set assigns v reduced to 6 bits to u.
 func (i *I6) Set[Int Integer](v Int) I6 { *i = I6(v).cast(); return *i }
@@ -1871,6 +2016,18 @@ func (i *I6) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I6.cast((*i &^ mask) | ((I6(v) << I6(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I6) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 6 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I6) At(lo int, hi ...int) Range[I6] {
@@ -1909,9 +2066,10 @@ type U7 uint8
 // AsU7 returns a U7 representing v reduced to 7 bits.
 func AsU7[Int Integer](v Int) U7 { return U7.cast(U7(v)) }
 
-func (U7) nbits() int { return 7 }
-func (u U7) mask() U7 { return 0x7f }
-func (u U7) cast() U7 { return u & u.mask() }
+func (U7) nbits() int          { return 7 }
+func (U7) width() (w [7]uint8) { return }
+func (u U7) mask() U7          { return 0x7f }
+func (u U7) cast() U7          { return u & u.mask() }
 
 // Set assigns v reduced to 7 bits to u.
 func (u *U7) Set[Int Integer](v Int) U7 { *u = U7(v).cast(); return *u }
@@ -2027,6 +2185,18 @@ func (u *U7) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U7.cast((*u &^ mask) | ((U7(v) << U7(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U7) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 7 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U7) At(lo int, hi ...int) Range[U7] {
@@ -2065,8 +2235,9 @@ type I7 int8
 // AsI7 returns a I7 representing v reduced to 7 bits.
 func AsI7[Int Integer](v Int) I7 { return I7.cast(I7(v)) }
 
-func (I7) nbits() int { return 7 }
-func (i I7) cast() I7 { return i << 1 >> 1 }
+func (I7) nbits() int          { return 7 }
+func (I7) width() (w [7]uint8) { return }
+func (i I7) cast() I7          { return i << 1 >> 1 }
 
 // Set assigns v reduced to 7 bits to u.
 func (i *I7) Set[Int Integer](v Int) I7 { *i = I7(v).cast(); return *i }
@@ -2187,6 +2358,18 @@ func (i *I7) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I7.cast((*i &^ mask) | ((I7(v) << I7(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I7) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 7 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I7) At(lo int, hi ...int) Range[I7] {
@@ -2225,9 +2408,10 @@ type U8 uint8
 // AsU8 returns a U8 representing v reduced to 8 bits.
 func AsU8[Int Integer](v Int) U8 { return U8.cast(U8(v)) }
 
-func (U8) nbits() int { return 8 }
-func (u U8) mask() U8 { return 0xff }
-func (u U8) cast() U8 { return u & u.mask() }
+func (U8) nbits() int          { return 8 }
+func (U8) width() (w [8]uint8) { return }
+func (u U8) mask() U8          { return 0xff }
+func (u U8) cast() U8          { return u & u.mask() }
 
 // Set assigns v reduced to 8 bits to u.
 func (u *U8) Set[Int Integer](v Int) U8 { *u = U8(v).cast(); return *u }
@@ -2343,6 +2527,18 @@ func (u *U8) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U8.cast((*u &^ mask) | ((U8(v) << U8(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U8) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 8 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U8) At(lo int, hi ...int) Range[U8] {
@@ -2381,8 +2577,9 @@ type I8 int8
 // AsI8 returns a I8 representing v reduced to 8 bits.
 func AsI8[Int Integer](v Int) I8 { return I8.cast(I8(v)) }
 
-func (I8) nbits() int { return 8 }
-func (i I8) cast() I8 { return i }
+func (I8) nbits() int          { return 8 }
+func (I8) width() (w [8]uint8) { return }
+func (i I8) cast() I8          { return i }
 
 // Set assigns v reduced to 8 bits to u.
 func (i *I8) Set[Int Integer](v Int) I8 { *i = I8(v).cast(); return *i }
@@ -2503,6 +2700,18 @@ func (i *I8) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I8.cast((*i &^ mask) | ((I8(v) << I8(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I8) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 8 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I8) At(lo int, hi ...int) Range[I8] {
@@ -2541,9 +2750,10 @@ type U9 uint16
 // AsU9 returns a U9 representing v reduced to 9 bits.
 func AsU9[Int Integer](v Int) U9 { return U9.cast(U9(v)) }
 
-func (U9) nbits() int { return 9 }
-func (u U9) mask() U9 { return 0x1ff }
-func (u U9) cast() U9 { return u & u.mask() }
+func (U9) nbits() int          { return 9 }
+func (U9) width() (w [9]uint8) { return }
+func (u U9) mask() U9          { return 0x1ff }
+func (u U9) cast() U9          { return u & u.mask() }
 
 // Set assigns v reduced to 9 bits to u.
 func (u *U9) Set[Int Integer](v Int) U9 { *u = U9(v).cast(); return *u }
@@ -2659,6 +2869,18 @@ func (u *U9) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U9.cast((*u &^ mask) | ((U9(v) << U9(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U9) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 9 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U9) At(lo int, hi ...int) Range[U9] {
@@ -2697,8 +2919,9 @@ type I9 int16
 // AsI9 returns a I9 representing v reduced to 9 bits.
 func AsI9[Int Integer](v Int) I9 { return I9.cast(I9(v)) }
 
-func (I9) nbits() int { return 9 }
-func (i I9) cast() I9 { return i << 7 >> 7 }
+func (I9) nbits() int          { return 9 }
+func (I9) width() (w [9]uint8) { return }
+func (i I9) cast() I9          { return i << 7 >> 7 }
 
 // Set assigns v reduced to 9 bits to u.
 func (i *I9) Set[Int Integer](v Int) I9 { *i = I9(v).cast(); return *i }
@@ -2819,6 +3042,18 @@ func (i *I9) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I9.cast((*i &^ mask) | ((I9(v) << I9(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I9) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 9 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I9) At(lo int, hi ...int) Range[I9] {
@@ -2857,9 +3092,10 @@ type U10 uint16
 // AsU10 returns a U10 representing v reduced to 10 bits.
 func AsU10[Int Integer](v Int) U10 { return U10.cast(U10(v)) }
 
-func (U10) nbits() int  { return 10 }
-func (u U10) mask() U10 { return 0x3ff }
-func (u U10) cast() U10 { return u & u.mask() }
+func (U10) nbits() int           { return 10 }
+func (U10) width() (w [10]uint8) { return }
+func (u U10) mask() U10          { return 0x3ff }
+func (u U10) cast() U10          { return u & u.mask() }
 
 // Set assigns v reduced to 10 bits to u.
 func (u *U10) Set[Int Integer](v Int) U10 { *u = U10(v).cast(); return *u }
@@ -2975,6 +3211,18 @@ func (u *U10) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U10.cast((*u &^ mask) | ((U10(v) << U10(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U10) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 10 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U10) At(lo int, hi ...int) Range[U10] {
@@ -3013,8 +3261,9 @@ type I10 int16
 // AsI10 returns a I10 representing v reduced to 10 bits.
 func AsI10[Int Integer](v Int) I10 { return I10.cast(I10(v)) }
 
-func (I10) nbits() int  { return 10 }
-func (i I10) cast() I10 { return i << 6 >> 6 }
+func (I10) nbits() int           { return 10 }
+func (I10) width() (w [10]uint8) { return }
+func (i I10) cast() I10          { return i << 6 >> 6 }
 
 // Set assigns v reduced to 10 bits to u.
 func (i *I10) Set[Int Integer](v Int) I10 { *i = I10(v).cast(); return *i }
@@ -3135,6 +3384,18 @@ func (i *I10) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I10.cast((*i &^ mask) | ((I10(v) << I10(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I10) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 10 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I10) At(lo int, hi ...int) Range[I10] {
@@ -3173,9 +3434,10 @@ type U11 uint16
 // AsU11 returns a U11 representing v reduced to 11 bits.
 func AsU11[Int Integer](v Int) U11 { return U11.cast(U11(v)) }
 
-func (U11) nbits() int  { return 11 }
-func (u U11) mask() U11 { return 0x7ff }
-func (u U11) cast() U11 { return u & u.mask() }
+func (U11) nbits() int           { return 11 }
+func (U11) width() (w [11]uint8) { return }
+func (u U11) mask() U11          { return 0x7ff }
+func (u U11) cast() U11          { return u & u.mask() }
 
 // Set assigns v reduced to 11 bits to u.
 func (u *U11) Set[Int Integer](v Int) U11 { *u = U11(v).cast(); return *u }
@@ -3291,6 +3553,18 @@ func (u *U11) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U11.cast((*u &^ mask) | ((U11(v) << U11(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U11) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 11 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U11) At(lo int, hi ...int) Range[U11] {
@@ -3329,8 +3603,9 @@ type I11 int16
 // AsI11 returns a I11 representing v reduced to 11 bits.
 func AsI11[Int Integer](v Int) I11 { return I11.cast(I11(v)) }
 
-func (I11) nbits() int  { return 11 }
-func (i I11) cast() I11 { return i << 5 >> 5 }
+func (I11) nbits() int           { return 11 }
+func (I11) width() (w [11]uint8) { return }
+func (i I11) cast() I11          { return i << 5 >> 5 }
 
 // Set assigns v reduced to 11 bits to u.
 func (i *I11) Set[Int Integer](v Int) I11 { *i = I11(v).cast(); return *i }
@@ -3451,6 +3726,18 @@ func (i *I11) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I11.cast((*i &^ mask) | ((I11(v) << I11(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I11) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 11 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I11) At(lo int, hi ...int) Range[I11] {
@@ -3489,9 +3776,10 @@ type U12 uint16
 // AsU12 returns a U12 representing v reduced to 12 bits.
 func AsU12[Int Integer](v Int) U12 { return U12.cast(U12(v)) }
 
-func (U12) nbits() int  { return 12 }
-func (u U12) mask() U12 { return 0xfff }
-func (u U12) cast() U12 { return u & u.mask() }
+func (U12) nbits() int           { return 12 }
+func (U12) width() (w [12]uint8) { return }
+func (u U12) mask() U12          { return 0xfff }
+func (u U12) cast() U12          { return u & u.mask() }
 
 // Set assigns v reduced to 12 bits to u.
 func (u *U12) Set[Int Integer](v Int) U12 { *u = U12(v).cast(); return *u }
@@ -3607,6 +3895,18 @@ func (u *U12) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U12.cast((*u &^ mask) | ((U12(v) << U12(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U12) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 12 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U12) At(lo int, hi ...int) Range[U12] {
@@ -3645,8 +3945,9 @@ type I12 int16
 // AsI12 returns a I12 representing v reduced to 12 bits.
 func AsI12[Int Integer](v Int) I12 { return I12.cast(I12(v)) }
 
-func (I12) nbits() int  { return 12 }
-func (i I12) cast() I12 { return i << 4 >> 4 }
+func (I12) nbits() int           { return 12 }
+func (I12) width() (w [12]uint8) { return }
+func (i I12) cast() I12          { return i << 4 >> 4 }
 
 // Set assigns v reduced to 12 bits to u.
 func (i *I12) Set[Int Integer](v Int) I12 { *i = I12(v).cast(); return *i }
@@ -3767,6 +4068,18 @@ func (i *I12) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I12.cast((*i &^ mask) | ((I12(v) << I12(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I12) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 12 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I12) At(lo int, hi ...int) Range[I12] {
@@ -3805,9 +4118,10 @@ type U13 uint16
 // AsU13 returns a U13 representing v reduced to 13 bits.
 func AsU13[Int Integer](v Int) U13 { return U13.cast(U13(v)) }
 
-func (U13) nbits() int  { return 13 }
-func (u U13) mask() U13 { return 0x1fff }
-func (u U13) cast() U13 { return u & u.mask() }
+func (U13) nbits() int           { return 13 }
+func (U13) width() (w [13]uint8) { return }
+func (u U13) mask() U13          { return 0x1fff }
+func (u U13) cast() U13          { return u & u.mask() }
 
 // Set assigns v reduced to 13 bits to u.
 func (u *U13) Set[Int Integer](v Int) U13 { *u = U13(v).cast(); return *u }
@@ -3923,6 +4237,18 @@ func (u *U13) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U13.cast((*u &^ mask) | ((U13(v) << U13(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U13) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 13 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U13) At(lo int, hi ...int) Range[U13] {
@@ -3961,8 +4287,9 @@ type I13 int16
 // AsI13 returns a I13 representing v reduced to 13 bits.
 func AsI13[Int Integer](v Int) I13 { return I13.cast(I13(v)) }
 
-func (I13) nbits() int  { return 13 }
-func (i I13) cast() I13 { return i << 3 >> 3 }
+func (I13) nbits() int           { return 13 }
+func (I13) width() (w [13]uint8) { return }
+func (i I13) cast() I13          { return i << 3 >> 3 }
 
 // Set assigns v reduced to 13 bits to u.
 func (i *I13) Set[Int Integer](v Int) I13 { *i = I13(v).cast(); return *i }
@@ -4083,6 +4410,18 @@ func (i *I13) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I13.cast((*i &^ mask) | ((I13(v) << I13(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I13) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 13 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I13) At(lo int, hi ...int) Range[I13] {
@@ -4121,9 +4460,10 @@ type U14 uint16
 // AsU14 returns a U14 representing v reduced to 14 bits.
 func AsU14[Int Integer](v Int) U14 { return U14.cast(U14(v)) }
 
-func (U14) nbits() int  { return 14 }
-func (u U14) mask() U14 { return 0x3fff }
-func (u U14) cast() U14 { return u & u.mask() }
+func (U14) nbits() int           { return 14 }
+func (U14) width() (w [14]uint8) { return }
+func (u U14) mask() U14          { return 0x3fff }
+func (u U14) cast() U14          { return u & u.mask() }
 
 // Set assigns v reduced to 14 bits to u.
 func (u *U14) Set[Int Integer](v Int) U14 { *u = U14(v).cast(); return *u }
@@ -4239,6 +4579,18 @@ func (u *U14) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U14.cast((*u &^ mask) | ((U14(v) << U14(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U14) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 14 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U14) At(lo int, hi ...int) Range[U14] {
@@ -4277,8 +4629,9 @@ type I14 int16
 // AsI14 returns a I14 representing v reduced to 14 bits.
 func AsI14[Int Integer](v Int) I14 { return I14.cast(I14(v)) }
 
-func (I14) nbits() int  { return 14 }
-func (i I14) cast() I14 { return i << 2 >> 2 }
+func (I14) nbits() int           { return 14 }
+func (I14) width() (w [14]uint8) { return }
+func (i I14) cast() I14          { return i << 2 >> 2 }
 
 // Set assigns v reduced to 14 bits to u.
 func (i *I14) Set[Int Integer](v Int) I14 { *i = I14(v).cast(); return *i }
@@ -4399,6 +4752,18 @@ func (i *I14) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I14.cast((*i &^ mask) | ((I14(v) << I14(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I14) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 14 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I14) At(lo int, hi ...int) Range[I14] {
@@ -4437,9 +4802,10 @@ type U15 uint16
 // AsU15 returns a U15 representing v reduced to 15 bits.
 func AsU15[Int Integer](v Int) U15 { return U15.cast(U15(v)) }
 
-func (U15) nbits() int  { return 15 }
-func (u U15) mask() U15 { return 0x7fff }
-func (u U15) cast() U15 { return u & u.mask() }
+func (U15) nbits() int           { return 15 }
+func (U15) width() (w [15]uint8) { return }
+func (u U15) mask() U15          { return 0x7fff }
+func (u U15) cast() U15          { return u & u.mask() }
 
 // Set assigns v reduced to 15 bits to u.
 func (u *U15) Set[Int Integer](v Int) U15 { *u = U15(v).cast(); return *u }
@@ -4555,6 +4921,18 @@ func (u *U15) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U15.cast((*u &^ mask) | ((U15(v) << U15(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U15) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 15 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U15) At(lo int, hi ...int) Range[U15] {
@@ -4593,8 +4971,9 @@ type I15 int16
 // AsI15 returns a I15 representing v reduced to 15 bits.
 func AsI15[Int Integer](v Int) I15 { return I15.cast(I15(v)) }
 
-func (I15) nbits() int  { return 15 }
-func (i I15) cast() I15 { return i << 1 >> 1 }
+func (I15) nbits() int           { return 15 }
+func (I15) width() (w [15]uint8) { return }
+func (i I15) cast() I15          { return i << 1 >> 1 }
 
 // Set assigns v reduced to 15 bits to u.
 func (i *I15) Set[Int Integer](v Int) I15 { *i = I15(v).cast(); return *i }
@@ -4715,6 +5094,18 @@ func (i *I15) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I15.cast((*i &^ mask) | ((I15(v) << I15(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I15) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 15 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I15) At(lo int, hi ...int) Range[I15] {
@@ -4753,9 +5144,10 @@ type U16 uint16
 // AsU16 returns a U16 representing v reduced to 16 bits.
 func AsU16[Int Integer](v Int) U16 { return U16.cast(U16(v)) }
 
-func (U16) nbits() int  { return 16 }
-func (u U16) mask() U16 { return 0xffff }
-func (u U16) cast() U16 { return u & u.mask() }
+func (U16) nbits() int           { return 16 }
+func (U16) width() (w [16]uint8) { return }
+func (u U16) mask() U16          { return 0xffff }
+func (u U16) cast() U16          { return u & u.mask() }
 
 // Set assigns v reduced to 16 bits to u.
 func (u *U16) Set[Int Integer](v Int) U16 { *u = U16(v).cast(); return *u }
@@ -4871,6 +5263,18 @@ func (u *U16) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U16.cast((*u &^ mask) | ((U16(v) << U16(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U16) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 16 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U16) At(lo int, hi ...int) Range[U16] {
@@ -4909,8 +5313,9 @@ type I16 int16
 // AsI16 returns a I16 representing v reduced to 16 bits.
 func AsI16[Int Integer](v Int) I16 { return I16.cast(I16(v)) }
 
-func (I16) nbits() int  { return 16 }
-func (i I16) cast() I16 { return i }
+func (I16) nbits() int           { return 16 }
+func (I16) width() (w [16]uint8) { return }
+func (i I16) cast() I16          { return i }
 
 // Set assigns v reduced to 16 bits to u.
 func (i *I16) Set[Int Integer](v Int) I16 { *i = I16(v).cast(); return *i }
@@ -5031,6 +5436,18 @@ func (i *I16) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I16.cast((*i &^ mask) | ((I16(v) << I16(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I16) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 16 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I16) At(lo int, hi ...int) Range[I16] {
@@ -5069,9 +5486,10 @@ type U17 uint32
 // AsU17 returns a U17 representing v reduced to 17 bits.
 func AsU17[Int Integer](v Int) U17 { return U17.cast(U17(v)) }
 
-func (U17) nbits() int  { return 17 }
-func (u U17) mask() U17 { return 0x1ffff }
-func (u U17) cast() U17 { return u & u.mask() }
+func (U17) nbits() int           { return 17 }
+func (U17) width() (w [17]uint8) { return }
+func (u U17) mask() U17          { return 0x1ffff }
+func (u U17) cast() U17          { return u & u.mask() }
 
 // Set assigns v reduced to 17 bits to u.
 func (u *U17) Set[Int Integer](v Int) U17 { *u = U17(v).cast(); return *u }
@@ -5187,6 +5605,18 @@ func (u *U17) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U17.cast((*u &^ mask) | ((U17(v) << U17(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U17) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 17 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U17) At(lo int, hi ...int) Range[U17] {
@@ -5225,8 +5655,9 @@ type I17 int32
 // AsI17 returns a I17 representing v reduced to 17 bits.
 func AsI17[Int Integer](v Int) I17 { return I17.cast(I17(v)) }
 
-func (I17) nbits() int  { return 17 }
-func (i I17) cast() I17 { return i << 15 >> 15 }
+func (I17) nbits() int           { return 17 }
+func (I17) width() (w [17]uint8) { return }
+func (i I17) cast() I17          { return i << 15 >> 15 }
 
 // Set assigns v reduced to 17 bits to u.
 func (i *I17) Set[Int Integer](v Int) I17 { *i = I17(v).cast(); return *i }
@@ -5347,6 +5778,18 @@ func (i *I17) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I17.cast((*i &^ mask) | ((I17(v) << I17(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I17) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 17 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I17) At(lo int, hi ...int) Range[I17] {
@@ -5385,9 +5828,10 @@ type U18 uint32
 // AsU18 returns a U18 representing v reduced to 18 bits.
 func AsU18[Int Integer](v Int) U18 { return U18.cast(U18(v)) }
 
-func (U18) nbits() int  { return 18 }
-func (u U18) mask() U18 { return 0x3ffff }
-func (u U18) cast() U18 { return u & u.mask() }
+func (U18) nbits() int           { return 18 }
+func (U18) width() (w [18]uint8) { return }
+func (u U18) mask() U18          { return 0x3ffff }
+func (u U18) cast() U18          { return u & u.mask() }
 
 // Set assigns v reduced to 18 bits to u.
 func (u *U18) Set[Int Integer](v Int) U18 { *u = U18(v).cast(); return *u }
@@ -5503,6 +5947,18 @@ func (u *U18) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U18.cast((*u &^ mask) | ((U18(v) << U18(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U18) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 18 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U18) At(lo int, hi ...int) Range[U18] {
@@ -5541,8 +5997,9 @@ type I18 int32
 // AsI18 returns a I18 representing v reduced to 18 bits.
 func AsI18[Int Integer](v Int) I18 { return I18.cast(I18(v)) }
 
-func (I18) nbits() int  { return 18 }
-func (i I18) cast() I18 { return i << 14 >> 14 }
+func (I18) nbits() int           { return 18 }
+func (I18) width() (w [18]uint8) { return }
+func (i I18) cast() I18          { return i << 14 >> 14 }
 
 // Set assigns v reduced to 18 bits to u.
 func (i *I18) Set[Int Integer](v Int) I18 { *i = I18(v).cast(); return *i }
@@ -5663,6 +6120,18 @@ func (i *I18) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I18.cast((*i &^ mask) | ((I18(v) << I18(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I18) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 18 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I18) At(lo int, hi ...int) Range[I18] {
@@ -5701,9 +6170,10 @@ type U19 uint32
 // AsU19 returns a U19 representing v reduced to 19 bits.
 func AsU19[Int Integer](v Int) U19 { return U19.cast(U19(v)) }
 
-func (U19) nbits() int  { return 19 }
-func (u U19) mask() U19 { return 0x7ffff }
-func (u U19) cast() U19 { return u & u.mask() }
+func (U19) nbits() int           { return 19 }
+func (U19) width() (w [19]uint8) { return }
+func (u U19) mask() U19          { return 0x7ffff }
+func (u U19) cast() U19          { return u & u.mask() }
 
 // Set assigns v reduced to 19 bits to u.
 func (u *U19) Set[Int Integer](v Int) U19 { *u = U19(v).cast(); return *u }
@@ -5819,6 +6289,18 @@ func (u *U19) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U19.cast((*u &^ mask) | ((U19(v) << U19(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U19) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 19 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U19) At(lo int, hi ...int) Range[U19] {
@@ -5857,8 +6339,9 @@ type I19 int32
 // AsI19 returns a I19 representing v reduced to 19 bits.
 func AsI19[Int Integer](v Int) I19 { return I19.cast(I19(v)) }
 
-func (I19) nbits() int  { return 19 }
-func (i I19) cast() I19 { return i << 13 >> 13 }
+func (I19) nbits() int           { return 19 }
+func (I19) width() (w [19]uint8) { return }
+func (i I19) cast() I19          { return i << 13 >> 13 }
 
 // Set assigns v reduced to 19 bits to u.
 func (i *I19) Set[Int Integer](v Int) I19 { *i = I19(v).cast(); return *i }
@@ -5979,6 +6462,18 @@ func (i *I19) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I19.cast((*i &^ mask) | ((I19(v) << I19(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I19) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 19 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I19) At(lo int, hi ...int) Range[I19] {
@@ -6017,9 +6512,10 @@ type U20 uint32
 // AsU20 returns a U20 representing v reduced to 20 bits.
 func AsU20[Int Integer](v Int) U20 { return U20.cast(U20(v)) }
 
-func (U20) nbits() int  { return 20 }
-func (u U20) mask() U20 { return 0xfffff }
-func (u U20) cast() U20 { return u & u.mask() }
+func (U20) nbits() int           { return 20 }
+func (U20) width() (w [20]uint8) { return }
+func (u U20) mask() U20          { return 0xfffff }
+func (u U20) cast() U20          { return u & u.mask() }
 
 // Set assigns v reduced to 20 bits to u.
 func (u *U20) Set[Int Integer](v Int) U20 { *u = U20(v).cast(); return *u }
@@ -6135,6 +6631,18 @@ func (u *U20) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U20.cast((*u &^ mask) | ((U20(v) << U20(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U20) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 20 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U20) At(lo int, hi ...int) Range[U20] {
@@ -6173,8 +6681,9 @@ type I20 int32
 // AsI20 returns a I20 representing v reduced to 20 bits.
 func AsI20[Int Integer](v Int) I20 { return I20.cast(I20(v)) }
 
-func (I20) nbits() int  { return 20 }
-func (i I20) cast() I20 { return i << 12 >> 12 }
+func (I20) nbits() int           { return 20 }
+func (I20) width() (w [20]uint8) { return }
+func (i I20) cast() I20          { return i << 12 >> 12 }
 
 // Set assigns v reduced to 20 bits to u.
 func (i *I20) Set[Int Integer](v Int) I20 { *i = I20(v).cast(); return *i }
@@ -6295,6 +6804,18 @@ func (i *I20) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I20.cast((*i &^ mask) | ((I20(v) << I20(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I20) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 20 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I20) At(lo int, hi ...int) Range[I20] {
@@ -6333,9 +6854,10 @@ type U21 uint32
 // AsU21 returns a U21 representing v reduced to 21 bits.
 func AsU21[Int Integer](v Int) U21 { return U21.cast(U21(v)) }
 
-func (U21) nbits() int  { return 21 }
-func (u U21) mask() U21 { return 0x1fffff }
-func (u U21) cast() U21 { return u & u.mask() }
+func (U21) nbits() int           { return 21 }
+func (U21) width() (w [21]uint8) { return }
+func (u U21) mask() U21          { return 0x1fffff }
+func (u U21) cast() U21          { return u & u.mask() }
 
 // Set assigns v reduced to 21 bits to u.
 func (u *U21) Set[Int Integer](v Int) U21 { *u = U21(v).cast(); return *u }
@@ -6451,6 +6973,18 @@ func (u *U21) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U21.cast((*u &^ mask) | ((U21(v) << U21(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U21) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 21 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U21) At(lo int, hi ...int) Range[U21] {
@@ -6489,8 +7023,9 @@ type I21 int32
 // AsI21 returns a I21 representing v reduced to 21 bits.
 func AsI21[Int Integer](v Int) I21 { return I21.cast(I21(v)) }
 
-func (I21) nbits() int  { return 21 }
-func (i I21) cast() I21 { return i << 11 >> 11 }
+func (I21) nbits() int           { return 21 }
+func (I21) width() (w [21]uint8) { return }
+func (i I21) cast() I21          { return i << 11 >> 11 }
 
 // Set assigns v reduced to 21 bits to u.
 func (i *I21) Set[Int Integer](v Int) I21 { *i = I21(v).cast(); return *i }
@@ -6611,6 +7146,18 @@ func (i *I21) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I21.cast((*i &^ mask) | ((I21(v) << I21(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I21) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 21 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I21) At(lo int, hi ...int) Range[I21] {
@@ -6649,9 +7196,10 @@ type U22 uint32
 // AsU22 returns a U22 representing v reduced to 22 bits.
 func AsU22[Int Integer](v Int) U22 { return U22.cast(U22(v)) }
 
-func (U22) nbits() int  { return 22 }
-func (u U22) mask() U22 { return 0x3fffff }
-func (u U22) cast() U22 { return u & u.mask() }
+func (U22) nbits() int           { return 22 }
+func (U22) width() (w [22]uint8) { return }
+func (u U22) mask() U22          { return 0x3fffff }
+func (u U22) cast() U22          { return u & u.mask() }
 
 // Set assigns v reduced to 22 bits to u.
 func (u *U22) Set[Int Integer](v Int) U22 { *u = U22(v).cast(); return *u }
@@ -6767,6 +7315,18 @@ func (u *U22) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U22.cast((*u &^ mask) | ((U22(v) << U22(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U22) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 22 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U22) At(lo int, hi ...int) Range[U22] {
@@ -6805,8 +7365,9 @@ type I22 int32
 // AsI22 returns a I22 representing v reduced to 22 bits.
 func AsI22[Int Integer](v Int) I22 { return I22.cast(I22(v)) }
 
-func (I22) nbits() int  { return 22 }
-func (i I22) cast() I22 { return i << 10 >> 10 }
+func (I22) nbits() int           { return 22 }
+func (I22) width() (w [22]uint8) { return }
+func (i I22) cast() I22          { return i << 10 >> 10 }
 
 // Set assigns v reduced to 22 bits to u.
 func (i *I22) Set[Int Integer](v Int) I22 { *i = I22(v).cast(); return *i }
@@ -6927,6 +7488,18 @@ func (i *I22) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I22.cast((*i &^ mask) | ((I22(v) << I22(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I22) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 22 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I22) At(lo int, hi ...int) Range[I22] {
@@ -6965,9 +7538,10 @@ type U23 uint32
 // AsU23 returns a U23 representing v reduced to 23 bits.
 func AsU23[Int Integer](v Int) U23 { return U23.cast(U23(v)) }
 
-func (U23) nbits() int  { return 23 }
-func (u U23) mask() U23 { return 0x7fffff }
-func (u U23) cast() U23 { return u & u.mask() }
+func (U23) nbits() int           { return 23 }
+func (U23) width() (w [23]uint8) { return }
+func (u U23) mask() U23          { return 0x7fffff }
+func (u U23) cast() U23          { return u & u.mask() }
 
 // Set assigns v reduced to 23 bits to u.
 func (u *U23) Set[Int Integer](v Int) U23 { *u = U23(v).cast(); return *u }
@@ -7083,6 +7657,18 @@ func (u *U23) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U23.cast((*u &^ mask) | ((U23(v) << U23(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U23) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 23 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U23) At(lo int, hi ...int) Range[U23] {
@@ -7121,8 +7707,9 @@ type I23 int32
 // AsI23 returns a I23 representing v reduced to 23 bits.
 func AsI23[Int Integer](v Int) I23 { return I23.cast(I23(v)) }
 
-func (I23) nbits() int  { return 23 }
-func (i I23) cast() I23 { return i << 9 >> 9 }
+func (I23) nbits() int           { return 23 }
+func (I23) width() (w [23]uint8) { return }
+func (i I23) cast() I23          { return i << 9 >> 9 }
 
 // Set assigns v reduced to 23 bits to u.
 func (i *I23) Set[Int Integer](v Int) I23 { *i = I23(v).cast(); return *i }
@@ -7243,6 +7830,18 @@ func (i *I23) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I23.cast((*i &^ mask) | ((I23(v) << I23(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I23) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 23 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I23) At(lo int, hi ...int) Range[I23] {
@@ -7281,9 +7880,10 @@ type U24 uint32
 // AsU24 returns a U24 representing v reduced to 24 bits.
 func AsU24[Int Integer](v Int) U24 { return U24.cast(U24(v)) }
 
-func (U24) nbits() int  { return 24 }
-func (u U24) mask() U24 { return 0xffffff }
-func (u U24) cast() U24 { return u & u.mask() }
+func (U24) nbits() int           { return 24 }
+func (U24) width() (w [24]uint8) { return }
+func (u U24) mask() U24          { return 0xffffff }
+func (u U24) cast() U24          { return u & u.mask() }
 
 // Set assigns v reduced to 24 bits to u.
 func (u *U24) Set[Int Integer](v Int) U24 { *u = U24(v).cast(); return *u }
@@ -7399,6 +7999,18 @@ func (u *U24) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U24.cast((*u &^ mask) | ((U24(v) << U24(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U24) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 24 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U24) At(lo int, hi ...int) Range[U24] {
@@ -7437,8 +8049,9 @@ type I24 int32
 // AsI24 returns a I24 representing v reduced to 24 bits.
 func AsI24[Int Integer](v Int) I24 { return I24.cast(I24(v)) }
 
-func (I24) nbits() int  { return 24 }
-func (i I24) cast() I24 { return i << 8 >> 8 }
+func (I24) nbits() int           { return 24 }
+func (I24) width() (w [24]uint8) { return }
+func (i I24) cast() I24          { return i << 8 >> 8 }
 
 // Set assigns v reduced to 24 bits to u.
 func (i *I24) Set[Int Integer](v Int) I24 { *i = I24(v).cast(); return *i }
@@ -7559,6 +8172,18 @@ func (i *I24) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I24.cast((*i &^ mask) | ((I24(v) << I24(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I24) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 24 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I24) At(lo int, hi ...int) Range[I24] {
@@ -7597,9 +8222,10 @@ type U25 uint32
 // AsU25 returns a U25 representing v reduced to 25 bits.
 func AsU25[Int Integer](v Int) U25 { return U25.cast(U25(v)) }
 
-func (U25) nbits() int  { return 25 }
-func (u U25) mask() U25 { return 0x1ffffff }
-func (u U25) cast() U25 { return u & u.mask() }
+func (U25) nbits() int           { return 25 }
+func (U25) width() (w [25]uint8) { return }
+func (u U25) mask() U25          { return 0x1ffffff }
+func (u U25) cast() U25          { return u & u.mask() }
 
 // Set assigns v reduced to 25 bits to u.
 func (u *U25) Set[Int Integer](v Int) U25 { *u = U25(v).cast(); return *u }
@@ -7715,6 +8341,18 @@ func (u *U25) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U25.cast((*u &^ mask) | ((U25(v) << U25(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U25) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 25 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U25) At(lo int, hi ...int) Range[U25] {
@@ -7753,8 +8391,9 @@ type I25 int32
 // AsI25 returns a I25 representing v reduced to 25 bits.
 func AsI25[Int Integer](v Int) I25 { return I25.cast(I25(v)) }
 
-func (I25) nbits() int  { return 25 }
-func (i I25) cast() I25 { return i << 7 >> 7 }
+func (I25) nbits() int           { return 25 }
+func (I25) width() (w [25]uint8) { return }
+func (i I25) cast() I25          { return i << 7 >> 7 }
 
 // Set assigns v reduced to 25 bits to u.
 func (i *I25) Set[Int Integer](v Int) I25 { *i = I25(v).cast(); return *i }
@@ -7875,6 +8514,18 @@ func (i *I25) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I25.cast((*i &^ mask) | ((I25(v) << I25(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I25) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 25 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I25) At(lo int, hi ...int) Range[I25] {
@@ -7913,9 +8564,10 @@ type U26 uint32
 // AsU26 returns a U26 representing v reduced to 26 bits.
 func AsU26[Int Integer](v Int) U26 { return U26.cast(U26(v)) }
 
-func (U26) nbits() int  { return 26 }
-func (u U26) mask() U26 { return 0x3ffffff }
-func (u U26) cast() U26 { return u & u.mask() }
+func (U26) nbits() int           { return 26 }
+func (U26) width() (w [26]uint8) { return }
+func (u U26) mask() U26          { return 0x3ffffff }
+func (u U26) cast() U26          { return u & u.mask() }
 
 // Set assigns v reduced to 26 bits to u.
 func (u *U26) Set[Int Integer](v Int) U26 { *u = U26(v).cast(); return *u }
@@ -8031,6 +8683,18 @@ func (u *U26) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U26.cast((*u &^ mask) | ((U26(v) << U26(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U26) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 26 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U26) At(lo int, hi ...int) Range[U26] {
@@ -8069,8 +8733,9 @@ type I26 int32
 // AsI26 returns a I26 representing v reduced to 26 bits.
 func AsI26[Int Integer](v Int) I26 { return I26.cast(I26(v)) }
 
-func (I26) nbits() int  { return 26 }
-func (i I26) cast() I26 { return i << 6 >> 6 }
+func (I26) nbits() int           { return 26 }
+func (I26) width() (w [26]uint8) { return }
+func (i I26) cast() I26          { return i << 6 >> 6 }
 
 // Set assigns v reduced to 26 bits to u.
 func (i *I26) Set[Int Integer](v Int) I26 { *i = I26(v).cast(); return *i }
@@ -8191,6 +8856,18 @@ func (i *I26) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I26.cast((*i &^ mask) | ((I26(v) << I26(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I26) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 26 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I26) At(lo int, hi ...int) Range[I26] {
@@ -8229,9 +8906,10 @@ type U27 uint32
 // AsU27 returns a U27 representing v reduced to 27 bits.
 func AsU27[Int Integer](v Int) U27 { return U27.cast(U27(v)) }
 
-func (U27) nbits() int  { return 27 }
-func (u U27) mask() U27 { return 0x7ffffff }
-func (u U27) cast() U27 { return u & u.mask() }
+func (U27) nbits() int           { return 27 }
+func (U27) width() (w [27]uint8) { return }
+func (u U27) mask() U27          { return 0x7ffffff }
+func (u U27) cast() U27          { return u & u.mask() }
 
 // Set assigns v reduced to 27 bits to u.
 func (u *U27) Set[Int Integer](v Int) U27 { *u = U27(v).cast(); return *u }
@@ -8347,6 +9025,18 @@ func (u *U27) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U27.cast((*u &^ mask) | ((U27(v) << U27(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U27) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 27 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U27) At(lo int, hi ...int) Range[U27] {
@@ -8385,8 +9075,9 @@ type I27 int32
 // AsI27 returns a I27 representing v reduced to 27 bits.
 func AsI27[Int Integer](v Int) I27 { return I27.cast(I27(v)) }
 
-func (I27) nbits() int  { return 27 }
-func (i I27) cast() I27 { return i << 5 >> 5 }
+func (I27) nbits() int           { return 27 }
+func (I27) width() (w [27]uint8) { return }
+func (i I27) cast() I27          { return i << 5 >> 5 }
 
 // Set assigns v reduced to 27 bits to u.
 func (i *I27) Set[Int Integer](v Int) I27 { *i = I27(v).cast(); return *i }
@@ -8507,6 +9198,18 @@ func (i *I27) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I27.cast((*i &^ mask) | ((I27(v) << I27(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I27) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 27 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I27) At(lo int, hi ...int) Range[I27] {
@@ -8545,9 +9248,10 @@ type U28 uint32
 // AsU28 returns a U28 representing v reduced to 28 bits.
 func AsU28[Int Integer](v Int) U28 { return U28.cast(U28(v)) }
 
-func (U28) nbits() int  { return 28 }
-func (u U28) mask() U28 { return 0xfffffff }
-func (u U28) cast() U28 { return u & u.mask() }
+func (U28) nbits() int           { return 28 }
+func (U28) width() (w [28]uint8) { return }
+func (u U28) mask() U28          { return 0xfffffff }
+func (u U28) cast() U28          { return u & u.mask() }
 
 // Set assigns v reduced to 28 bits to u.
 func (u *U28) Set[Int Integer](v Int) U28 { *u = U28(v).cast(); return *u }
@@ -8663,6 +9367,18 @@ func (u *U28) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U28.cast((*u &^ mask) | ((U28(v) << U28(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U28) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 28 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U28) At(lo int, hi ...int) Range[U28] {
@@ -8701,8 +9417,9 @@ type I28 int32
 // AsI28 returns a I28 representing v reduced to 28 bits.
 func AsI28[Int Integer](v Int) I28 { return I28.cast(I28(v)) }
 
-func (I28) nbits() int  { return 28 }
-func (i I28) cast() I28 { return i << 4 >> 4 }
+func (I28) nbits() int           { return 28 }
+func (I28) width() (w [28]uint8) { return }
+func (i I28) cast() I28          { return i << 4 >> 4 }
 
 // Set assigns v reduced to 28 bits to u.
 func (i *I28) Set[Int Integer](v Int) I28 { *i = I28(v).cast(); return *i }
@@ -8823,6 +9540,18 @@ func (i *I28) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I28.cast((*i &^ mask) | ((I28(v) << I28(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I28) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 28 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I28) At(lo int, hi ...int) Range[I28] {
@@ -8861,9 +9590,10 @@ type U29 uint32
 // AsU29 returns a U29 representing v reduced to 29 bits.
 func AsU29[Int Integer](v Int) U29 { return U29.cast(U29(v)) }
 
-func (U29) nbits() int  { return 29 }
-func (u U29) mask() U29 { return 0x1fffffff }
-func (u U29) cast() U29 { return u & u.mask() }
+func (U29) nbits() int           { return 29 }
+func (U29) width() (w [29]uint8) { return }
+func (u U29) mask() U29          { return 0x1fffffff }
+func (u U29) cast() U29          { return u & u.mask() }
 
 // Set assigns v reduced to 29 bits to u.
 func (u *U29) Set[Int Integer](v Int) U29 { *u = U29(v).cast(); return *u }
@@ -8979,6 +9709,18 @@ func (u *U29) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U29.cast((*u &^ mask) | ((U29(v) << U29(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U29) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 29 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U29) At(lo int, hi ...int) Range[U29] {
@@ -9017,8 +9759,9 @@ type I29 int32
 // AsI29 returns a I29 representing v reduced to 29 bits.
 func AsI29[Int Integer](v Int) I29 { return I29.cast(I29(v)) }
 
-func (I29) nbits() int  { return 29 }
-func (i I29) cast() I29 { return i << 3 >> 3 }
+func (I29) nbits() int           { return 29 }
+func (I29) width() (w [29]uint8) { return }
+func (i I29) cast() I29          { return i << 3 >> 3 }
 
 // Set assigns v reduced to 29 bits to u.
 func (i *I29) Set[Int Integer](v Int) I29 { *i = I29(v).cast(); return *i }
@@ -9139,6 +9882,18 @@ func (i *I29) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I29.cast((*i &^ mask) | ((I29(v) << I29(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I29) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 29 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I29) At(lo int, hi ...int) Range[I29] {
@@ -9177,9 +9932,10 @@ type U30 uint32
 // AsU30 returns a U30 representing v reduced to 30 bits.
 func AsU30[Int Integer](v Int) U30 { return U30.cast(U30(v)) }
 
-func (U30) nbits() int  { return 30 }
-func (u U30) mask() U30 { return 0x3fffffff }
-func (u U30) cast() U30 { return u & u.mask() }
+func (U30) nbits() int           { return 30 }
+func (U30) width() (w [30]uint8) { return }
+func (u U30) mask() U30          { return 0x3fffffff }
+func (u U30) cast() U30          { return u & u.mask() }
 
 // Set assigns v reduced to 30 bits to u.
 func (u *U30) Set[Int Integer](v Int) U30 { *u = U30(v).cast(); return *u }
@@ -9295,6 +10051,18 @@ func (u *U30) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U30.cast((*u &^ mask) | ((U30(v) << U30(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U30) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 30 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U30) At(lo int, hi ...int) Range[U30] {
@@ -9333,8 +10101,9 @@ type I30 int32
 // AsI30 returns a I30 representing v reduced to 30 bits.
 func AsI30[Int Integer](v Int) I30 { return I30.cast(I30(v)) }
 
-func (I30) nbits() int  { return 30 }
-func (i I30) cast() I30 { return i << 2 >> 2 }
+func (I30) nbits() int           { return 30 }
+func (I30) width() (w [30]uint8) { return }
+func (i I30) cast() I30          { return i << 2 >> 2 }
 
 // Set assigns v reduced to 30 bits to u.
 func (i *I30) Set[Int Integer](v Int) I30 { *i = I30(v).cast(); return *i }
@@ -9455,6 +10224,18 @@ func (i *I30) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I30.cast((*i &^ mask) | ((I30(v) << I30(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I30) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 30 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I30) At(lo int, hi ...int) Range[I30] {
@@ -9493,9 +10274,10 @@ type U31 uint32
 // AsU31 returns a U31 representing v reduced to 31 bits.
 func AsU31[Int Integer](v Int) U31 { return U31.cast(U31(v)) }
 
-func (U31) nbits() int  { return 31 }
-func (u U31) mask() U31 { return 0x7fffffff }
-func (u U31) cast() U31 { return u & u.mask() }
+func (U31) nbits() int           { return 31 }
+func (U31) width() (w [31]uint8) { return }
+func (u U31) mask() U31          { return 0x7fffffff }
+func (u U31) cast() U31          { return u & u.mask() }
 
 // Set assigns v reduced to 31 bits to u.
 func (u *U31) Set[Int Integer](v Int) U31 { *u = U31(v).cast(); return *u }
@@ -9611,6 +10393,18 @@ func (u *U31) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U31.cast((*u &^ mask) | ((U31(v) << U31(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U31) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 31 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U31) At(lo int, hi ...int) Range[U31] {
@@ -9649,8 +10443,9 @@ type I31 int32
 // AsI31 returns a I31 representing v reduced to 31 bits.
 func AsI31[Int Integer](v Int) I31 { return I31.cast(I31(v)) }
 
-func (I31) nbits() int  { return 31 }
-func (i I31) cast() I31 { return i << 1 >> 1 }
+func (I31) nbits() int           { return 31 }
+func (I31) width() (w [31]uint8) { return }
+func (i I31) cast() I31          { return i << 1 >> 1 }
 
 // Set assigns v reduced to 31 bits to u.
 func (i *I31) Set[Int Integer](v Int) I31 { *i = I31(v).cast(); return *i }
@@ -9771,6 +10566,18 @@ func (i *I31) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I31.cast((*i &^ mask) | ((I31(v) << I31(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I31) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 31 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I31) At(lo int, hi ...int) Range[I31] {
@@ -9809,9 +10616,10 @@ type U32 uint32
 // AsU32 returns a U32 representing v reduced to 32 bits.
 func AsU32[Int Integer](v Int) U32 { return U32.cast(U32(v)) }
 
-func (U32) nbits() int  { return 32 }
-func (u U32) mask() U32 { return 0xffffffff }
-func (u U32) cast() U32 { return u & u.mask() }
+func (U32) nbits() int           { return 32 }
+func (U32) width() (w [32]uint8) { return }
+func (u U32) mask() U32          { return 0xffffffff }
+func (u U32) cast() U32          { return u & u.mask() }
 
 // Set assigns v reduced to 32 bits to u.
 func (u *U32) Set[Int Integer](v Int) U32 { *u = U32(v).cast(); return *u }
@@ -9927,6 +10735,18 @@ func (u *U32) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U32.cast((*u &^ mask) | ((U32(v) << U32(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U32) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 32 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U32) At(lo int, hi ...int) Range[U32] {
@@ -9965,8 +10785,9 @@ type I32 int32
 // AsI32 returns a I32 representing v reduced to 32 bits.
 func AsI32[Int Integer](v Int) I32 { return I32.cast(I32(v)) }
 
-func (I32) nbits() int  { return 32 }
-func (i I32) cast() I32 { return i }
+func (I32) nbits() int           { return 32 }
+func (I32) width() (w [32]uint8) { return }
+func (i I32) cast() I32          { return i }
 
 // Set assigns v reduced to 32 bits to u.
 func (i *I32) Set[Int Integer](v Int) I32 { *i = I32(v).cast(); return *i }
@@ -10087,6 +10908,18 @@ func (i *I32) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I32.cast((*i &^ mask) | ((I32(v) << I32(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I32) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 32 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I32) At(lo int, hi ...int) Range[I32] {
@@ -10125,9 +10958,10 @@ type U33 uint64
 // AsU33 returns a U33 representing v reduced to 33 bits.
 func AsU33[Int Integer](v Int) U33 { return U33.cast(U33(v)) }
 
-func (U33) nbits() int  { return 33 }
-func (u U33) mask() U33 { return 0x1ffffffff }
-func (u U33) cast() U33 { return u & u.mask() }
+func (U33) nbits() int           { return 33 }
+func (U33) width() (w [33]uint8) { return }
+func (u U33) mask() U33          { return 0x1ffffffff }
+func (u U33) cast() U33          { return u & u.mask() }
 
 // Set assigns v reduced to 33 bits to u.
 func (u *U33) Set[Int Integer](v Int) U33 { *u = U33(v).cast(); return *u }
@@ -10243,6 +11077,18 @@ func (u *U33) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U33.cast((*u &^ mask) | ((U33(v) << U33(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U33) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 33 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U33) At(lo int, hi ...int) Range[U33] {
@@ -10281,8 +11127,9 @@ type I33 int64
 // AsI33 returns a I33 representing v reduced to 33 bits.
 func AsI33[Int Integer](v Int) I33 { return I33.cast(I33(v)) }
 
-func (I33) nbits() int  { return 33 }
-func (i I33) cast() I33 { return i << 31 >> 31 }
+func (I33) nbits() int           { return 33 }
+func (I33) width() (w [33]uint8) { return }
+func (i I33) cast() I33          { return i << 31 >> 31 }
 
 // Set assigns v reduced to 33 bits to u.
 func (i *I33) Set[Int Integer](v Int) I33 { *i = I33(v).cast(); return *i }
@@ -10403,6 +11250,18 @@ func (i *I33) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I33.cast((*i &^ mask) | ((I33(v) << I33(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I33) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 33 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I33) At(lo int, hi ...int) Range[I33] {
@@ -10441,9 +11300,10 @@ type U34 uint64
 // AsU34 returns a U34 representing v reduced to 34 bits.
 func AsU34[Int Integer](v Int) U34 { return U34.cast(U34(v)) }
 
-func (U34) nbits() int  { return 34 }
-func (u U34) mask() U34 { return 0x3ffffffff }
-func (u U34) cast() U34 { return u & u.mask() }
+func (U34) nbits() int           { return 34 }
+func (U34) width() (w [34]uint8) { return }
+func (u U34) mask() U34          { return 0x3ffffffff }
+func (u U34) cast() U34          { return u & u.mask() }
 
 // Set assigns v reduced to 34 bits to u.
 func (u *U34) Set[Int Integer](v Int) U34 { *u = U34(v).cast(); return *u }
@@ -10559,6 +11419,18 @@ func (u *U34) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U34.cast((*u &^ mask) | ((U34(v) << U34(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U34) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 34 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U34) At(lo int, hi ...int) Range[U34] {
@@ -10597,8 +11469,9 @@ type I34 int64
 // AsI34 returns a I34 representing v reduced to 34 bits.
 func AsI34[Int Integer](v Int) I34 { return I34.cast(I34(v)) }
 
-func (I34) nbits() int  { return 34 }
-func (i I34) cast() I34 { return i << 30 >> 30 }
+func (I34) nbits() int           { return 34 }
+func (I34) width() (w [34]uint8) { return }
+func (i I34) cast() I34          { return i << 30 >> 30 }
 
 // Set assigns v reduced to 34 bits to u.
 func (i *I34) Set[Int Integer](v Int) I34 { *i = I34(v).cast(); return *i }
@@ -10719,6 +11592,18 @@ func (i *I34) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I34.cast((*i &^ mask) | ((I34(v) << I34(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I34) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 34 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I34) At(lo int, hi ...int) Range[I34] {
@@ -10757,9 +11642,10 @@ type U35 uint64
 // AsU35 returns a U35 representing v reduced to 35 bits.
 func AsU35[Int Integer](v Int) U35 { return U35.cast(U35(v)) }
 
-func (U35) nbits() int  { return 35 }
-func (u U35) mask() U35 { return 0x7ffffffff }
-func (u U35) cast() U35 { return u & u.mask() }
+func (U35) nbits() int           { return 35 }
+func (U35) width() (w [35]uint8) { return }
+func (u U35) mask() U35          { return 0x7ffffffff }
+func (u U35) cast() U35          { return u & u.mask() }
 
 // Set assigns v reduced to 35 bits to u.
 func (u *U35) Set[Int Integer](v Int) U35 { *u = U35(v).cast(); return *u }
@@ -10875,6 +11761,18 @@ func (u *U35) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U35.cast((*u &^ mask) | ((U35(v) << U35(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U35) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 35 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U35) At(lo int, hi ...int) Range[U35] {
@@ -10913,8 +11811,9 @@ type I35 int64
 // AsI35 returns a I35 representing v reduced to 35 bits.
 func AsI35[Int Integer](v Int) I35 { return I35.cast(I35(v)) }
 
-func (I35) nbits() int  { return 35 }
-func (i I35) cast() I35 { return i << 29 >> 29 }
+func (I35) nbits() int           { return 35 }
+func (I35) width() (w [35]uint8) { return }
+func (i I35) cast() I35          { return i << 29 >> 29 }
 
 // Set assigns v reduced to 35 bits to u.
 func (i *I35) Set[Int Integer](v Int) I35 { *i = I35(v).cast(); return *i }
@@ -11035,6 +11934,18 @@ func (i *I35) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I35.cast((*i &^ mask) | ((I35(v) << I35(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I35) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 35 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I35) At(lo int, hi ...int) Range[I35] {
@@ -11073,9 +11984,10 @@ type U36 uint64
 // AsU36 returns a U36 representing v reduced to 36 bits.
 func AsU36[Int Integer](v Int) U36 { return U36.cast(U36(v)) }
 
-func (U36) nbits() int  { return 36 }
-func (u U36) mask() U36 { return 0xfffffffff }
-func (u U36) cast() U36 { return u & u.mask() }
+func (U36) nbits() int           { return 36 }
+func (U36) width() (w [36]uint8) { return }
+func (u U36) mask() U36          { return 0xfffffffff }
+func (u U36) cast() U36          { return u & u.mask() }
 
 // Set assigns v reduced to 36 bits to u.
 func (u *U36) Set[Int Integer](v Int) U36 { *u = U36(v).cast(); return *u }
@@ -11191,6 +12103,18 @@ func (u *U36) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U36.cast((*u &^ mask) | ((U36(v) << U36(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U36) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 36 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U36) At(lo int, hi ...int) Range[U36] {
@@ -11229,8 +12153,9 @@ type I36 int64
 // AsI36 returns a I36 representing v reduced to 36 bits.
 func AsI36[Int Integer](v Int) I36 { return I36.cast(I36(v)) }
 
-func (I36) nbits() int  { return 36 }
-func (i I36) cast() I36 { return i << 28 >> 28 }
+func (I36) nbits() int           { return 36 }
+func (I36) width() (w [36]uint8) { return }
+func (i I36) cast() I36          { return i << 28 >> 28 }
 
 // Set assigns v reduced to 36 bits to u.
 func (i *I36) Set[Int Integer](v Int) I36 { *i = I36(v).cast(); return *i }
@@ -11351,6 +12276,18 @@ func (i *I36) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I36.cast((*i &^ mask) | ((I36(v) << I36(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I36) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 36 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I36) At(lo int, hi ...int) Range[I36] {
@@ -11389,9 +12326,10 @@ type U37 uint64
 // AsU37 returns a U37 representing v reduced to 37 bits.
 func AsU37[Int Integer](v Int) U37 { return U37.cast(U37(v)) }
 
-func (U37) nbits() int  { return 37 }
-func (u U37) mask() U37 { return 0x1fffffffff }
-func (u U37) cast() U37 { return u & u.mask() }
+func (U37) nbits() int           { return 37 }
+func (U37) width() (w [37]uint8) { return }
+func (u U37) mask() U37          { return 0x1fffffffff }
+func (u U37) cast() U37          { return u & u.mask() }
 
 // Set assigns v reduced to 37 bits to u.
 func (u *U37) Set[Int Integer](v Int) U37 { *u = U37(v).cast(); return *u }
@@ -11507,6 +12445,18 @@ func (u *U37) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U37.cast((*u &^ mask) | ((U37(v) << U37(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U37) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 37 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U37) At(lo int, hi ...int) Range[U37] {
@@ -11545,8 +12495,9 @@ type I37 int64
 // AsI37 returns a I37 representing v reduced to 37 bits.
 func AsI37[Int Integer](v Int) I37 { return I37.cast(I37(v)) }
 
-func (I37) nbits() int  { return 37 }
-func (i I37) cast() I37 { return i << 27 >> 27 }
+func (I37) nbits() int           { return 37 }
+func (I37) width() (w [37]uint8) { return }
+func (i I37) cast() I37          { return i << 27 >> 27 }
 
 // Set assigns v reduced to 37 bits to u.
 func (i *I37) Set[Int Integer](v Int) I37 { *i = I37(v).cast(); return *i }
@@ -11667,6 +12618,18 @@ func (i *I37) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I37.cast((*i &^ mask) | ((I37(v) << I37(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I37) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 37 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I37) At(lo int, hi ...int) Range[I37] {
@@ -11705,9 +12668,10 @@ type U38 uint64
 // AsU38 returns a U38 representing v reduced to 38 bits.
 func AsU38[Int Integer](v Int) U38 { return U38.cast(U38(v)) }
 
-func (U38) nbits() int  { return 38 }
-func (u U38) mask() U38 { return 0x3fffffffff }
-func (u U38) cast() U38 { return u & u.mask() }
+func (U38) nbits() int           { return 38 }
+func (U38) width() (w [38]uint8) { return }
+func (u U38) mask() U38          { return 0x3fffffffff }
+func (u U38) cast() U38          { return u & u.mask() }
 
 // Set assigns v reduced to 38 bits to u.
 func (u *U38) Set[Int Integer](v Int) U38 { *u = U38(v).cast(); return *u }
@@ -11823,6 +12787,18 @@ func (u *U38) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U38.cast((*u &^ mask) | ((U38(v) << U38(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U38) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 38 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U38) At(lo int, hi ...int) Range[U38] {
@@ -11861,8 +12837,9 @@ type I38 int64
 // AsI38 returns a I38 representing v reduced to 38 bits.
 func AsI38[Int Integer](v Int) I38 { return I38.cast(I38(v)) }
 
-func (I38) nbits() int  { return 38 }
-func (i I38) cast() I38 { return i << 26 >> 26 }
+func (I38) nbits() int           { return 38 }
+func (I38) width() (w [38]uint8) { return }
+func (i I38) cast() I38          { return i << 26 >> 26 }
 
 // Set assigns v reduced to 38 bits to u.
 func (i *I38) Set[Int Integer](v Int) I38 { *i = I38(v).cast(); return *i }
@@ -11983,6 +12960,18 @@ func (i *I38) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I38.cast((*i &^ mask) | ((I38(v) << I38(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I38) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 38 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I38) At(lo int, hi ...int) Range[I38] {
@@ -12021,9 +13010,10 @@ type U39 uint64
 // AsU39 returns a U39 representing v reduced to 39 bits.
 func AsU39[Int Integer](v Int) U39 { return U39.cast(U39(v)) }
 
-func (U39) nbits() int  { return 39 }
-func (u U39) mask() U39 { return 0x7fffffffff }
-func (u U39) cast() U39 { return u & u.mask() }
+func (U39) nbits() int           { return 39 }
+func (U39) width() (w [39]uint8) { return }
+func (u U39) mask() U39          { return 0x7fffffffff }
+func (u U39) cast() U39          { return u & u.mask() }
 
 // Set assigns v reduced to 39 bits to u.
 func (u *U39) Set[Int Integer](v Int) U39 { *u = U39(v).cast(); return *u }
@@ -12139,6 +13129,18 @@ func (u *U39) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U39.cast((*u &^ mask) | ((U39(v) << U39(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U39) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 39 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U39) At(lo int, hi ...int) Range[U39] {
@@ -12177,8 +13179,9 @@ type I39 int64
 // AsI39 returns a I39 representing v reduced to 39 bits.
 func AsI39[Int Integer](v Int) I39 { return I39.cast(I39(v)) }
 
-func (I39) nbits() int  { return 39 }
-func (i I39) cast() I39 { return i << 25 >> 25 }
+func (I39) nbits() int           { return 39 }
+func (I39) width() (w [39]uint8) { return }
+func (i I39) cast() I39          { return i << 25 >> 25 }
 
 // Set assigns v reduced to 39 bits to u.
 func (i *I39) Set[Int Integer](v Int) I39 { *i = I39(v).cast(); return *i }
@@ -12299,6 +13302,18 @@ func (i *I39) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I39.cast((*i &^ mask) | ((I39(v) << I39(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I39) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 39 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I39) At(lo int, hi ...int) Range[I39] {
@@ -12337,9 +13352,10 @@ type U40 uint64
 // AsU40 returns a U40 representing v reduced to 40 bits.
 func AsU40[Int Integer](v Int) U40 { return U40.cast(U40(v)) }
 
-func (U40) nbits() int  { return 40 }
-func (u U40) mask() U40 { return 0xffffffffff }
-func (u U40) cast() U40 { return u & u.mask() }
+func (U40) nbits() int           { return 40 }
+func (U40) width() (w [40]uint8) { return }
+func (u U40) mask() U40          { return 0xffffffffff }
+func (u U40) cast() U40          { return u & u.mask() }
 
 // Set assigns v reduced to 40 bits to u.
 func (u *U40) Set[Int Integer](v Int) U40 { *u = U40(v).cast(); return *u }
@@ -12455,6 +13471,18 @@ func (u *U40) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U40.cast((*u &^ mask) | ((U40(v) << U40(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U40) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 40 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U40) At(lo int, hi ...int) Range[U40] {
@@ -12493,8 +13521,9 @@ type I40 int64
 // AsI40 returns a I40 representing v reduced to 40 bits.
 func AsI40[Int Integer](v Int) I40 { return I40.cast(I40(v)) }
 
-func (I40) nbits() int  { return 40 }
-func (i I40) cast() I40 { return i << 24 >> 24 }
+func (I40) nbits() int           { return 40 }
+func (I40) width() (w [40]uint8) { return }
+func (i I40) cast() I40          { return i << 24 >> 24 }
 
 // Set assigns v reduced to 40 bits to u.
 func (i *I40) Set[Int Integer](v Int) I40 { *i = I40(v).cast(); return *i }
@@ -12615,6 +13644,18 @@ func (i *I40) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I40.cast((*i &^ mask) | ((I40(v) << I40(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I40) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 40 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I40) At(lo int, hi ...int) Range[I40] {
@@ -12653,9 +13694,10 @@ type U41 uint64
 // AsU41 returns a U41 representing v reduced to 41 bits.
 func AsU41[Int Integer](v Int) U41 { return U41.cast(U41(v)) }
 
-func (U41) nbits() int  { return 41 }
-func (u U41) mask() U41 { return 0x1ffffffffff }
-func (u U41) cast() U41 { return u & u.mask() }
+func (U41) nbits() int           { return 41 }
+func (U41) width() (w [41]uint8) { return }
+func (u U41) mask() U41          { return 0x1ffffffffff }
+func (u U41) cast() U41          { return u & u.mask() }
 
 // Set assigns v reduced to 41 bits to u.
 func (u *U41) Set[Int Integer](v Int) U41 { *u = U41(v).cast(); return *u }
@@ -12771,6 +13813,18 @@ func (u *U41) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U41.cast((*u &^ mask) | ((U41(v) << U41(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U41) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 41 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U41) At(lo int, hi ...int) Range[U41] {
@@ -12809,8 +13863,9 @@ type I41 int64
 // AsI41 returns a I41 representing v reduced to 41 bits.
 func AsI41[Int Integer](v Int) I41 { return I41.cast(I41(v)) }
 
-func (I41) nbits() int  { return 41 }
-func (i I41) cast() I41 { return i << 23 >> 23 }
+func (I41) nbits() int           { return 41 }
+func (I41) width() (w [41]uint8) { return }
+func (i I41) cast() I41          { return i << 23 >> 23 }
 
 // Set assigns v reduced to 41 bits to u.
 func (i *I41) Set[Int Integer](v Int) I41 { *i = I41(v).cast(); return *i }
@@ -12931,6 +13986,18 @@ func (i *I41) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I41.cast((*i &^ mask) | ((I41(v) << I41(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I41) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 41 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I41) At(lo int, hi ...int) Range[I41] {
@@ -12969,9 +14036,10 @@ type U42 uint64
 // AsU42 returns a U42 representing v reduced to 42 bits.
 func AsU42[Int Integer](v Int) U42 { return U42.cast(U42(v)) }
 
-func (U42) nbits() int  { return 42 }
-func (u U42) mask() U42 { return 0x3ffffffffff }
-func (u U42) cast() U42 { return u & u.mask() }
+func (U42) nbits() int           { return 42 }
+func (U42) width() (w [42]uint8) { return }
+func (u U42) mask() U42          { return 0x3ffffffffff }
+func (u U42) cast() U42          { return u & u.mask() }
 
 // Set assigns v reduced to 42 bits to u.
 func (u *U42) Set[Int Integer](v Int) U42 { *u = U42(v).cast(); return *u }
@@ -13087,6 +14155,18 @@ func (u *U42) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U42.cast((*u &^ mask) | ((U42(v) << U42(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U42) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 42 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U42) At(lo int, hi ...int) Range[U42] {
@@ -13125,8 +14205,9 @@ type I42 int64
 // AsI42 returns a I42 representing v reduced to 42 bits.
 func AsI42[Int Integer](v Int) I42 { return I42.cast(I42(v)) }
 
-func (I42) nbits() int  { return 42 }
-func (i I42) cast() I42 { return i << 22 >> 22 }
+func (I42) nbits() int           { return 42 }
+func (I42) width() (w [42]uint8) { return }
+func (i I42) cast() I42          { return i << 22 >> 22 }
 
 // Set assigns v reduced to 42 bits to u.
 func (i *I42) Set[Int Integer](v Int) I42 { *i = I42(v).cast(); return *i }
@@ -13247,6 +14328,18 @@ func (i *I42) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I42.cast((*i &^ mask) | ((I42(v) << I42(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I42) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 42 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I42) At(lo int, hi ...int) Range[I42] {
@@ -13285,9 +14378,10 @@ type U43 uint64
 // AsU43 returns a U43 representing v reduced to 43 bits.
 func AsU43[Int Integer](v Int) U43 { return U43.cast(U43(v)) }
 
-func (U43) nbits() int  { return 43 }
-func (u U43) mask() U43 { return 0x7ffffffffff }
-func (u U43) cast() U43 { return u & u.mask() }
+func (U43) nbits() int           { return 43 }
+func (U43) width() (w [43]uint8) { return }
+func (u U43) mask() U43          { return 0x7ffffffffff }
+func (u U43) cast() U43          { return u & u.mask() }
 
 // Set assigns v reduced to 43 bits to u.
 func (u *U43) Set[Int Integer](v Int) U43 { *u = U43(v).cast(); return *u }
@@ -13403,6 +14497,18 @@ func (u *U43) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U43.cast((*u &^ mask) | ((U43(v) << U43(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U43) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 43 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U43) At(lo int, hi ...int) Range[U43] {
@@ -13441,8 +14547,9 @@ type I43 int64
 // AsI43 returns a I43 representing v reduced to 43 bits.
 func AsI43[Int Integer](v Int) I43 { return I43.cast(I43(v)) }
 
-func (I43) nbits() int  { return 43 }
-func (i I43) cast() I43 { return i << 21 >> 21 }
+func (I43) nbits() int           { return 43 }
+func (I43) width() (w [43]uint8) { return }
+func (i I43) cast() I43          { return i << 21 >> 21 }
 
 // Set assigns v reduced to 43 bits to u.
 func (i *I43) Set[Int Integer](v Int) I43 { *i = I43(v).cast(); return *i }
@@ -13563,6 +14670,18 @@ func (i *I43) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I43.cast((*i &^ mask) | ((I43(v) << I43(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I43) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 43 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I43) At(lo int, hi ...int) Range[I43] {
@@ -13601,9 +14720,10 @@ type U44 uint64
 // AsU44 returns a U44 representing v reduced to 44 bits.
 func AsU44[Int Integer](v Int) U44 { return U44.cast(U44(v)) }
 
-func (U44) nbits() int  { return 44 }
-func (u U44) mask() U44 { return 0xfffffffffff }
-func (u U44) cast() U44 { return u & u.mask() }
+func (U44) nbits() int           { return 44 }
+func (U44) width() (w [44]uint8) { return }
+func (u U44) mask() U44          { return 0xfffffffffff }
+func (u U44) cast() U44          { return u & u.mask() }
 
 // Set assigns v reduced to 44 bits to u.
 func (u *U44) Set[Int Integer](v Int) U44 { *u = U44(v).cast(); return *u }
@@ -13719,6 +14839,18 @@ func (u *U44) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U44.cast((*u &^ mask) | ((U44(v) << U44(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U44) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 44 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U44) At(lo int, hi ...int) Range[U44] {
@@ -13757,8 +14889,9 @@ type I44 int64
 // AsI44 returns a I44 representing v reduced to 44 bits.
 func AsI44[Int Integer](v Int) I44 { return I44.cast(I44(v)) }
 
-func (I44) nbits() int  { return 44 }
-func (i I44) cast() I44 { return i << 20 >> 20 }
+func (I44) nbits() int           { return 44 }
+func (I44) width() (w [44]uint8) { return }
+func (i I44) cast() I44          { return i << 20 >> 20 }
 
 // Set assigns v reduced to 44 bits to u.
 func (i *I44) Set[Int Integer](v Int) I44 { *i = I44(v).cast(); return *i }
@@ -13879,6 +15012,18 @@ func (i *I44) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I44.cast((*i &^ mask) | ((I44(v) << I44(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I44) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 44 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I44) At(lo int, hi ...int) Range[I44] {
@@ -13917,9 +15062,10 @@ type U45 uint64
 // AsU45 returns a U45 representing v reduced to 45 bits.
 func AsU45[Int Integer](v Int) U45 { return U45.cast(U45(v)) }
 
-func (U45) nbits() int  { return 45 }
-func (u U45) mask() U45 { return 0x1fffffffffff }
-func (u U45) cast() U45 { return u & u.mask() }
+func (U45) nbits() int           { return 45 }
+func (U45) width() (w [45]uint8) { return }
+func (u U45) mask() U45          { return 0x1fffffffffff }
+func (u U45) cast() U45          { return u & u.mask() }
 
 // Set assigns v reduced to 45 bits to u.
 func (u *U45) Set[Int Integer](v Int) U45 { *u = U45(v).cast(); return *u }
@@ -14035,6 +15181,18 @@ func (u *U45) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U45.cast((*u &^ mask) | ((U45(v) << U45(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U45) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 45 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U45) At(lo int, hi ...int) Range[U45] {
@@ -14073,8 +15231,9 @@ type I45 int64
 // AsI45 returns a I45 representing v reduced to 45 bits.
 func AsI45[Int Integer](v Int) I45 { return I45.cast(I45(v)) }
 
-func (I45) nbits() int  { return 45 }
-func (i I45) cast() I45 { return i << 19 >> 19 }
+func (I45) nbits() int           { return 45 }
+func (I45) width() (w [45]uint8) { return }
+func (i I45) cast() I45          { return i << 19 >> 19 }
 
 // Set assigns v reduced to 45 bits to u.
 func (i *I45) Set[Int Integer](v Int) I45 { *i = I45(v).cast(); return *i }
@@ -14195,6 +15354,18 @@ func (i *I45) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I45.cast((*i &^ mask) | ((I45(v) << I45(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I45) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 45 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I45) At(lo int, hi ...int) Range[I45] {
@@ -14233,9 +15404,10 @@ type U46 uint64
 // AsU46 returns a U46 representing v reduced to 46 bits.
 func AsU46[Int Integer](v Int) U46 { return U46.cast(U46(v)) }
 
-func (U46) nbits() int  { return 46 }
-func (u U46) mask() U46 { return 0x3fffffffffff }
-func (u U46) cast() U46 { return u & u.mask() }
+func (U46) nbits() int           { return 46 }
+func (U46) width() (w [46]uint8) { return }
+func (u U46) mask() U46          { return 0x3fffffffffff }
+func (u U46) cast() U46          { return u & u.mask() }
 
 // Set assigns v reduced to 46 bits to u.
 func (u *U46) Set[Int Integer](v Int) U46 { *u = U46(v).cast(); return *u }
@@ -14351,6 +15523,18 @@ func (u *U46) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U46.cast((*u &^ mask) | ((U46(v) << U46(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U46) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 46 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U46) At(lo int, hi ...int) Range[U46] {
@@ -14389,8 +15573,9 @@ type I46 int64
 // AsI46 returns a I46 representing v reduced to 46 bits.
 func AsI46[Int Integer](v Int) I46 { return I46.cast(I46(v)) }
 
-func (I46) nbits() int  { return 46 }
-func (i I46) cast() I46 { return i << 18 >> 18 }
+func (I46) nbits() int           { return 46 }
+func (I46) width() (w [46]uint8) { return }
+func (i I46) cast() I46          { return i << 18 >> 18 }
 
 // Set assigns v reduced to 46 bits to u.
 func (i *I46) Set[Int Integer](v Int) I46 { *i = I46(v).cast(); return *i }
@@ -14511,6 +15696,18 @@ func (i *I46) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I46.cast((*i &^ mask) | ((I46(v) << I46(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I46) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 46 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I46) At(lo int, hi ...int) Range[I46] {
@@ -14549,9 +15746,10 @@ type U47 uint64
 // AsU47 returns a U47 representing v reduced to 47 bits.
 func AsU47[Int Integer](v Int) U47 { return U47.cast(U47(v)) }
 
-func (U47) nbits() int  { return 47 }
-func (u U47) mask() U47 { return 0x7fffffffffff }
-func (u U47) cast() U47 { return u & u.mask() }
+func (U47) nbits() int           { return 47 }
+func (U47) width() (w [47]uint8) { return }
+func (u U47) mask() U47          { return 0x7fffffffffff }
+func (u U47) cast() U47          { return u & u.mask() }
 
 // Set assigns v reduced to 47 bits to u.
 func (u *U47) Set[Int Integer](v Int) U47 { *u = U47(v).cast(); return *u }
@@ -14667,6 +15865,18 @@ func (u *U47) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U47.cast((*u &^ mask) | ((U47(v) << U47(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U47) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 47 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U47) At(lo int, hi ...int) Range[U47] {
@@ -14705,8 +15915,9 @@ type I47 int64
 // AsI47 returns a I47 representing v reduced to 47 bits.
 func AsI47[Int Integer](v Int) I47 { return I47.cast(I47(v)) }
 
-func (I47) nbits() int  { return 47 }
-func (i I47) cast() I47 { return i << 17 >> 17 }
+func (I47) nbits() int           { return 47 }
+func (I47) width() (w [47]uint8) { return }
+func (i I47) cast() I47          { return i << 17 >> 17 }
 
 // Set assigns v reduced to 47 bits to u.
 func (i *I47) Set[Int Integer](v Int) I47 { *i = I47(v).cast(); return *i }
@@ -14827,6 +16038,18 @@ func (i *I47) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I47.cast((*i &^ mask) | ((I47(v) << I47(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I47) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 47 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I47) At(lo int, hi ...int) Range[I47] {
@@ -14865,9 +16088,10 @@ type U48 uint64
 // AsU48 returns a U48 representing v reduced to 48 bits.
 func AsU48[Int Integer](v Int) U48 { return U48.cast(U48(v)) }
 
-func (U48) nbits() int  { return 48 }
-func (u U48) mask() U48 { return 0xffffffffffff }
-func (u U48) cast() U48 { return u & u.mask() }
+func (U48) nbits() int           { return 48 }
+func (U48) width() (w [48]uint8) { return }
+func (u U48) mask() U48          { return 0xffffffffffff }
+func (u U48) cast() U48          { return u & u.mask() }
 
 // Set assigns v reduced to 48 bits to u.
 func (u *U48) Set[Int Integer](v Int) U48 { *u = U48(v).cast(); return *u }
@@ -14983,6 +16207,18 @@ func (u *U48) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U48.cast((*u &^ mask) | ((U48(v) << U48(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U48) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 48 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U48) At(lo int, hi ...int) Range[U48] {
@@ -15021,8 +16257,9 @@ type I48 int64
 // AsI48 returns a I48 representing v reduced to 48 bits.
 func AsI48[Int Integer](v Int) I48 { return I48.cast(I48(v)) }
 
-func (I48) nbits() int  { return 48 }
-func (i I48) cast() I48 { return i << 16 >> 16 }
+func (I48) nbits() int           { return 48 }
+func (I48) width() (w [48]uint8) { return }
+func (i I48) cast() I48          { return i << 16 >> 16 }
 
 // Set assigns v reduced to 48 bits to u.
 func (i *I48) Set[Int Integer](v Int) I48 { *i = I48(v).cast(); return *i }
@@ -15143,6 +16380,18 @@ func (i *I48) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I48.cast((*i &^ mask) | ((I48(v) << I48(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I48) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 48 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I48) At(lo int, hi ...int) Range[I48] {
@@ -15181,9 +16430,10 @@ type U49 uint64
 // AsU49 returns a U49 representing v reduced to 49 bits.
 func AsU49[Int Integer](v Int) U49 { return U49.cast(U49(v)) }
 
-func (U49) nbits() int  { return 49 }
-func (u U49) mask() U49 { return 0x1ffffffffffff }
-func (u U49) cast() U49 { return u & u.mask() }
+func (U49) nbits() int           { return 49 }
+func (U49) width() (w [49]uint8) { return }
+func (u U49) mask() U49          { return 0x1ffffffffffff }
+func (u U49) cast() U49          { return u & u.mask() }
 
 // Set assigns v reduced to 49 bits to u.
 func (u *U49) Set[Int Integer](v Int) U49 { *u = U49(v).cast(); return *u }
@@ -15299,6 +16549,18 @@ func (u *U49) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U49.cast((*u &^ mask) | ((U49(v) << U49(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U49) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 49 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U49) At(lo int, hi ...int) Range[U49] {
@@ -15337,8 +16599,9 @@ type I49 int64
 // AsI49 returns a I49 representing v reduced to 49 bits.
 func AsI49[Int Integer](v Int) I49 { return I49.cast(I49(v)) }
 
-func (I49) nbits() int  { return 49 }
-func (i I49) cast() I49 { return i << 15 >> 15 }
+func (I49) nbits() int           { return 49 }
+func (I49) width() (w [49]uint8) { return }
+func (i I49) cast() I49          { return i << 15 >> 15 }
 
 // Set assigns v reduced to 49 bits to u.
 func (i *I49) Set[Int Integer](v Int) I49 { *i = I49(v).cast(); return *i }
@@ -15459,6 +16722,18 @@ func (i *I49) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I49.cast((*i &^ mask) | ((I49(v) << I49(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I49) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 49 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I49) At(lo int, hi ...int) Range[I49] {
@@ -15497,9 +16772,10 @@ type U50 uint64
 // AsU50 returns a U50 representing v reduced to 50 bits.
 func AsU50[Int Integer](v Int) U50 { return U50.cast(U50(v)) }
 
-func (U50) nbits() int  { return 50 }
-func (u U50) mask() U50 { return 0x3ffffffffffff }
-func (u U50) cast() U50 { return u & u.mask() }
+func (U50) nbits() int           { return 50 }
+func (U50) width() (w [50]uint8) { return }
+func (u U50) mask() U50          { return 0x3ffffffffffff }
+func (u U50) cast() U50          { return u & u.mask() }
 
 // Set assigns v reduced to 50 bits to u.
 func (u *U50) Set[Int Integer](v Int) U50 { *u = U50(v).cast(); return *u }
@@ -15615,6 +16891,18 @@ func (u *U50) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U50.cast((*u &^ mask) | ((U50(v) << U50(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U50) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 50 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U50) At(lo int, hi ...int) Range[U50] {
@@ -15653,8 +16941,9 @@ type I50 int64
 // AsI50 returns a I50 representing v reduced to 50 bits.
 func AsI50[Int Integer](v Int) I50 { return I50.cast(I50(v)) }
 
-func (I50) nbits() int  { return 50 }
-func (i I50) cast() I50 { return i << 14 >> 14 }
+func (I50) nbits() int           { return 50 }
+func (I50) width() (w [50]uint8) { return }
+func (i I50) cast() I50          { return i << 14 >> 14 }
 
 // Set assigns v reduced to 50 bits to u.
 func (i *I50) Set[Int Integer](v Int) I50 { *i = I50(v).cast(); return *i }
@@ -15775,6 +17064,18 @@ func (i *I50) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I50.cast((*i &^ mask) | ((I50(v) << I50(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I50) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 50 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I50) At(lo int, hi ...int) Range[I50] {
@@ -15813,9 +17114,10 @@ type U51 uint64
 // AsU51 returns a U51 representing v reduced to 51 bits.
 func AsU51[Int Integer](v Int) U51 { return U51.cast(U51(v)) }
 
-func (U51) nbits() int  { return 51 }
-func (u U51) mask() U51 { return 0x7ffffffffffff }
-func (u U51) cast() U51 { return u & u.mask() }
+func (U51) nbits() int           { return 51 }
+func (U51) width() (w [51]uint8) { return }
+func (u U51) mask() U51          { return 0x7ffffffffffff }
+func (u U51) cast() U51          { return u & u.mask() }
 
 // Set assigns v reduced to 51 bits to u.
 func (u *U51) Set[Int Integer](v Int) U51 { *u = U51(v).cast(); return *u }
@@ -15931,6 +17233,18 @@ func (u *U51) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U51.cast((*u &^ mask) | ((U51(v) << U51(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U51) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 51 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U51) At(lo int, hi ...int) Range[U51] {
@@ -15969,8 +17283,9 @@ type I51 int64
 // AsI51 returns a I51 representing v reduced to 51 bits.
 func AsI51[Int Integer](v Int) I51 { return I51.cast(I51(v)) }
 
-func (I51) nbits() int  { return 51 }
-func (i I51) cast() I51 { return i << 13 >> 13 }
+func (I51) nbits() int           { return 51 }
+func (I51) width() (w [51]uint8) { return }
+func (i I51) cast() I51          { return i << 13 >> 13 }
 
 // Set assigns v reduced to 51 bits to u.
 func (i *I51) Set[Int Integer](v Int) I51 { *i = I51(v).cast(); return *i }
@@ -16091,6 +17406,18 @@ func (i *I51) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I51.cast((*i &^ mask) | ((I51(v) << I51(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I51) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 51 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I51) At(lo int, hi ...int) Range[I51] {
@@ -16129,9 +17456,10 @@ type U52 uint64
 // AsU52 returns a U52 representing v reduced to 52 bits.
 func AsU52[Int Integer](v Int) U52 { return U52.cast(U52(v)) }
 
-func (U52) nbits() int  { return 52 }
-func (u U52) mask() U52 { return 0xfffffffffffff }
-func (u U52) cast() U52 { return u & u.mask() }
+func (U52) nbits() int           { return 52 }
+func (U52) width() (w [52]uint8) { return }
+func (u U52) mask() U52          { return 0xfffffffffffff }
+func (u U52) cast() U52          { return u & u.mask() }
 
 // Set assigns v reduced to 52 bits to u.
 func (u *U52) Set[Int Integer](v Int) U52 { *u = U52(v).cast(); return *u }
@@ -16247,6 +17575,18 @@ func (u *U52) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U52.cast((*u &^ mask) | ((U52(v) << U52(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U52) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 52 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U52) At(lo int, hi ...int) Range[U52] {
@@ -16285,8 +17625,9 @@ type I52 int64
 // AsI52 returns a I52 representing v reduced to 52 bits.
 func AsI52[Int Integer](v Int) I52 { return I52.cast(I52(v)) }
 
-func (I52) nbits() int  { return 52 }
-func (i I52) cast() I52 { return i << 12 >> 12 }
+func (I52) nbits() int           { return 52 }
+func (I52) width() (w [52]uint8) { return }
+func (i I52) cast() I52          { return i << 12 >> 12 }
 
 // Set assigns v reduced to 52 bits to u.
 func (i *I52) Set[Int Integer](v Int) I52 { *i = I52(v).cast(); return *i }
@@ -16407,6 +17748,18 @@ func (i *I52) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I52.cast((*i &^ mask) | ((I52(v) << I52(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I52) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 52 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I52) At(lo int, hi ...int) Range[I52] {
@@ -16445,9 +17798,10 @@ type U53 uint64
 // AsU53 returns a U53 representing v reduced to 53 bits.
 func AsU53[Int Integer](v Int) U53 { return U53.cast(U53(v)) }
 
-func (U53) nbits() int  { return 53 }
-func (u U53) mask() U53 { return 0x1fffffffffffff }
-func (u U53) cast() U53 { return u & u.mask() }
+func (U53) nbits() int           { return 53 }
+func (U53) width() (w [53]uint8) { return }
+func (u U53) mask() U53          { return 0x1fffffffffffff }
+func (u U53) cast() U53          { return u & u.mask() }
 
 // Set assigns v reduced to 53 bits to u.
 func (u *U53) Set[Int Integer](v Int) U53 { *u = U53(v).cast(); return *u }
@@ -16563,6 +17917,18 @@ func (u *U53) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U53.cast((*u &^ mask) | ((U53(v) << U53(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U53) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 53 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U53) At(lo int, hi ...int) Range[U53] {
@@ -16601,8 +17967,9 @@ type I53 int64
 // AsI53 returns a I53 representing v reduced to 53 bits.
 func AsI53[Int Integer](v Int) I53 { return I53.cast(I53(v)) }
 
-func (I53) nbits() int  { return 53 }
-func (i I53) cast() I53 { return i << 11 >> 11 }
+func (I53) nbits() int           { return 53 }
+func (I53) width() (w [53]uint8) { return }
+func (i I53) cast() I53          { return i << 11 >> 11 }
 
 // Set assigns v reduced to 53 bits to u.
 func (i *I53) Set[Int Integer](v Int) I53 { *i = I53(v).cast(); return *i }
@@ -16723,6 +18090,18 @@ func (i *I53) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I53.cast((*i &^ mask) | ((I53(v) << I53(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I53) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 53 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I53) At(lo int, hi ...int) Range[I53] {
@@ -16761,9 +18140,10 @@ type U54 uint64
 // AsU54 returns a U54 representing v reduced to 54 bits.
 func AsU54[Int Integer](v Int) U54 { return U54.cast(U54(v)) }
 
-func (U54) nbits() int  { return 54 }
-func (u U54) mask() U54 { return 0x3fffffffffffff }
-func (u U54) cast() U54 { return u & u.mask() }
+func (U54) nbits() int           { return 54 }
+func (U54) width() (w [54]uint8) { return }
+func (u U54) mask() U54          { return 0x3fffffffffffff }
+func (u U54) cast() U54          { return u & u.mask() }
 
 // Set assigns v reduced to 54 bits to u.
 func (u *U54) Set[Int Integer](v Int) U54 { *u = U54(v).cast(); return *u }
@@ -16879,6 +18259,18 @@ func (u *U54) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U54.cast((*u &^ mask) | ((U54(v) << U54(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U54) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 54 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U54) At(lo int, hi ...int) Range[U54] {
@@ -16917,8 +18309,9 @@ type I54 int64
 // AsI54 returns a I54 representing v reduced to 54 bits.
 func AsI54[Int Integer](v Int) I54 { return I54.cast(I54(v)) }
 
-func (I54) nbits() int  { return 54 }
-func (i I54) cast() I54 { return i << 10 >> 10 }
+func (I54) nbits() int           { return 54 }
+func (I54) width() (w [54]uint8) { return }
+func (i I54) cast() I54          { return i << 10 >> 10 }
 
 // Set assigns v reduced to 54 bits to u.
 func (i *I54) Set[Int Integer](v Int) I54 { *i = I54(v).cast(); return *i }
@@ -17039,6 +18432,18 @@ func (i *I54) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I54.cast((*i &^ mask) | ((I54(v) << I54(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I54) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 54 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I54) At(lo int, hi ...int) Range[I54] {
@@ -17077,9 +18482,10 @@ type U55 uint64
 // AsU55 returns a U55 representing v reduced to 55 bits.
 func AsU55[Int Integer](v Int) U55 { return U55.cast(U55(v)) }
 
-func (U55) nbits() int  { return 55 }
-func (u U55) mask() U55 { return 0x7fffffffffffff }
-func (u U55) cast() U55 { return u & u.mask() }
+func (U55) nbits() int           { return 55 }
+func (U55) width() (w [55]uint8) { return }
+func (u U55) mask() U55          { return 0x7fffffffffffff }
+func (u U55) cast() U55          { return u & u.mask() }
 
 // Set assigns v reduced to 55 bits to u.
 func (u *U55) Set[Int Integer](v Int) U55 { *u = U55(v).cast(); return *u }
@@ -17195,6 +18601,18 @@ func (u *U55) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U55.cast((*u &^ mask) | ((U55(v) << U55(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U55) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 55 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U55) At(lo int, hi ...int) Range[U55] {
@@ -17233,8 +18651,9 @@ type I55 int64
 // AsI55 returns a I55 representing v reduced to 55 bits.
 func AsI55[Int Integer](v Int) I55 { return I55.cast(I55(v)) }
 
-func (I55) nbits() int  { return 55 }
-func (i I55) cast() I55 { return i << 9 >> 9 }
+func (I55) nbits() int           { return 55 }
+func (I55) width() (w [55]uint8) { return }
+func (i I55) cast() I55          { return i << 9 >> 9 }
 
 // Set assigns v reduced to 55 bits to u.
 func (i *I55) Set[Int Integer](v Int) I55 { *i = I55(v).cast(); return *i }
@@ -17355,6 +18774,18 @@ func (i *I55) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I55.cast((*i &^ mask) | ((I55(v) << I55(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I55) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 55 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I55) At(lo int, hi ...int) Range[I55] {
@@ -17393,9 +18824,10 @@ type U56 uint64
 // AsU56 returns a U56 representing v reduced to 56 bits.
 func AsU56[Int Integer](v Int) U56 { return U56.cast(U56(v)) }
 
-func (U56) nbits() int  { return 56 }
-func (u U56) mask() U56 { return 0xffffffffffffff }
-func (u U56) cast() U56 { return u & u.mask() }
+func (U56) nbits() int           { return 56 }
+func (U56) width() (w [56]uint8) { return }
+func (u U56) mask() U56          { return 0xffffffffffffff }
+func (u U56) cast() U56          { return u & u.mask() }
 
 // Set assigns v reduced to 56 bits to u.
 func (u *U56) Set[Int Integer](v Int) U56 { *u = U56(v).cast(); return *u }
@@ -17511,6 +18943,18 @@ func (u *U56) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U56.cast((*u &^ mask) | ((U56(v) << U56(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U56) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 56 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U56) At(lo int, hi ...int) Range[U56] {
@@ -17549,8 +18993,9 @@ type I56 int64
 // AsI56 returns a I56 representing v reduced to 56 bits.
 func AsI56[Int Integer](v Int) I56 { return I56.cast(I56(v)) }
 
-func (I56) nbits() int  { return 56 }
-func (i I56) cast() I56 { return i << 8 >> 8 }
+func (I56) nbits() int           { return 56 }
+func (I56) width() (w [56]uint8) { return }
+func (i I56) cast() I56          { return i << 8 >> 8 }
 
 // Set assigns v reduced to 56 bits to u.
 func (i *I56) Set[Int Integer](v Int) I56 { *i = I56(v).cast(); return *i }
@@ -17671,6 +19116,18 @@ func (i *I56) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I56.cast((*i &^ mask) | ((I56(v) << I56(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I56) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 56 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I56) At(lo int, hi ...int) Range[I56] {
@@ -17709,9 +19166,10 @@ type U57 uint64
 // AsU57 returns a U57 representing v reduced to 57 bits.
 func AsU57[Int Integer](v Int) U57 { return U57.cast(U57(v)) }
 
-func (U57) nbits() int  { return 57 }
-func (u U57) mask() U57 { return 0x1ffffffffffffff }
-func (u U57) cast() U57 { return u & u.mask() }
+func (U57) nbits() int           { return 57 }
+func (U57) width() (w [57]uint8) { return }
+func (u U57) mask() U57          { return 0x1ffffffffffffff }
+func (u U57) cast() U57          { return u & u.mask() }
 
 // Set assigns v reduced to 57 bits to u.
 func (u *U57) Set[Int Integer](v Int) U57 { *u = U57(v).cast(); return *u }
@@ -17827,6 +19285,18 @@ func (u *U57) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U57.cast((*u &^ mask) | ((U57(v) << U57(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U57) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 57 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U57) At(lo int, hi ...int) Range[U57] {
@@ -17865,8 +19335,9 @@ type I57 int64
 // AsI57 returns a I57 representing v reduced to 57 bits.
 func AsI57[Int Integer](v Int) I57 { return I57.cast(I57(v)) }
 
-func (I57) nbits() int  { return 57 }
-func (i I57) cast() I57 { return i << 7 >> 7 }
+func (I57) nbits() int           { return 57 }
+func (I57) width() (w [57]uint8) { return }
+func (i I57) cast() I57          { return i << 7 >> 7 }
 
 // Set assigns v reduced to 57 bits to u.
 func (i *I57) Set[Int Integer](v Int) I57 { *i = I57(v).cast(); return *i }
@@ -17987,6 +19458,18 @@ func (i *I57) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I57.cast((*i &^ mask) | ((I57(v) << I57(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I57) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 57 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I57) At(lo int, hi ...int) Range[I57] {
@@ -18025,9 +19508,10 @@ type U58 uint64
 // AsU58 returns a U58 representing v reduced to 58 bits.
 func AsU58[Int Integer](v Int) U58 { return U58.cast(U58(v)) }
 
-func (U58) nbits() int  { return 58 }
-func (u U58) mask() U58 { return 0x3ffffffffffffff }
-func (u U58) cast() U58 { return u & u.mask() }
+func (U58) nbits() int           { return 58 }
+func (U58) width() (w [58]uint8) { return }
+func (u U58) mask() U58          { return 0x3ffffffffffffff }
+func (u U58) cast() U58          { return u & u.mask() }
 
 // Set assigns v reduced to 58 bits to u.
 func (u *U58) Set[Int Integer](v Int) U58 { *u = U58(v).cast(); return *u }
@@ -18143,6 +19627,18 @@ func (u *U58) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U58.cast((*u &^ mask) | ((U58(v) << U58(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U58) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 58 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U58) At(lo int, hi ...int) Range[U58] {
@@ -18181,8 +19677,9 @@ type I58 int64
 // AsI58 returns a I58 representing v reduced to 58 bits.
 func AsI58[Int Integer](v Int) I58 { return I58.cast(I58(v)) }
 
-func (I58) nbits() int  { return 58 }
-func (i I58) cast() I58 { return i << 6 >> 6 }
+func (I58) nbits() int           { return 58 }
+func (I58) width() (w [58]uint8) { return }
+func (i I58) cast() I58          { return i << 6 >> 6 }
 
 // Set assigns v reduced to 58 bits to u.
 func (i *I58) Set[Int Integer](v Int) I58 { *i = I58(v).cast(); return *i }
@@ -18303,6 +19800,18 @@ func (i *I58) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I58.cast((*i &^ mask) | ((I58(v) << I58(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I58) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 58 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I58) At(lo int, hi ...int) Range[I58] {
@@ -18341,9 +19850,10 @@ type U59 uint64
 // AsU59 returns a U59 representing v reduced to 59 bits.
 func AsU59[Int Integer](v Int) U59 { return U59.cast(U59(v)) }
 
-func (U59) nbits() int  { return 59 }
-func (u U59) mask() U59 { return 0x7ffffffffffffff }
-func (u U59) cast() U59 { return u & u.mask() }
+func (U59) nbits() int           { return 59 }
+func (U59) width() (w [59]uint8) { return }
+func (u U59) mask() U59          { return 0x7ffffffffffffff }
+func (u U59) cast() U59          { return u & u.mask() }
 
 // Set assigns v reduced to 59 bits to u.
 func (u *U59) Set[Int Integer](v Int) U59 { *u = U59(v).cast(); return *u }
@@ -18459,6 +19969,18 @@ func (u *U59) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U59.cast((*u &^ mask) | ((U59(v) << U59(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U59) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 59 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U59) At(lo int, hi ...int) Range[U59] {
@@ -18497,8 +20019,9 @@ type I59 int64
 // AsI59 returns a I59 representing v reduced to 59 bits.
 func AsI59[Int Integer](v Int) I59 { return I59.cast(I59(v)) }
 
-func (I59) nbits() int  { return 59 }
-func (i I59) cast() I59 { return i << 5 >> 5 }
+func (I59) nbits() int           { return 59 }
+func (I59) width() (w [59]uint8) { return }
+func (i I59) cast() I59          { return i << 5 >> 5 }
 
 // Set assigns v reduced to 59 bits to u.
 func (i *I59) Set[Int Integer](v Int) I59 { *i = I59(v).cast(); return *i }
@@ -18619,6 +20142,18 @@ func (i *I59) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I59.cast((*i &^ mask) | ((I59(v) << I59(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I59) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 59 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I59) At(lo int, hi ...int) Range[I59] {
@@ -18657,9 +20192,10 @@ type U60 uint64
 // AsU60 returns a U60 representing v reduced to 60 bits.
 func AsU60[Int Integer](v Int) U60 { return U60.cast(U60(v)) }
 
-func (U60) nbits() int  { return 60 }
-func (u U60) mask() U60 { return 0xfffffffffffffff }
-func (u U60) cast() U60 { return u & u.mask() }
+func (U60) nbits() int           { return 60 }
+func (U60) width() (w [60]uint8) { return }
+func (u U60) mask() U60          { return 0xfffffffffffffff }
+func (u U60) cast() U60          { return u & u.mask() }
 
 // Set assigns v reduced to 60 bits to u.
 func (u *U60) Set[Int Integer](v Int) U60 { *u = U60(v).cast(); return *u }
@@ -18775,6 +20311,18 @@ func (u *U60) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U60.cast((*u &^ mask) | ((U60(v) << U60(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U60) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 60 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U60) At(lo int, hi ...int) Range[U60] {
@@ -18813,8 +20361,9 @@ type I60 int64
 // AsI60 returns a I60 representing v reduced to 60 bits.
 func AsI60[Int Integer](v Int) I60 { return I60.cast(I60(v)) }
 
-func (I60) nbits() int  { return 60 }
-func (i I60) cast() I60 { return i << 4 >> 4 }
+func (I60) nbits() int           { return 60 }
+func (I60) width() (w [60]uint8) { return }
+func (i I60) cast() I60          { return i << 4 >> 4 }
 
 // Set assigns v reduced to 60 bits to u.
 func (i *I60) Set[Int Integer](v Int) I60 { *i = I60(v).cast(); return *i }
@@ -18935,6 +20484,18 @@ func (i *I60) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I60.cast((*i &^ mask) | ((I60(v) << I60(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I60) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 60 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I60) At(lo int, hi ...int) Range[I60] {
@@ -18973,9 +20534,10 @@ type U61 uint64
 // AsU61 returns a U61 representing v reduced to 61 bits.
 func AsU61[Int Integer](v Int) U61 { return U61.cast(U61(v)) }
 
-func (U61) nbits() int  { return 61 }
-func (u U61) mask() U61 { return 0x1fffffffffffffff }
-func (u U61) cast() U61 { return u & u.mask() }
+func (U61) nbits() int           { return 61 }
+func (U61) width() (w [61]uint8) { return }
+func (u U61) mask() U61          { return 0x1fffffffffffffff }
+func (u U61) cast() U61          { return u & u.mask() }
 
 // Set assigns v reduced to 61 bits to u.
 func (u *U61) Set[Int Integer](v Int) U61 { *u = U61(v).cast(); return *u }
@@ -19091,6 +20653,18 @@ func (u *U61) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U61.cast((*u &^ mask) | ((U61(v) << U61(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U61) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 61 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U61) At(lo int, hi ...int) Range[U61] {
@@ -19129,8 +20703,9 @@ type I61 int64
 // AsI61 returns a I61 representing v reduced to 61 bits.
 func AsI61[Int Integer](v Int) I61 { return I61.cast(I61(v)) }
 
-func (I61) nbits() int  { return 61 }
-func (i I61) cast() I61 { return i << 3 >> 3 }
+func (I61) nbits() int           { return 61 }
+func (I61) width() (w [61]uint8) { return }
+func (i I61) cast() I61          { return i << 3 >> 3 }
 
 // Set assigns v reduced to 61 bits to u.
 func (i *I61) Set[Int Integer](v Int) I61 { *i = I61(v).cast(); return *i }
@@ -19251,6 +20826,18 @@ func (i *I61) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I61.cast((*i &^ mask) | ((I61(v) << I61(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I61) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 61 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I61) At(lo int, hi ...int) Range[I61] {
@@ -19289,9 +20876,10 @@ type U62 uint64
 // AsU62 returns a U62 representing v reduced to 62 bits.
 func AsU62[Int Integer](v Int) U62 { return U62.cast(U62(v)) }
 
-func (U62) nbits() int  { return 62 }
-func (u U62) mask() U62 { return 0x3fffffffffffffff }
-func (u U62) cast() U62 { return u & u.mask() }
+func (U62) nbits() int           { return 62 }
+func (U62) width() (w [62]uint8) { return }
+func (u U62) mask() U62          { return 0x3fffffffffffffff }
+func (u U62) cast() U62          { return u & u.mask() }
 
 // Set assigns v reduced to 62 bits to u.
 func (u *U62) Set[Int Integer](v Int) U62 { *u = U62(v).cast(); return *u }
@@ -19407,6 +20995,18 @@ func (u *U62) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U62.cast((*u &^ mask) | ((U62(v) << U62(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U62) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 62 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U62) At(lo int, hi ...int) Range[U62] {
@@ -19445,8 +21045,9 @@ type I62 int64
 // AsI62 returns a I62 representing v reduced to 62 bits.
 func AsI62[Int Integer](v Int) I62 { return I62.cast(I62(v)) }
 
-func (I62) nbits() int  { return 62 }
-func (i I62) cast() I62 { return i << 2 >> 2 }
+func (I62) nbits() int           { return 62 }
+func (I62) width() (w [62]uint8) { return }
+func (i I62) cast() I62          { return i << 2 >> 2 }
 
 // Set assigns v reduced to 62 bits to u.
 func (i *I62) Set[Int Integer](v Int) I62 { *i = I62(v).cast(); return *i }
@@ -19567,6 +21168,18 @@ func (i *I62) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I62.cast((*i &^ mask) | ((I62(v) << I62(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I62) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 62 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I62) At(lo int, hi ...int) Range[I62] {
@@ -19605,9 +21218,10 @@ type U63 uint64
 // AsU63 returns a U63 representing v reduced to 63 bits.
 func AsU63[Int Integer](v Int) U63 { return U63.cast(U63(v)) }
 
-func (U63) nbits() int  { return 63 }
-func (u U63) mask() U63 { return 0x7fffffffffffffff }
-func (u U63) cast() U63 { return u & u.mask() }
+func (U63) nbits() int           { return 63 }
+func (U63) width() (w [63]uint8) { return }
+func (u U63) mask() U63          { return 0x7fffffffffffffff }
+func (u U63) cast() U63          { return u & u.mask() }
 
 // Set assigns v reduced to 63 bits to u.
 func (u *U63) Set[Int Integer](v Int) U63 { *u = U63(v).cast(); return *u }
@@ -19723,6 +21337,18 @@ func (u *U63) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U63.cast((*u &^ mask) | ((U63(v) << U63(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U63) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 63 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U63) At(lo int, hi ...int) Range[U63] {
@@ -19761,8 +21387,9 @@ type I63 int64
 // AsI63 returns a I63 representing v reduced to 63 bits.
 func AsI63[Int Integer](v Int) I63 { return I63.cast(I63(v)) }
 
-func (I63) nbits() int  { return 63 }
-func (i I63) cast() I63 { return i << 1 >> 1 }
+func (I63) nbits() int           { return 63 }
+func (I63) width() (w [63]uint8) { return }
+func (i I63) cast() I63          { return i << 1 >> 1 }
 
 // Set assigns v reduced to 63 bits to u.
 func (i *I63) Set[Int Integer](v Int) I63 { *i = I63(v).cast(); return *i }
@@ -19883,6 +21510,18 @@ func (i *I63) SetBits[Int Integer](lo, hi int, v Int) {
 	*i = I63.cast((*i &^ mask) | ((I63(v) << I63(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I63) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 63 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (i *I63) At(lo int, hi ...int) Range[I63] {
@@ -19921,9 +21560,10 @@ type U64 uint64
 // AsU64 returns a U64 representing v reduced to 64 bits.
 func AsU64[Int Integer](v Int) U64 { return U64.cast(U64(v)) }
 
-func (U64) nbits() int  { return 64 }
-func (u U64) mask() U64 { return 0xffffffffffffffff }
-func (u U64) cast() U64 { return u & u.mask() }
+func (U64) nbits() int           { return 64 }
+func (U64) width() (w [64]uint8) { return }
+func (u U64) mask() U64          { return 0xffffffffffffffff }
+func (u U64) cast() U64          { return u & u.mask() }
 
 // Set assigns v reduced to 64 bits to u.
 func (u *U64) Set[Int Integer](v Int) U64 { *u = U64(v).cast(); return *u }
@@ -20039,6 +21679,18 @@ func (u *U64) SetBits[Int Integer](lo, hi int, v Int) {
 	*u = U64.cast((*u &^ mask) | ((U64(v) << U64(lo)) & mask))
 }
 
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (u U64) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 64 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(u>>lo) << unused >> unused
+}
+
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in
 // place; index rules match Bits. It panics if given more than 2 indices.
 func (u *U64) At(lo int, hi ...int) Range[U64] {
@@ -20077,8 +21729,9 @@ type I64 int64
 // AsI64 returns a I64 representing v reduced to 64 bits.
 func AsI64[Int Integer](v Int) I64 { return I64.cast(I64(v)) }
 
-func (I64) nbits() int  { return 64 }
-func (i I64) cast() I64 { return i }
+func (I64) nbits() int           { return 64 }
+func (I64) width() (w [64]uint8) { return }
+func (i I64) cast() I64          { return i }
 
 // Set assigns v reduced to 64 bits to u.
 func (i *I64) Set[Int Integer](v Int) I64 { *i = I64(v).cast(); return *i }
@@ -20197,6 +21850,18 @@ func (i *I64) SetBits[Int Integer](lo, hi int, v Int) {
 	}
 	mask := I64((uint64(0xffffffffffffffff) >> (64 - uint(hi-lo+1))) << lo)
 	*i = I64.cast((*i &^ mask) | ((I64(v) << I64(lo)) & mask))
+}
+
+// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.
+// A negative lo counts from the MSB.
+func (i I64) Get[F sized[W], W any](lo int) F {
+	if lo < 0 {
+		lo = 64 + lo
+	}
+	var f F
+	var w W
+	unused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)
+	return F(i>>lo) << unused >> unused
 }
 
 // At returns a Range over bit lo, or over bits lo through hi, to modify them in

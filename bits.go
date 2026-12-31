@@ -7,6 +7,16 @@ type precision interface {
 	nbits() int
 }
 
+// sized is a fixed-width integer whose number of bits is the length of W, an
+// array of bytes.
+//
+// Unlike a call to nbits, this makes the number of bits a constant in generic
+// code, once compiled for a given type.
+type sized[W any] interface {
+	Integer
+	width() W
+}
+
 // Un is an unsigned fixed-width integer.
 type Un interface {
 	Unsigned

@@ -64,6 +64,7 @@ def write_unsigned(n: int) -> str:
     a(f"func As{nm}[Int Integer](v Int) {nm} {{ return {nm}.cast({nm}(v)) }}")
     a(f"")
     a(f"func ({nm}) nbits() int           {{ return {n} }}")
+    a(f"func ({nm}) width() (w [{n}]uint8) {{ return }}")
     a(f"func (u {nm}) mask() {nm}         {{ return {mask} }}")
     a(f"func (u {nm}) cast() {nm}         {{ return u & u.mask() }}")
     a(f"")
@@ -156,6 +157,16 @@ def write_unsigned(n: int) -> str:
     a(f"\t*u = {nm}.cast((*u &^ mask) | (({nm}(v) << {nm}(lo)) & mask))")
     a(f"}}")
     a(f"")
+    a(f"// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.")
+    a(f"// A negative lo counts from the MSB.")
+    a(f"func (u {nm}) Get[F sized[W], W any](lo int) F {{")
+    a(f"\tif lo < 0 {{ lo = {n} + lo }}")
+    a(f"\tvar f F")
+    a(f"\tvar w W")
+    a(f"\tunused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)")
+    a(f"\treturn F(u>>lo) << unused >> unused")
+    a(f"}}")
+    a(f"")
     # Keep it small: functions returning u.At(lo, hi), to name a field, are inlined too.
     a(f"// At returns a Range over bit lo, or over bits lo through hi, to modify them in")
     a(f"// place; index rules match Bits. It panics if given more than 2 indices.")
@@ -201,6 +212,7 @@ def write_signed(n: int) -> str:
     a(f"func As{nm}[Int Integer](v Int) {nm} {{ return {nm}.cast({nm}(v)) }}")
     a(f"")
     a(f"func ({nm}) nbits() int        {{ return {n} }}")
+    a(f"func ({nm}) width() (w [{n}]uint8) {{ return }}")
     a(f"func (i {nm}) cast() {nm}      {{ return {sign_extend(n)} }}")
     a(f"")
     a(f"// Set assigns v reduced to {n} bits to u.")
@@ -293,6 +305,16 @@ def write_signed(n: int) -> str:
     a(f"\t*i = {nm}.cast((*i &^ mask) | (({nm}(v) << {nm}(lo)) & mask))")
     a(f"}}")
     a(f"")
+    a(f"// Get returns the F stored at bit lo and above: x.Get[U6](2) is bits 2 through 7.")
+    a(f"// A negative lo counts from the MSB.")
+    a(f"func (i {nm}) Get[F sized[W], W any](lo int) F {{")
+    a(f"\tif lo < 0 {{ lo = {n} + lo }}")
+    a(f"\tvar f F")
+    a(f"\tvar w W")
+    a(f"\tunused := unsafe.Sizeof(f)*8 - unsafe.Sizeof(w)")
+    a(f"\treturn F(i>>lo) << unused >> unused")
+    a(f"}}")
+    a(f"")
     # Keep it small: functions returning u.At(lo, hi), to name a field, are inlined too.
     a(f"// At returns a Range over bit lo, or over bits lo through hi, to modify them in")
     a(f"// place; index rules match Bits. It panics if given more than 2 indices.")
@@ -332,6 +354,7 @@ def main():
         "import (",
         '\t"fmt"',
         '\t"strconv"',
+        '\t"unsafe"',
         ")",
         "",
     ]
