@@ -1204,6 +1204,52 @@ func TestSetByte_SetBits(t *testing.T) {
 	}
 }
 
+func TestRange_MixedTypes(t *testing.T) {
+	const x = 0b1010_0110_1100_0011
+	tests := []struct {
+		name string
+		fn   func(r Range[U16])
+		want U16 // value of bits 4 to 9, initially 0b101100
+	}{
+		{"Set(uint8)", func(r Range[U16]) { r.Set(uint8(0xFF)) }, 0b111111},
+		{"Set(int)", func(r Range[U16]) { r.Set(-2) }, 0b111110},
+		{"Add(int8)", func(r Range[U16]) { r.Add(int8(-1)) }, 0b101011},
+		{"Sub(U3)", func(r Range[U16]) { r.Sub(U3(7)) }, 0b100101},
+		{"Mul(uint64)", func(r Range[U16]) { r.Mul(uint64(3)) }, 0b000100},
+		{"And(U8)", func(r Range[U16]) { r.And(U8(0xF0 | 0b0100)) }, 0b110100 & 0b101100},
+		{"Or(uint32)", func(r Range[U16]) { r.Or(uint32(0b10011)) }, 0b111111},
+		{"Xor(I8)", func(r Range[U16]) { r.Xor(I8(-1)) }, 0b010011},
+		{"Shl(U3)", func(r Range[U16]) { r.Shl(U3(1)) }, 0b011000},
+		{"Shr(uint8)", func(r Range[U16]) { r.Shr(uint8(2)) }, 0b001011},
+		{"Shl(1 << 16)", func(r Range[U16]) { r.Shl(1 << 16) }, 0},
+		{"Shr(1 << 16)", func(r Range[U16]) { r.Shr(1 << 16) }, 0},
+	}
+	for _, tt := range tests {
+		v := U16(x)
+		tt.fn(v.Bitsref(4, 9))
+		if want := U16(x&^(0x3F<<4) | tt.want<<4); v != want {
+			t.Errorf("%s: got %016b, want %016b", tt.name, v, want)
+		}
+	}
+}
+
+func TestRange_AssignOtherType(t *testing.T) {
+	var length U16 = 0xABCD
+	var source U22
+	data := U8(0b1110_0101)
+
+	low := data.Byteref(0)
+	length.Bitsref(0, 7).Assign(&low)
+	if length != 0xABE5 {
+		t.Errorf("length = %#x, want 0xabe5", length)
+	}
+	bank := data.Bitsref(0, 5)
+	source.Bitsref(16, 21).Assign(&bank)
+	if source != 0b10_0101<<16 {
+		t.Errorf("source = %#x, want 0x250000", source)
+	}
+}
+
 func BenchmarkU1_Add(b *testing.B) {
 	v := U1(1)
 	for b.Loop() {

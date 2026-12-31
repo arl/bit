@@ -54,14 +54,16 @@ func (r Range[T]) Bit() T {
 }
 
 // Assign copies the bit field from o into r's position and width.
-func (r Range[T]) Assign(o *Range[T]) Range[T] {
-	*r.target = (*r.target &^ r.mask) | ((((*o.target & o.mask) >> T(o.shift)) << r.shift) & r.mask)
-	return r
+func (r Range[T]) Assign[O interface {
+	Integer
+	precision
+}](o *Range[O]) Range[T] {
+	return r.Set(o.Val())
 }
 
 // Set writes value o into the field (masked and shifted).
-func (r Range[T]) Set(o T) Range[T] {
-	*r.target = (*r.target &^ r.mask) | ((o << r.shift) & r.mask)
+func (r Range[T]) Set[Int Integer](o Int) Range[T] {
+	*r.target = (*r.target &^ r.mask) | ((T(o) << r.shift) & r.mask)
 	return r
 }
 
@@ -78,22 +80,22 @@ func (r Range[T]) Dec() Range[T] {
 }
 
 // Add adds o to the field value within the field mask.
-func (r Range[T]) Add(o T) Range[T] {
-	value := ((*r.target & r.mask) >> T(r.shift)) + o
+func (r Range[T]) Add[Int Integer](o Int) Range[T] {
+	value := ((*r.target & r.mask) >> T(r.shift)) + T(o)
 	*r.target = (*r.target &^ r.mask) | ((value << r.shift) & r.mask)
 	return r
 }
 
 // Sub subtracts o from the field value within the field mask.
-func (r Range[T]) Sub(o T) Range[T] {
-	value := ((*r.target & r.mask) >> T(r.shift)) - o
+func (r Range[T]) Sub[Int Integer](o Int) Range[T] {
+	value := ((*r.target & r.mask) >> T(r.shift)) - T(o)
 	*r.target = (*r.target &^ r.mask) | ((value << r.shift) & r.mask)
 	return r
 }
 
 // Mul multiplies the field value by o within the field mask.
-func (r Range[T]) Mul(o T) Range[T] {
-	value := ((*r.target & r.mask) >> T(r.shift)) * o
+func (r Range[T]) Mul[Int Integer](o Int) Range[T] {
+	value := ((*r.target & r.mask) >> T(r.shift)) * T(o)
 	*r.target = (*r.target &^ r.mask) | ((value << r.shift) & r.mask)
 	return r
 }
@@ -113,34 +115,34 @@ func (r Range[T]) Mod(o T) Range[T] {
 }
 
 // Shl left-shifts the field value by o within the field mask.
-func (r Range[T]) Shl(o T) Range[T] {
+func (r Range[T]) Shl[Int Integer](o Int) Range[T] {
 	value := ((*r.target & r.mask) >> T(r.shift)) << o
 	*r.target = (*r.target &^ r.mask) | ((value << r.shift) & r.mask)
 	return r
 }
 
 // Shr right-shifts the field value by o within the field mask.
-func (r Range[T]) Shr(o T) Range[T] {
+func (r Range[T]) Shr[Int Integer](o Int) Range[T] {
 	value := ((*r.target & r.mask) >> T(r.shift)) >> o
 	*r.target = (*r.target &^ r.mask) | ((value << r.shift) & r.mask)
 	return r
 }
 
 // And bitwise-ANDs the field with o (other bits unchanged outside the mask).
-func (r Range[T]) And(o T) Range[T] {
-	*r.target = *r.target & (^r.mask | ((o << r.shift) & r.mask))
+func (r Range[T]) And[Int Integer](o Int) Range[T] {
+	*r.target = *r.target & (^r.mask | ((T(o) << r.shift) & r.mask))
 	return r
 }
 
 // Xor bitwise-XORs the field with o.
-func (r Range[T]) Xor(o T) Range[T] {
-	*r.target = *r.target ^ ((o << r.shift) & r.mask)
+func (r Range[T]) Xor[Int Integer](o Int) Range[T] {
+	*r.target = *r.target ^ ((T(o) << r.shift) & r.mask)
 	return r
 }
 
 // Or bitwise-ORs the field with o.
-func (r Range[T]) Or(o T) Range[T] {
-	*r.target = *r.target | ((o << r.shift) & r.mask)
+func (r Range[T]) Or[Int Integer](o Int) Range[T] {
+	*r.target = *r.target | ((T(o) << r.shift) & r.mask)
 	return r
 }
 
