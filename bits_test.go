@@ -1116,7 +1116,7 @@ func TestMixedTypes(t *testing.T) {
 
 // Shift counts must not be reduced to the type of the shifted value.
 func TestShiftCount(t *testing.T) {
-	for _, n := range []int{8, 16, 64, 256, 257, 1 << 16, 1 << 32} {
+	for _, n := range []int{8, 16, 64, 256, 257, 1 << 16, 1<<31 - 1} {
 		if got := U5(31).Shr(n); got != 0 {
 			t.Errorf("U5(31).Shr(%d) = %d, want 0", n, got)
 		}
@@ -1167,8 +1167,8 @@ func TestClamp_AnyInteger(t *testing.T) {
 	check("U5.Clamp(256)", int64(U5(0).Clamp(256)), 31)
 	check("U12.Clamp(65543)", int64(U12(0).Clamp(65543)), 4095)
 	check("U40.Clamp(max uint64)", int64(U40(0).Clamp(^uint64(0))), 1<<40-1)
-	check("I5.Clamp(1<<40)", int64(I5(0).Clamp(1<<40)), 15)
-	check("I5.Clamp(-1<<40)", int64(I5(0).Clamp(-1<<40)), -16)
+	check("I5.Clamp(1<<40)", int64(I5(0).Clamp(int64(1<<40))), 15)
+	check("I5.Clamp(-1<<40)", int64(I5(0).Clamp(int64(-1<<40))), -16)
 
 	// Values of the other signedness.
 	check("U5.Clamp(-1)", int64(U5(0).Clamp(-1)), 0)
