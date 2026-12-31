@@ -1,3 +1,3 @@
 module github.com/arl/bit
 
-go 1.26
+go 1.27
