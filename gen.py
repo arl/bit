@@ -161,9 +161,13 @@ def write_unsigned(n: int) -> str:
     a(f"func (u {nm}) Byte(index int) U8 {{ return U8(u.Bits(index*8, index*8+7)) }}")
     a(f"")
     a(f"// SetByte sets byte index (0 = least significant) to v.")
-    a(
-        f"func (u *{nm}) SetByte[Int Integer](index int, v Int) {{ u.SetBits(index*8, index*8+7, {nm}(v)) }}"
-    )
+    # Not written with SetBits, which would be too large to be inlined.
+    a(f"func (u *{nm}) SetByte[Int Integer](index int, v Int) {{")
+    a(f"\tlo := index * 8")
+    a(f"\tif lo < 0 {{ lo = {n} + lo }}")
+    a(f"\tmask := {nm}(uint64(0xff) << lo)")
+    a(f"\t*u = {nm}.cast((*u &^ mask) | (({nm}(v) << uint(lo)) & mask))")
+    a(f"}}")
     a(f"")
     a(f"// Byteref returns a Range for the byte at index idx.")
     a(f"func (u *{nm}) Byteref(idx int) Range[{nm}] {{ return byte(u, idx) }}")
@@ -288,7 +292,13 @@ def write_signed(n: int) -> str:
     a(f"func (i {nm}) Byte(idx int) U8 {{ return U8(i.Bits(idx*8, idx*8+7)) }}")
     a(f"")
     a(f"// SetByte sets the byte at index idx to v.")
-    a(f"func (i *{nm}) SetByte[Int Integer](idx int, v Int) {{ i.SetBits(idx*8, idx*8+7, {nm}(v)) }}")
+    # Not written with SetBits, which would be too large to be inlined.
+    a(f"func (i *{nm}) SetByte[Int Integer](idx int, v Int) {{")
+    a(f"\tlo := idx * 8")
+    a(f"\tif lo < 0 {{ lo = {n} + lo }}")
+    a(f"\tmask := {nm}(uint64(0xff) << lo)")
+    a(f"\t*i = {nm}.cast((*i &^ mask) | (({nm}(v) << uint(lo)) & mask))")
+    a(f"}}")
     a(f"")
     a(f"// Byteref returns a Range for the byte at index idx.")
     a(f"func (i *{nm}) Byteref(idx int) Range[{nm}] {{ return byte(i, idx) }}")

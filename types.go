@@ -141,7 +141,14 @@ func (u *U1) Bitsref(lo, hi int) Range[U1] { return bits(u, lo, hi) }
 func (u U1) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U1) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U1(v)) }
+func (u *U1) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 1 + lo
+	}
+	mask := U1(uint64(0xff) << lo)
+	*u = U1.cast((*u &^ mask) | ((U1(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U1) Byteref(idx int) Range[U1] { return byte(u, idx) }
@@ -284,7 +291,14 @@ func (i *I1) Bitsref(lo, hi int) Range[I1] { return bits(i, lo, hi) }
 func (i I1) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I1) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I1(v)) }
+func (i *I1) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 1 + lo
+	}
+	mask := I1(uint64(0xff) << lo)
+	*i = I1.cast((*i &^ mask) | ((I1(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I1) Byteref(idx int) Range[I1] { return byte(i, idx) }
@@ -423,7 +437,14 @@ func (u *U2) Bitsref(lo, hi int) Range[U2] { return bits(u, lo, hi) }
 func (u U2) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U2) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U2(v)) }
+func (u *U2) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 2 + lo
+	}
+	mask := U2(uint64(0xff) << lo)
+	*u = U2.cast((*u &^ mask) | ((U2(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U2) Byteref(idx int) Range[U2] { return byte(u, idx) }
@@ -566,7 +587,14 @@ func (i *I2) Bitsref(lo, hi int) Range[I2] { return bits(i, lo, hi) }
 func (i I2) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I2) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I2(v)) }
+func (i *I2) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 2 + lo
+	}
+	mask := I2(uint64(0xff) << lo)
+	*i = I2.cast((*i &^ mask) | ((I2(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I2) Byteref(idx int) Range[I2] { return byte(i, idx) }
@@ -705,7 +733,14 @@ func (u *U3) Bitsref(lo, hi int) Range[U3] { return bits(u, lo, hi) }
 func (u U3) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U3) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U3(v)) }
+func (u *U3) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 3 + lo
+	}
+	mask := U3(uint64(0xff) << lo)
+	*u = U3.cast((*u &^ mask) | ((U3(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U3) Byteref(idx int) Range[U3] { return byte(u, idx) }
@@ -848,7 +883,14 @@ func (i *I3) Bitsref(lo, hi int) Range[I3] { return bits(i, lo, hi) }
 func (i I3) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I3) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I3(v)) }
+func (i *I3) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 3 + lo
+	}
+	mask := I3(uint64(0xff) << lo)
+	*i = I3.cast((*i &^ mask) | ((I3(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I3) Byteref(idx int) Range[I3] { return byte(i, idx) }
@@ -987,7 +1029,14 @@ func (u *U4) Bitsref(lo, hi int) Range[U4] { return bits(u, lo, hi) }
 func (u U4) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U4) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U4(v)) }
+func (u *U4) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 4 + lo
+	}
+	mask := U4(uint64(0xff) << lo)
+	*u = U4.cast((*u &^ mask) | ((U4(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U4) Byteref(idx int) Range[U4] { return byte(u, idx) }
@@ -1130,7 +1179,14 @@ func (i *I4) Bitsref(lo, hi int) Range[I4] { return bits(i, lo, hi) }
 func (i I4) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I4) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I4(v)) }
+func (i *I4) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 4 + lo
+	}
+	mask := I4(uint64(0xff) << lo)
+	*i = I4.cast((*i &^ mask) | ((I4(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I4) Byteref(idx int) Range[I4] { return byte(i, idx) }
@@ -1269,7 +1325,14 @@ func (u *U5) Bitsref(lo, hi int) Range[U5] { return bits(u, lo, hi) }
 func (u U5) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U5) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U5(v)) }
+func (u *U5) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 5 + lo
+	}
+	mask := U5(uint64(0xff) << lo)
+	*u = U5.cast((*u &^ mask) | ((U5(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U5) Byteref(idx int) Range[U5] { return byte(u, idx) }
@@ -1412,7 +1475,14 @@ func (i *I5) Bitsref(lo, hi int) Range[I5] { return bits(i, lo, hi) }
 func (i I5) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I5) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I5(v)) }
+func (i *I5) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 5 + lo
+	}
+	mask := I5(uint64(0xff) << lo)
+	*i = I5.cast((*i &^ mask) | ((I5(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I5) Byteref(idx int) Range[I5] { return byte(i, idx) }
@@ -1551,7 +1621,14 @@ func (u *U6) Bitsref(lo, hi int) Range[U6] { return bits(u, lo, hi) }
 func (u U6) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U6) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U6(v)) }
+func (u *U6) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 6 + lo
+	}
+	mask := U6(uint64(0xff) << lo)
+	*u = U6.cast((*u &^ mask) | ((U6(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U6) Byteref(idx int) Range[U6] { return byte(u, idx) }
@@ -1694,7 +1771,14 @@ func (i *I6) Bitsref(lo, hi int) Range[I6] { return bits(i, lo, hi) }
 func (i I6) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I6) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I6(v)) }
+func (i *I6) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 6 + lo
+	}
+	mask := I6(uint64(0xff) << lo)
+	*i = I6.cast((*i &^ mask) | ((I6(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I6) Byteref(idx int) Range[I6] { return byte(i, idx) }
@@ -1833,7 +1917,14 @@ func (u *U7) Bitsref(lo, hi int) Range[U7] { return bits(u, lo, hi) }
 func (u U7) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U7) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U7(v)) }
+func (u *U7) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 7 + lo
+	}
+	mask := U7(uint64(0xff) << lo)
+	*u = U7.cast((*u &^ mask) | ((U7(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U7) Byteref(idx int) Range[U7] { return byte(u, idx) }
@@ -1976,7 +2067,14 @@ func (i *I7) Bitsref(lo, hi int) Range[I7] { return bits(i, lo, hi) }
 func (i I7) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I7) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I7(v)) }
+func (i *I7) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 7 + lo
+	}
+	mask := I7(uint64(0xff) << lo)
+	*i = I7.cast((*i &^ mask) | ((I7(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I7) Byteref(idx int) Range[I7] { return byte(i, idx) }
@@ -2115,7 +2213,14 @@ func (u *U8) Bitsref(lo, hi int) Range[U8] { return bits(u, lo, hi) }
 func (u U8) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U8) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U8(v)) }
+func (u *U8) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 8 + lo
+	}
+	mask := U8(uint64(0xff) << lo)
+	*u = U8.cast((*u &^ mask) | ((U8(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U8) Byteref(idx int) Range[U8] { return byte(u, idx) }
@@ -2258,7 +2363,14 @@ func (i *I8) Bitsref(lo, hi int) Range[I8] { return bits(i, lo, hi) }
 func (i I8) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I8) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I8(v)) }
+func (i *I8) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 8 + lo
+	}
+	mask := I8(uint64(0xff) << lo)
+	*i = I8.cast((*i &^ mask) | ((I8(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I8) Byteref(idx int) Range[I8] { return byte(i, idx) }
@@ -2397,7 +2509,14 @@ func (u *U9) Bitsref(lo, hi int) Range[U9] { return bits(u, lo, hi) }
 func (u U9) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U9) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U9(v)) }
+func (u *U9) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 9 + lo
+	}
+	mask := U9(uint64(0xff) << lo)
+	*u = U9.cast((*u &^ mask) | ((U9(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U9) Byteref(idx int) Range[U9] { return byte(u, idx) }
@@ -2540,7 +2659,14 @@ func (i *I9) Bitsref(lo, hi int) Range[I9] { return bits(i, lo, hi) }
 func (i I9) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I9) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I9(v)) }
+func (i *I9) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 9 + lo
+	}
+	mask := I9(uint64(0xff) << lo)
+	*i = I9.cast((*i &^ mask) | ((I9(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I9) Byteref(idx int) Range[I9] { return byte(i, idx) }
@@ -2679,7 +2805,14 @@ func (u *U10) Bitsref(lo, hi int) Range[U10] { return bits(u, lo, hi) }
 func (u U10) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U10) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U10(v)) }
+func (u *U10) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 10 + lo
+	}
+	mask := U10(uint64(0xff) << lo)
+	*u = U10.cast((*u &^ mask) | ((U10(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U10) Byteref(idx int) Range[U10] { return byte(u, idx) }
@@ -2822,7 +2955,14 @@ func (i *I10) Bitsref(lo, hi int) Range[I10] { return bits(i, lo, hi) }
 func (i I10) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I10) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I10(v)) }
+func (i *I10) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 10 + lo
+	}
+	mask := I10(uint64(0xff) << lo)
+	*i = I10.cast((*i &^ mask) | ((I10(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I10) Byteref(idx int) Range[I10] { return byte(i, idx) }
@@ -2961,7 +3101,14 @@ func (u *U11) Bitsref(lo, hi int) Range[U11] { return bits(u, lo, hi) }
 func (u U11) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U11) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U11(v)) }
+func (u *U11) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 11 + lo
+	}
+	mask := U11(uint64(0xff) << lo)
+	*u = U11.cast((*u &^ mask) | ((U11(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U11) Byteref(idx int) Range[U11] { return byte(u, idx) }
@@ -3104,7 +3251,14 @@ func (i *I11) Bitsref(lo, hi int) Range[I11] { return bits(i, lo, hi) }
 func (i I11) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I11) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I11(v)) }
+func (i *I11) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 11 + lo
+	}
+	mask := I11(uint64(0xff) << lo)
+	*i = I11.cast((*i &^ mask) | ((I11(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I11) Byteref(idx int) Range[I11] { return byte(i, idx) }
@@ -3243,7 +3397,14 @@ func (u *U12) Bitsref(lo, hi int) Range[U12] { return bits(u, lo, hi) }
 func (u U12) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U12) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U12(v)) }
+func (u *U12) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 12 + lo
+	}
+	mask := U12(uint64(0xff) << lo)
+	*u = U12.cast((*u &^ mask) | ((U12(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U12) Byteref(idx int) Range[U12] { return byte(u, idx) }
@@ -3386,7 +3547,14 @@ func (i *I12) Bitsref(lo, hi int) Range[I12] { return bits(i, lo, hi) }
 func (i I12) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I12) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I12(v)) }
+func (i *I12) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 12 + lo
+	}
+	mask := I12(uint64(0xff) << lo)
+	*i = I12.cast((*i &^ mask) | ((I12(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I12) Byteref(idx int) Range[I12] { return byte(i, idx) }
@@ -3525,7 +3693,14 @@ func (u *U13) Bitsref(lo, hi int) Range[U13] { return bits(u, lo, hi) }
 func (u U13) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U13) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U13(v)) }
+func (u *U13) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 13 + lo
+	}
+	mask := U13(uint64(0xff) << lo)
+	*u = U13.cast((*u &^ mask) | ((U13(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U13) Byteref(idx int) Range[U13] { return byte(u, idx) }
@@ -3668,7 +3843,14 @@ func (i *I13) Bitsref(lo, hi int) Range[I13] { return bits(i, lo, hi) }
 func (i I13) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I13) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I13(v)) }
+func (i *I13) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 13 + lo
+	}
+	mask := I13(uint64(0xff) << lo)
+	*i = I13.cast((*i &^ mask) | ((I13(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I13) Byteref(idx int) Range[I13] { return byte(i, idx) }
@@ -3807,7 +3989,14 @@ func (u *U14) Bitsref(lo, hi int) Range[U14] { return bits(u, lo, hi) }
 func (u U14) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U14) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U14(v)) }
+func (u *U14) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 14 + lo
+	}
+	mask := U14(uint64(0xff) << lo)
+	*u = U14.cast((*u &^ mask) | ((U14(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U14) Byteref(idx int) Range[U14] { return byte(u, idx) }
@@ -3950,7 +4139,14 @@ func (i *I14) Bitsref(lo, hi int) Range[I14] { return bits(i, lo, hi) }
 func (i I14) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I14) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I14(v)) }
+func (i *I14) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 14 + lo
+	}
+	mask := I14(uint64(0xff) << lo)
+	*i = I14.cast((*i &^ mask) | ((I14(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I14) Byteref(idx int) Range[I14] { return byte(i, idx) }
@@ -4089,7 +4285,14 @@ func (u *U15) Bitsref(lo, hi int) Range[U15] { return bits(u, lo, hi) }
 func (u U15) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U15) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U15(v)) }
+func (u *U15) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 15 + lo
+	}
+	mask := U15(uint64(0xff) << lo)
+	*u = U15.cast((*u &^ mask) | ((U15(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U15) Byteref(idx int) Range[U15] { return byte(u, idx) }
@@ -4232,7 +4435,14 @@ func (i *I15) Bitsref(lo, hi int) Range[I15] { return bits(i, lo, hi) }
 func (i I15) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I15) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I15(v)) }
+func (i *I15) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 15 + lo
+	}
+	mask := I15(uint64(0xff) << lo)
+	*i = I15.cast((*i &^ mask) | ((I15(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I15) Byteref(idx int) Range[I15] { return byte(i, idx) }
@@ -4371,7 +4581,14 @@ func (u *U16) Bitsref(lo, hi int) Range[U16] { return bits(u, lo, hi) }
 func (u U16) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U16) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U16(v)) }
+func (u *U16) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 16 + lo
+	}
+	mask := U16(uint64(0xff) << lo)
+	*u = U16.cast((*u &^ mask) | ((U16(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U16) Byteref(idx int) Range[U16] { return byte(u, idx) }
@@ -4514,7 +4731,14 @@ func (i *I16) Bitsref(lo, hi int) Range[I16] { return bits(i, lo, hi) }
 func (i I16) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I16) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I16(v)) }
+func (i *I16) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 16 + lo
+	}
+	mask := I16(uint64(0xff) << lo)
+	*i = I16.cast((*i &^ mask) | ((I16(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I16) Byteref(idx int) Range[I16] { return byte(i, idx) }
@@ -4653,7 +4877,14 @@ func (u *U17) Bitsref(lo, hi int) Range[U17] { return bits(u, lo, hi) }
 func (u U17) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U17) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U17(v)) }
+func (u *U17) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 17 + lo
+	}
+	mask := U17(uint64(0xff) << lo)
+	*u = U17.cast((*u &^ mask) | ((U17(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U17) Byteref(idx int) Range[U17] { return byte(u, idx) }
@@ -4796,7 +5027,14 @@ func (i *I17) Bitsref(lo, hi int) Range[I17] { return bits(i, lo, hi) }
 func (i I17) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I17) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I17(v)) }
+func (i *I17) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 17 + lo
+	}
+	mask := I17(uint64(0xff) << lo)
+	*i = I17.cast((*i &^ mask) | ((I17(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I17) Byteref(idx int) Range[I17] { return byte(i, idx) }
@@ -4935,7 +5173,14 @@ func (u *U18) Bitsref(lo, hi int) Range[U18] { return bits(u, lo, hi) }
 func (u U18) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U18) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U18(v)) }
+func (u *U18) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 18 + lo
+	}
+	mask := U18(uint64(0xff) << lo)
+	*u = U18.cast((*u &^ mask) | ((U18(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U18) Byteref(idx int) Range[U18] { return byte(u, idx) }
@@ -5078,7 +5323,14 @@ func (i *I18) Bitsref(lo, hi int) Range[I18] { return bits(i, lo, hi) }
 func (i I18) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I18) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I18(v)) }
+func (i *I18) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 18 + lo
+	}
+	mask := I18(uint64(0xff) << lo)
+	*i = I18.cast((*i &^ mask) | ((I18(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I18) Byteref(idx int) Range[I18] { return byte(i, idx) }
@@ -5217,7 +5469,14 @@ func (u *U19) Bitsref(lo, hi int) Range[U19] { return bits(u, lo, hi) }
 func (u U19) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U19) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U19(v)) }
+func (u *U19) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 19 + lo
+	}
+	mask := U19(uint64(0xff) << lo)
+	*u = U19.cast((*u &^ mask) | ((U19(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U19) Byteref(idx int) Range[U19] { return byte(u, idx) }
@@ -5360,7 +5619,14 @@ func (i *I19) Bitsref(lo, hi int) Range[I19] { return bits(i, lo, hi) }
 func (i I19) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I19) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I19(v)) }
+func (i *I19) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 19 + lo
+	}
+	mask := I19(uint64(0xff) << lo)
+	*i = I19.cast((*i &^ mask) | ((I19(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I19) Byteref(idx int) Range[I19] { return byte(i, idx) }
@@ -5499,7 +5765,14 @@ func (u *U20) Bitsref(lo, hi int) Range[U20] { return bits(u, lo, hi) }
 func (u U20) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U20) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U20(v)) }
+func (u *U20) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 20 + lo
+	}
+	mask := U20(uint64(0xff) << lo)
+	*u = U20.cast((*u &^ mask) | ((U20(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U20) Byteref(idx int) Range[U20] { return byte(u, idx) }
@@ -5642,7 +5915,14 @@ func (i *I20) Bitsref(lo, hi int) Range[I20] { return bits(i, lo, hi) }
 func (i I20) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I20) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I20(v)) }
+func (i *I20) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 20 + lo
+	}
+	mask := I20(uint64(0xff) << lo)
+	*i = I20.cast((*i &^ mask) | ((I20(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I20) Byteref(idx int) Range[I20] { return byte(i, idx) }
@@ -5781,7 +6061,14 @@ func (u *U21) Bitsref(lo, hi int) Range[U21] { return bits(u, lo, hi) }
 func (u U21) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U21) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U21(v)) }
+func (u *U21) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 21 + lo
+	}
+	mask := U21(uint64(0xff) << lo)
+	*u = U21.cast((*u &^ mask) | ((U21(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U21) Byteref(idx int) Range[U21] { return byte(u, idx) }
@@ -5924,7 +6211,14 @@ func (i *I21) Bitsref(lo, hi int) Range[I21] { return bits(i, lo, hi) }
 func (i I21) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I21) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I21(v)) }
+func (i *I21) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 21 + lo
+	}
+	mask := I21(uint64(0xff) << lo)
+	*i = I21.cast((*i &^ mask) | ((I21(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I21) Byteref(idx int) Range[I21] { return byte(i, idx) }
@@ -6063,7 +6357,14 @@ func (u *U22) Bitsref(lo, hi int) Range[U22] { return bits(u, lo, hi) }
 func (u U22) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U22) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U22(v)) }
+func (u *U22) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 22 + lo
+	}
+	mask := U22(uint64(0xff) << lo)
+	*u = U22.cast((*u &^ mask) | ((U22(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U22) Byteref(idx int) Range[U22] { return byte(u, idx) }
@@ -6206,7 +6507,14 @@ func (i *I22) Bitsref(lo, hi int) Range[I22] { return bits(i, lo, hi) }
 func (i I22) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I22) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I22(v)) }
+func (i *I22) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 22 + lo
+	}
+	mask := I22(uint64(0xff) << lo)
+	*i = I22.cast((*i &^ mask) | ((I22(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I22) Byteref(idx int) Range[I22] { return byte(i, idx) }
@@ -6345,7 +6653,14 @@ func (u *U23) Bitsref(lo, hi int) Range[U23] { return bits(u, lo, hi) }
 func (u U23) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U23) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U23(v)) }
+func (u *U23) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 23 + lo
+	}
+	mask := U23(uint64(0xff) << lo)
+	*u = U23.cast((*u &^ mask) | ((U23(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U23) Byteref(idx int) Range[U23] { return byte(u, idx) }
@@ -6488,7 +6803,14 @@ func (i *I23) Bitsref(lo, hi int) Range[I23] { return bits(i, lo, hi) }
 func (i I23) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I23) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I23(v)) }
+func (i *I23) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 23 + lo
+	}
+	mask := I23(uint64(0xff) << lo)
+	*i = I23.cast((*i &^ mask) | ((I23(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I23) Byteref(idx int) Range[I23] { return byte(i, idx) }
@@ -6627,7 +6949,14 @@ func (u *U24) Bitsref(lo, hi int) Range[U24] { return bits(u, lo, hi) }
 func (u U24) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U24) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U24(v)) }
+func (u *U24) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 24 + lo
+	}
+	mask := U24(uint64(0xff) << lo)
+	*u = U24.cast((*u &^ mask) | ((U24(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U24) Byteref(idx int) Range[U24] { return byte(u, idx) }
@@ -6770,7 +7099,14 @@ func (i *I24) Bitsref(lo, hi int) Range[I24] { return bits(i, lo, hi) }
 func (i I24) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I24) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I24(v)) }
+func (i *I24) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 24 + lo
+	}
+	mask := I24(uint64(0xff) << lo)
+	*i = I24.cast((*i &^ mask) | ((I24(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I24) Byteref(idx int) Range[I24] { return byte(i, idx) }
@@ -6909,7 +7245,14 @@ func (u *U25) Bitsref(lo, hi int) Range[U25] { return bits(u, lo, hi) }
 func (u U25) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U25) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U25(v)) }
+func (u *U25) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 25 + lo
+	}
+	mask := U25(uint64(0xff) << lo)
+	*u = U25.cast((*u &^ mask) | ((U25(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U25) Byteref(idx int) Range[U25] { return byte(u, idx) }
@@ -7052,7 +7395,14 @@ func (i *I25) Bitsref(lo, hi int) Range[I25] { return bits(i, lo, hi) }
 func (i I25) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I25) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I25(v)) }
+func (i *I25) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 25 + lo
+	}
+	mask := I25(uint64(0xff) << lo)
+	*i = I25.cast((*i &^ mask) | ((I25(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I25) Byteref(idx int) Range[I25] { return byte(i, idx) }
@@ -7191,7 +7541,14 @@ func (u *U26) Bitsref(lo, hi int) Range[U26] { return bits(u, lo, hi) }
 func (u U26) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U26) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U26(v)) }
+func (u *U26) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 26 + lo
+	}
+	mask := U26(uint64(0xff) << lo)
+	*u = U26.cast((*u &^ mask) | ((U26(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U26) Byteref(idx int) Range[U26] { return byte(u, idx) }
@@ -7334,7 +7691,14 @@ func (i *I26) Bitsref(lo, hi int) Range[I26] { return bits(i, lo, hi) }
 func (i I26) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I26) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I26(v)) }
+func (i *I26) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 26 + lo
+	}
+	mask := I26(uint64(0xff) << lo)
+	*i = I26.cast((*i &^ mask) | ((I26(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I26) Byteref(idx int) Range[I26] { return byte(i, idx) }
@@ -7473,7 +7837,14 @@ func (u *U27) Bitsref(lo, hi int) Range[U27] { return bits(u, lo, hi) }
 func (u U27) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U27) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U27(v)) }
+func (u *U27) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 27 + lo
+	}
+	mask := U27(uint64(0xff) << lo)
+	*u = U27.cast((*u &^ mask) | ((U27(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U27) Byteref(idx int) Range[U27] { return byte(u, idx) }
@@ -7616,7 +7987,14 @@ func (i *I27) Bitsref(lo, hi int) Range[I27] { return bits(i, lo, hi) }
 func (i I27) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I27) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I27(v)) }
+func (i *I27) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 27 + lo
+	}
+	mask := I27(uint64(0xff) << lo)
+	*i = I27.cast((*i &^ mask) | ((I27(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I27) Byteref(idx int) Range[I27] { return byte(i, idx) }
@@ -7755,7 +8133,14 @@ func (u *U28) Bitsref(lo, hi int) Range[U28] { return bits(u, lo, hi) }
 func (u U28) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U28) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U28(v)) }
+func (u *U28) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 28 + lo
+	}
+	mask := U28(uint64(0xff) << lo)
+	*u = U28.cast((*u &^ mask) | ((U28(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U28) Byteref(idx int) Range[U28] { return byte(u, idx) }
@@ -7898,7 +8283,14 @@ func (i *I28) Bitsref(lo, hi int) Range[I28] { return bits(i, lo, hi) }
 func (i I28) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I28) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I28(v)) }
+func (i *I28) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 28 + lo
+	}
+	mask := I28(uint64(0xff) << lo)
+	*i = I28.cast((*i &^ mask) | ((I28(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I28) Byteref(idx int) Range[I28] { return byte(i, idx) }
@@ -8037,7 +8429,14 @@ func (u *U29) Bitsref(lo, hi int) Range[U29] { return bits(u, lo, hi) }
 func (u U29) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U29) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U29(v)) }
+func (u *U29) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 29 + lo
+	}
+	mask := U29(uint64(0xff) << lo)
+	*u = U29.cast((*u &^ mask) | ((U29(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U29) Byteref(idx int) Range[U29] { return byte(u, idx) }
@@ -8180,7 +8579,14 @@ func (i *I29) Bitsref(lo, hi int) Range[I29] { return bits(i, lo, hi) }
 func (i I29) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I29) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I29(v)) }
+func (i *I29) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 29 + lo
+	}
+	mask := I29(uint64(0xff) << lo)
+	*i = I29.cast((*i &^ mask) | ((I29(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I29) Byteref(idx int) Range[I29] { return byte(i, idx) }
@@ -8319,7 +8725,14 @@ func (u *U30) Bitsref(lo, hi int) Range[U30] { return bits(u, lo, hi) }
 func (u U30) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U30) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U30(v)) }
+func (u *U30) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 30 + lo
+	}
+	mask := U30(uint64(0xff) << lo)
+	*u = U30.cast((*u &^ mask) | ((U30(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U30) Byteref(idx int) Range[U30] { return byte(u, idx) }
@@ -8462,7 +8875,14 @@ func (i *I30) Bitsref(lo, hi int) Range[I30] { return bits(i, lo, hi) }
 func (i I30) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I30) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I30(v)) }
+func (i *I30) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 30 + lo
+	}
+	mask := I30(uint64(0xff) << lo)
+	*i = I30.cast((*i &^ mask) | ((I30(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I30) Byteref(idx int) Range[I30] { return byte(i, idx) }
@@ -8601,7 +9021,14 @@ func (u *U31) Bitsref(lo, hi int) Range[U31] { return bits(u, lo, hi) }
 func (u U31) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U31) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U31(v)) }
+func (u *U31) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 31 + lo
+	}
+	mask := U31(uint64(0xff) << lo)
+	*u = U31.cast((*u &^ mask) | ((U31(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U31) Byteref(idx int) Range[U31] { return byte(u, idx) }
@@ -8744,7 +9171,14 @@ func (i *I31) Bitsref(lo, hi int) Range[I31] { return bits(i, lo, hi) }
 func (i I31) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I31) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I31(v)) }
+func (i *I31) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 31 + lo
+	}
+	mask := I31(uint64(0xff) << lo)
+	*i = I31.cast((*i &^ mask) | ((I31(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I31) Byteref(idx int) Range[I31] { return byte(i, idx) }
@@ -8883,7 +9317,14 @@ func (u *U32) Bitsref(lo, hi int) Range[U32] { return bits(u, lo, hi) }
 func (u U32) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U32) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U32(v)) }
+func (u *U32) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 32 + lo
+	}
+	mask := U32(uint64(0xff) << lo)
+	*u = U32.cast((*u &^ mask) | ((U32(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U32) Byteref(idx int) Range[U32] { return byte(u, idx) }
@@ -9026,7 +9467,14 @@ func (i *I32) Bitsref(lo, hi int) Range[I32] { return bits(i, lo, hi) }
 func (i I32) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I32) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I32(v)) }
+func (i *I32) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 32 + lo
+	}
+	mask := I32(uint64(0xff) << lo)
+	*i = I32.cast((*i &^ mask) | ((I32(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I32) Byteref(idx int) Range[I32] { return byte(i, idx) }
@@ -9165,7 +9613,14 @@ func (u *U33) Bitsref(lo, hi int) Range[U33] { return bits(u, lo, hi) }
 func (u U33) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U33) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U33(v)) }
+func (u *U33) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 33 + lo
+	}
+	mask := U33(uint64(0xff) << lo)
+	*u = U33.cast((*u &^ mask) | ((U33(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U33) Byteref(idx int) Range[U33] { return byte(u, idx) }
@@ -9308,7 +9763,14 @@ func (i *I33) Bitsref(lo, hi int) Range[I33] { return bits(i, lo, hi) }
 func (i I33) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I33) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I33(v)) }
+func (i *I33) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 33 + lo
+	}
+	mask := I33(uint64(0xff) << lo)
+	*i = I33.cast((*i &^ mask) | ((I33(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I33) Byteref(idx int) Range[I33] { return byte(i, idx) }
@@ -9447,7 +9909,14 @@ func (u *U34) Bitsref(lo, hi int) Range[U34] { return bits(u, lo, hi) }
 func (u U34) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U34) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U34(v)) }
+func (u *U34) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 34 + lo
+	}
+	mask := U34(uint64(0xff) << lo)
+	*u = U34.cast((*u &^ mask) | ((U34(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U34) Byteref(idx int) Range[U34] { return byte(u, idx) }
@@ -9590,7 +10059,14 @@ func (i *I34) Bitsref(lo, hi int) Range[I34] { return bits(i, lo, hi) }
 func (i I34) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I34) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I34(v)) }
+func (i *I34) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 34 + lo
+	}
+	mask := I34(uint64(0xff) << lo)
+	*i = I34.cast((*i &^ mask) | ((I34(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I34) Byteref(idx int) Range[I34] { return byte(i, idx) }
@@ -9729,7 +10205,14 @@ func (u *U35) Bitsref(lo, hi int) Range[U35] { return bits(u, lo, hi) }
 func (u U35) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U35) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U35(v)) }
+func (u *U35) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 35 + lo
+	}
+	mask := U35(uint64(0xff) << lo)
+	*u = U35.cast((*u &^ mask) | ((U35(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U35) Byteref(idx int) Range[U35] { return byte(u, idx) }
@@ -9872,7 +10355,14 @@ func (i *I35) Bitsref(lo, hi int) Range[I35] { return bits(i, lo, hi) }
 func (i I35) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I35) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I35(v)) }
+func (i *I35) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 35 + lo
+	}
+	mask := I35(uint64(0xff) << lo)
+	*i = I35.cast((*i &^ mask) | ((I35(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I35) Byteref(idx int) Range[I35] { return byte(i, idx) }
@@ -10011,7 +10501,14 @@ func (u *U36) Bitsref(lo, hi int) Range[U36] { return bits(u, lo, hi) }
 func (u U36) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U36) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U36(v)) }
+func (u *U36) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 36 + lo
+	}
+	mask := U36(uint64(0xff) << lo)
+	*u = U36.cast((*u &^ mask) | ((U36(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U36) Byteref(idx int) Range[U36] { return byte(u, idx) }
@@ -10154,7 +10651,14 @@ func (i *I36) Bitsref(lo, hi int) Range[I36] { return bits(i, lo, hi) }
 func (i I36) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I36) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I36(v)) }
+func (i *I36) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 36 + lo
+	}
+	mask := I36(uint64(0xff) << lo)
+	*i = I36.cast((*i &^ mask) | ((I36(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I36) Byteref(idx int) Range[I36] { return byte(i, idx) }
@@ -10293,7 +10797,14 @@ func (u *U37) Bitsref(lo, hi int) Range[U37] { return bits(u, lo, hi) }
 func (u U37) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U37) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U37(v)) }
+func (u *U37) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 37 + lo
+	}
+	mask := U37(uint64(0xff) << lo)
+	*u = U37.cast((*u &^ mask) | ((U37(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U37) Byteref(idx int) Range[U37] { return byte(u, idx) }
@@ -10436,7 +10947,14 @@ func (i *I37) Bitsref(lo, hi int) Range[I37] { return bits(i, lo, hi) }
 func (i I37) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I37) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I37(v)) }
+func (i *I37) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 37 + lo
+	}
+	mask := I37(uint64(0xff) << lo)
+	*i = I37.cast((*i &^ mask) | ((I37(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I37) Byteref(idx int) Range[I37] { return byte(i, idx) }
@@ -10575,7 +11093,14 @@ func (u *U38) Bitsref(lo, hi int) Range[U38] { return bits(u, lo, hi) }
 func (u U38) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U38) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U38(v)) }
+func (u *U38) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 38 + lo
+	}
+	mask := U38(uint64(0xff) << lo)
+	*u = U38.cast((*u &^ mask) | ((U38(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U38) Byteref(idx int) Range[U38] { return byte(u, idx) }
@@ -10718,7 +11243,14 @@ func (i *I38) Bitsref(lo, hi int) Range[I38] { return bits(i, lo, hi) }
 func (i I38) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I38) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I38(v)) }
+func (i *I38) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 38 + lo
+	}
+	mask := I38(uint64(0xff) << lo)
+	*i = I38.cast((*i &^ mask) | ((I38(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I38) Byteref(idx int) Range[I38] { return byte(i, idx) }
@@ -10857,7 +11389,14 @@ func (u *U39) Bitsref(lo, hi int) Range[U39] { return bits(u, lo, hi) }
 func (u U39) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U39) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U39(v)) }
+func (u *U39) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 39 + lo
+	}
+	mask := U39(uint64(0xff) << lo)
+	*u = U39.cast((*u &^ mask) | ((U39(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U39) Byteref(idx int) Range[U39] { return byte(u, idx) }
@@ -11000,7 +11539,14 @@ func (i *I39) Bitsref(lo, hi int) Range[I39] { return bits(i, lo, hi) }
 func (i I39) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I39) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I39(v)) }
+func (i *I39) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 39 + lo
+	}
+	mask := I39(uint64(0xff) << lo)
+	*i = I39.cast((*i &^ mask) | ((I39(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I39) Byteref(idx int) Range[I39] { return byte(i, idx) }
@@ -11139,7 +11685,14 @@ func (u *U40) Bitsref(lo, hi int) Range[U40] { return bits(u, lo, hi) }
 func (u U40) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U40) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U40(v)) }
+func (u *U40) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 40 + lo
+	}
+	mask := U40(uint64(0xff) << lo)
+	*u = U40.cast((*u &^ mask) | ((U40(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U40) Byteref(idx int) Range[U40] { return byte(u, idx) }
@@ -11282,7 +11835,14 @@ func (i *I40) Bitsref(lo, hi int) Range[I40] { return bits(i, lo, hi) }
 func (i I40) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I40) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I40(v)) }
+func (i *I40) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 40 + lo
+	}
+	mask := I40(uint64(0xff) << lo)
+	*i = I40.cast((*i &^ mask) | ((I40(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I40) Byteref(idx int) Range[I40] { return byte(i, idx) }
@@ -11421,7 +11981,14 @@ func (u *U41) Bitsref(lo, hi int) Range[U41] { return bits(u, lo, hi) }
 func (u U41) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U41) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U41(v)) }
+func (u *U41) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 41 + lo
+	}
+	mask := U41(uint64(0xff) << lo)
+	*u = U41.cast((*u &^ mask) | ((U41(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U41) Byteref(idx int) Range[U41] { return byte(u, idx) }
@@ -11564,7 +12131,14 @@ func (i *I41) Bitsref(lo, hi int) Range[I41] { return bits(i, lo, hi) }
 func (i I41) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I41) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I41(v)) }
+func (i *I41) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 41 + lo
+	}
+	mask := I41(uint64(0xff) << lo)
+	*i = I41.cast((*i &^ mask) | ((I41(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I41) Byteref(idx int) Range[I41] { return byte(i, idx) }
@@ -11703,7 +12277,14 @@ func (u *U42) Bitsref(lo, hi int) Range[U42] { return bits(u, lo, hi) }
 func (u U42) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U42) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U42(v)) }
+func (u *U42) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 42 + lo
+	}
+	mask := U42(uint64(0xff) << lo)
+	*u = U42.cast((*u &^ mask) | ((U42(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U42) Byteref(idx int) Range[U42] { return byte(u, idx) }
@@ -11846,7 +12427,14 @@ func (i *I42) Bitsref(lo, hi int) Range[I42] { return bits(i, lo, hi) }
 func (i I42) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I42) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I42(v)) }
+func (i *I42) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 42 + lo
+	}
+	mask := I42(uint64(0xff) << lo)
+	*i = I42.cast((*i &^ mask) | ((I42(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I42) Byteref(idx int) Range[I42] { return byte(i, idx) }
@@ -11985,7 +12573,14 @@ func (u *U43) Bitsref(lo, hi int) Range[U43] { return bits(u, lo, hi) }
 func (u U43) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U43) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U43(v)) }
+func (u *U43) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 43 + lo
+	}
+	mask := U43(uint64(0xff) << lo)
+	*u = U43.cast((*u &^ mask) | ((U43(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U43) Byteref(idx int) Range[U43] { return byte(u, idx) }
@@ -12128,7 +12723,14 @@ func (i *I43) Bitsref(lo, hi int) Range[I43] { return bits(i, lo, hi) }
 func (i I43) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I43) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I43(v)) }
+func (i *I43) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 43 + lo
+	}
+	mask := I43(uint64(0xff) << lo)
+	*i = I43.cast((*i &^ mask) | ((I43(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I43) Byteref(idx int) Range[I43] { return byte(i, idx) }
@@ -12267,7 +12869,14 @@ func (u *U44) Bitsref(lo, hi int) Range[U44] { return bits(u, lo, hi) }
 func (u U44) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U44) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U44(v)) }
+func (u *U44) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 44 + lo
+	}
+	mask := U44(uint64(0xff) << lo)
+	*u = U44.cast((*u &^ mask) | ((U44(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U44) Byteref(idx int) Range[U44] { return byte(u, idx) }
@@ -12410,7 +13019,14 @@ func (i *I44) Bitsref(lo, hi int) Range[I44] { return bits(i, lo, hi) }
 func (i I44) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I44) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I44(v)) }
+func (i *I44) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 44 + lo
+	}
+	mask := I44(uint64(0xff) << lo)
+	*i = I44.cast((*i &^ mask) | ((I44(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I44) Byteref(idx int) Range[I44] { return byte(i, idx) }
@@ -12549,7 +13165,14 @@ func (u *U45) Bitsref(lo, hi int) Range[U45] { return bits(u, lo, hi) }
 func (u U45) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U45) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U45(v)) }
+func (u *U45) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 45 + lo
+	}
+	mask := U45(uint64(0xff) << lo)
+	*u = U45.cast((*u &^ mask) | ((U45(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U45) Byteref(idx int) Range[U45] { return byte(u, idx) }
@@ -12692,7 +13315,14 @@ func (i *I45) Bitsref(lo, hi int) Range[I45] { return bits(i, lo, hi) }
 func (i I45) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I45) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I45(v)) }
+func (i *I45) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 45 + lo
+	}
+	mask := I45(uint64(0xff) << lo)
+	*i = I45.cast((*i &^ mask) | ((I45(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I45) Byteref(idx int) Range[I45] { return byte(i, idx) }
@@ -12831,7 +13461,14 @@ func (u *U46) Bitsref(lo, hi int) Range[U46] { return bits(u, lo, hi) }
 func (u U46) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U46) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U46(v)) }
+func (u *U46) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 46 + lo
+	}
+	mask := U46(uint64(0xff) << lo)
+	*u = U46.cast((*u &^ mask) | ((U46(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U46) Byteref(idx int) Range[U46] { return byte(u, idx) }
@@ -12974,7 +13611,14 @@ func (i *I46) Bitsref(lo, hi int) Range[I46] { return bits(i, lo, hi) }
 func (i I46) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I46) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I46(v)) }
+func (i *I46) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 46 + lo
+	}
+	mask := I46(uint64(0xff) << lo)
+	*i = I46.cast((*i &^ mask) | ((I46(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I46) Byteref(idx int) Range[I46] { return byte(i, idx) }
@@ -13113,7 +13757,14 @@ func (u *U47) Bitsref(lo, hi int) Range[U47] { return bits(u, lo, hi) }
 func (u U47) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U47) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U47(v)) }
+func (u *U47) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 47 + lo
+	}
+	mask := U47(uint64(0xff) << lo)
+	*u = U47.cast((*u &^ mask) | ((U47(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U47) Byteref(idx int) Range[U47] { return byte(u, idx) }
@@ -13256,7 +13907,14 @@ func (i *I47) Bitsref(lo, hi int) Range[I47] { return bits(i, lo, hi) }
 func (i I47) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I47) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I47(v)) }
+func (i *I47) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 47 + lo
+	}
+	mask := I47(uint64(0xff) << lo)
+	*i = I47.cast((*i &^ mask) | ((I47(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I47) Byteref(idx int) Range[I47] { return byte(i, idx) }
@@ -13395,7 +14053,14 @@ func (u *U48) Bitsref(lo, hi int) Range[U48] { return bits(u, lo, hi) }
 func (u U48) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U48) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U48(v)) }
+func (u *U48) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 48 + lo
+	}
+	mask := U48(uint64(0xff) << lo)
+	*u = U48.cast((*u &^ mask) | ((U48(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U48) Byteref(idx int) Range[U48] { return byte(u, idx) }
@@ -13538,7 +14203,14 @@ func (i *I48) Bitsref(lo, hi int) Range[I48] { return bits(i, lo, hi) }
 func (i I48) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I48) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I48(v)) }
+func (i *I48) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 48 + lo
+	}
+	mask := I48(uint64(0xff) << lo)
+	*i = I48.cast((*i &^ mask) | ((I48(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I48) Byteref(idx int) Range[I48] { return byte(i, idx) }
@@ -13677,7 +14349,14 @@ func (u *U49) Bitsref(lo, hi int) Range[U49] { return bits(u, lo, hi) }
 func (u U49) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U49) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U49(v)) }
+func (u *U49) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 49 + lo
+	}
+	mask := U49(uint64(0xff) << lo)
+	*u = U49.cast((*u &^ mask) | ((U49(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U49) Byteref(idx int) Range[U49] { return byte(u, idx) }
@@ -13820,7 +14499,14 @@ func (i *I49) Bitsref(lo, hi int) Range[I49] { return bits(i, lo, hi) }
 func (i I49) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I49) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I49(v)) }
+func (i *I49) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 49 + lo
+	}
+	mask := I49(uint64(0xff) << lo)
+	*i = I49.cast((*i &^ mask) | ((I49(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I49) Byteref(idx int) Range[I49] { return byte(i, idx) }
@@ -13959,7 +14645,14 @@ func (u *U50) Bitsref(lo, hi int) Range[U50] { return bits(u, lo, hi) }
 func (u U50) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U50) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U50(v)) }
+func (u *U50) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 50 + lo
+	}
+	mask := U50(uint64(0xff) << lo)
+	*u = U50.cast((*u &^ mask) | ((U50(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U50) Byteref(idx int) Range[U50] { return byte(u, idx) }
@@ -14102,7 +14795,14 @@ func (i *I50) Bitsref(lo, hi int) Range[I50] { return bits(i, lo, hi) }
 func (i I50) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I50) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I50(v)) }
+func (i *I50) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 50 + lo
+	}
+	mask := I50(uint64(0xff) << lo)
+	*i = I50.cast((*i &^ mask) | ((I50(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I50) Byteref(idx int) Range[I50] { return byte(i, idx) }
@@ -14241,7 +14941,14 @@ func (u *U51) Bitsref(lo, hi int) Range[U51] { return bits(u, lo, hi) }
 func (u U51) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U51) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U51(v)) }
+func (u *U51) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 51 + lo
+	}
+	mask := U51(uint64(0xff) << lo)
+	*u = U51.cast((*u &^ mask) | ((U51(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U51) Byteref(idx int) Range[U51] { return byte(u, idx) }
@@ -14384,7 +15091,14 @@ func (i *I51) Bitsref(lo, hi int) Range[I51] { return bits(i, lo, hi) }
 func (i I51) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I51) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I51(v)) }
+func (i *I51) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 51 + lo
+	}
+	mask := I51(uint64(0xff) << lo)
+	*i = I51.cast((*i &^ mask) | ((I51(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I51) Byteref(idx int) Range[I51] { return byte(i, idx) }
@@ -14523,7 +15237,14 @@ func (u *U52) Bitsref(lo, hi int) Range[U52] { return bits(u, lo, hi) }
 func (u U52) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U52) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U52(v)) }
+func (u *U52) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 52 + lo
+	}
+	mask := U52(uint64(0xff) << lo)
+	*u = U52.cast((*u &^ mask) | ((U52(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U52) Byteref(idx int) Range[U52] { return byte(u, idx) }
@@ -14666,7 +15387,14 @@ func (i *I52) Bitsref(lo, hi int) Range[I52] { return bits(i, lo, hi) }
 func (i I52) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I52) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I52(v)) }
+func (i *I52) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 52 + lo
+	}
+	mask := I52(uint64(0xff) << lo)
+	*i = I52.cast((*i &^ mask) | ((I52(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I52) Byteref(idx int) Range[I52] { return byte(i, idx) }
@@ -14805,7 +15533,14 @@ func (u *U53) Bitsref(lo, hi int) Range[U53] { return bits(u, lo, hi) }
 func (u U53) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U53) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U53(v)) }
+func (u *U53) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 53 + lo
+	}
+	mask := U53(uint64(0xff) << lo)
+	*u = U53.cast((*u &^ mask) | ((U53(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U53) Byteref(idx int) Range[U53] { return byte(u, idx) }
@@ -14948,7 +15683,14 @@ func (i *I53) Bitsref(lo, hi int) Range[I53] { return bits(i, lo, hi) }
 func (i I53) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I53) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I53(v)) }
+func (i *I53) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 53 + lo
+	}
+	mask := I53(uint64(0xff) << lo)
+	*i = I53.cast((*i &^ mask) | ((I53(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I53) Byteref(idx int) Range[I53] { return byte(i, idx) }
@@ -15087,7 +15829,14 @@ func (u *U54) Bitsref(lo, hi int) Range[U54] { return bits(u, lo, hi) }
 func (u U54) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U54) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U54(v)) }
+func (u *U54) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 54 + lo
+	}
+	mask := U54(uint64(0xff) << lo)
+	*u = U54.cast((*u &^ mask) | ((U54(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U54) Byteref(idx int) Range[U54] { return byte(u, idx) }
@@ -15230,7 +15979,14 @@ func (i *I54) Bitsref(lo, hi int) Range[I54] { return bits(i, lo, hi) }
 func (i I54) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I54) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I54(v)) }
+func (i *I54) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 54 + lo
+	}
+	mask := I54(uint64(0xff) << lo)
+	*i = I54.cast((*i &^ mask) | ((I54(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I54) Byteref(idx int) Range[I54] { return byte(i, idx) }
@@ -15369,7 +16125,14 @@ func (u *U55) Bitsref(lo, hi int) Range[U55] { return bits(u, lo, hi) }
 func (u U55) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U55) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U55(v)) }
+func (u *U55) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 55 + lo
+	}
+	mask := U55(uint64(0xff) << lo)
+	*u = U55.cast((*u &^ mask) | ((U55(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U55) Byteref(idx int) Range[U55] { return byte(u, idx) }
@@ -15512,7 +16275,14 @@ func (i *I55) Bitsref(lo, hi int) Range[I55] { return bits(i, lo, hi) }
 func (i I55) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I55) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I55(v)) }
+func (i *I55) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 55 + lo
+	}
+	mask := I55(uint64(0xff) << lo)
+	*i = I55.cast((*i &^ mask) | ((I55(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I55) Byteref(idx int) Range[I55] { return byte(i, idx) }
@@ -15651,7 +16421,14 @@ func (u *U56) Bitsref(lo, hi int) Range[U56] { return bits(u, lo, hi) }
 func (u U56) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U56) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U56(v)) }
+func (u *U56) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 56 + lo
+	}
+	mask := U56(uint64(0xff) << lo)
+	*u = U56.cast((*u &^ mask) | ((U56(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U56) Byteref(idx int) Range[U56] { return byte(u, idx) }
@@ -15794,7 +16571,14 @@ func (i *I56) Bitsref(lo, hi int) Range[I56] { return bits(i, lo, hi) }
 func (i I56) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I56) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I56(v)) }
+func (i *I56) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 56 + lo
+	}
+	mask := I56(uint64(0xff) << lo)
+	*i = I56.cast((*i &^ mask) | ((I56(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I56) Byteref(idx int) Range[I56] { return byte(i, idx) }
@@ -15933,7 +16717,14 @@ func (u *U57) Bitsref(lo, hi int) Range[U57] { return bits(u, lo, hi) }
 func (u U57) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U57) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U57(v)) }
+func (u *U57) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 57 + lo
+	}
+	mask := U57(uint64(0xff) << lo)
+	*u = U57.cast((*u &^ mask) | ((U57(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U57) Byteref(idx int) Range[U57] { return byte(u, idx) }
@@ -16076,7 +16867,14 @@ func (i *I57) Bitsref(lo, hi int) Range[I57] { return bits(i, lo, hi) }
 func (i I57) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I57) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I57(v)) }
+func (i *I57) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 57 + lo
+	}
+	mask := I57(uint64(0xff) << lo)
+	*i = I57.cast((*i &^ mask) | ((I57(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I57) Byteref(idx int) Range[I57] { return byte(i, idx) }
@@ -16215,7 +17013,14 @@ func (u *U58) Bitsref(lo, hi int) Range[U58] { return bits(u, lo, hi) }
 func (u U58) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U58) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U58(v)) }
+func (u *U58) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 58 + lo
+	}
+	mask := U58(uint64(0xff) << lo)
+	*u = U58.cast((*u &^ mask) | ((U58(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U58) Byteref(idx int) Range[U58] { return byte(u, idx) }
@@ -16358,7 +17163,14 @@ func (i *I58) Bitsref(lo, hi int) Range[I58] { return bits(i, lo, hi) }
 func (i I58) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I58) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I58(v)) }
+func (i *I58) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 58 + lo
+	}
+	mask := I58(uint64(0xff) << lo)
+	*i = I58.cast((*i &^ mask) | ((I58(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I58) Byteref(idx int) Range[I58] { return byte(i, idx) }
@@ -16497,7 +17309,14 @@ func (u *U59) Bitsref(lo, hi int) Range[U59] { return bits(u, lo, hi) }
 func (u U59) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U59) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U59(v)) }
+func (u *U59) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 59 + lo
+	}
+	mask := U59(uint64(0xff) << lo)
+	*u = U59.cast((*u &^ mask) | ((U59(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U59) Byteref(idx int) Range[U59] { return byte(u, idx) }
@@ -16640,7 +17459,14 @@ func (i *I59) Bitsref(lo, hi int) Range[I59] { return bits(i, lo, hi) }
 func (i I59) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I59) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I59(v)) }
+func (i *I59) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 59 + lo
+	}
+	mask := I59(uint64(0xff) << lo)
+	*i = I59.cast((*i &^ mask) | ((I59(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I59) Byteref(idx int) Range[I59] { return byte(i, idx) }
@@ -16779,7 +17605,14 @@ func (u *U60) Bitsref(lo, hi int) Range[U60] { return bits(u, lo, hi) }
 func (u U60) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U60) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U60(v)) }
+func (u *U60) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 60 + lo
+	}
+	mask := U60(uint64(0xff) << lo)
+	*u = U60.cast((*u &^ mask) | ((U60(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U60) Byteref(idx int) Range[U60] { return byte(u, idx) }
@@ -16922,7 +17755,14 @@ func (i *I60) Bitsref(lo, hi int) Range[I60] { return bits(i, lo, hi) }
 func (i I60) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I60) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I60(v)) }
+func (i *I60) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 60 + lo
+	}
+	mask := I60(uint64(0xff) << lo)
+	*i = I60.cast((*i &^ mask) | ((I60(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I60) Byteref(idx int) Range[I60] { return byte(i, idx) }
@@ -17061,7 +17901,14 @@ func (u *U61) Bitsref(lo, hi int) Range[U61] { return bits(u, lo, hi) }
 func (u U61) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U61) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U61(v)) }
+func (u *U61) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 61 + lo
+	}
+	mask := U61(uint64(0xff) << lo)
+	*u = U61.cast((*u &^ mask) | ((U61(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U61) Byteref(idx int) Range[U61] { return byte(u, idx) }
@@ -17204,7 +18051,14 @@ func (i *I61) Bitsref(lo, hi int) Range[I61] { return bits(i, lo, hi) }
 func (i I61) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I61) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I61(v)) }
+func (i *I61) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 61 + lo
+	}
+	mask := I61(uint64(0xff) << lo)
+	*i = I61.cast((*i &^ mask) | ((I61(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I61) Byteref(idx int) Range[I61] { return byte(i, idx) }
@@ -17343,7 +18197,14 @@ func (u *U62) Bitsref(lo, hi int) Range[U62] { return bits(u, lo, hi) }
 func (u U62) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U62) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U62(v)) }
+func (u *U62) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 62 + lo
+	}
+	mask := U62(uint64(0xff) << lo)
+	*u = U62.cast((*u &^ mask) | ((U62(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U62) Byteref(idx int) Range[U62] { return byte(u, idx) }
@@ -17486,7 +18347,14 @@ func (i *I62) Bitsref(lo, hi int) Range[I62] { return bits(i, lo, hi) }
 func (i I62) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I62) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I62(v)) }
+func (i *I62) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 62 + lo
+	}
+	mask := I62(uint64(0xff) << lo)
+	*i = I62.cast((*i &^ mask) | ((I62(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I62) Byteref(idx int) Range[I62] { return byte(i, idx) }
@@ -17625,7 +18493,14 @@ func (u *U63) Bitsref(lo, hi int) Range[U63] { return bits(u, lo, hi) }
 func (u U63) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U63) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U63(v)) }
+func (u *U63) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 63 + lo
+	}
+	mask := U63(uint64(0xff) << lo)
+	*u = U63.cast((*u &^ mask) | ((U63(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U63) Byteref(idx int) Range[U63] { return byte(u, idx) }
@@ -17768,7 +18643,14 @@ func (i *I63) Bitsref(lo, hi int) Range[I63] { return bits(i, lo, hi) }
 func (i I63) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I63) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I63(v)) }
+func (i *I63) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 63 + lo
+	}
+	mask := I63(uint64(0xff) << lo)
+	*i = I63.cast((*i &^ mask) | ((I63(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I63) Byteref(idx int) Range[I63] { return byte(i, idx) }
@@ -17907,7 +18789,14 @@ func (u *U64) Bitsref(lo, hi int) Range[U64] { return bits(u, lo, hi) }
 func (u U64) Byte(index int) U8 { return U8(u.Bits(index*8, index*8+7)) }
 
 // SetByte sets byte index (0 = least significant) to v.
-func (u *U64) SetByte[Int Integer](index int, v Int) { u.SetBits(index*8, index*8+7, U64(v)) }
+func (u *U64) SetByte[Int Integer](index int, v Int) {
+	lo := index * 8
+	if lo < 0 {
+		lo = 64 + lo
+	}
+	mask := U64(uint64(0xff) << lo)
+	*u = U64.cast((*u &^ mask) | ((U64(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (u *U64) Byteref(idx int) Range[U64] { return byte(u, idx) }
@@ -18050,7 +18939,14 @@ func (i *I64) Bitsref(lo, hi int) Range[I64] { return bits(i, lo, hi) }
 func (i I64) Byte(idx int) U8 { return U8(i.Bits(idx*8, idx*8+7)) }
 
 // SetByte sets the byte at index idx to v.
-func (i *I64) SetByte[Int Integer](idx int, v Int) { i.SetBits(idx*8, idx*8+7, I64(v)) }
+func (i *I64) SetByte[Int Integer](idx int, v Int) {
+	lo := idx * 8
+	if lo < 0 {
+		lo = 64 + lo
+	}
+	mask := I64(uint64(0xff) << lo)
+	*i = I64.cast((*i &^ mask) | ((I64(v) << uint(lo)) & mask))
+}
 
 // Byteref returns a Range for the byte at index idx.
 func (i *I64) Byteref(idx int) Range[I64] { return byte(i, idx) }

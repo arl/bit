@@ -1182,6 +1182,28 @@ func TestClamp_AnyInteger(t *testing.T) {
 	check("I5.Clamp(I8(-7))", int64(I5(0).Clamp(I8(-7))), -7)
 }
 
+// SetByte must be the same as SetBits on the corresponding bits.
+func TestSetByte_SetBits(t *testing.T) {
+	for _, v := range []uint64{0, 1, 0x5A, 0x80, 0xFF, 0x1A5, 0xFFFFFFFFFFFFFFFF} {
+		for i := -1; i <= 1; i++ {
+			for _, x := range []uint16{0, 0xFFFF, 0xA5C3} {
+				a, b := U16(x), U16(x)
+				a.SetByte(i, v)
+				b.SetBits(i*8, i*8+7, v)
+				if a != b {
+					t.Errorf("U16(%#x).SetByte(%d, %#x) = %#x, want %#x", x, i, v, a, b)
+				}
+				c, d := AsI12(x), AsI12(x)
+				c.SetByte(i, v)
+				d.SetBits(i*8, i*8+7, v)
+				if c != d {
+					t.Errorf("I12(%#x).SetByte(%d, %#x) = %#x, want %#x", x, i, v, c, d)
+				}
+			}
+		}
+	}
+}
+
 func BenchmarkU1_Add(b *testing.B) {
 	v := U1(1)
 	for b.Loop() {
